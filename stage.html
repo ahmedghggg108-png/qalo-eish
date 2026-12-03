@@ -82,6 +82,18 @@ canvas { display:block; }
 .seat.empty { color:rgba(255,255,255,.45); } .seat.host.empty { color:rgba(0,0,0,.35); }
 .seat:hover { filter:brightness(1.2); }
 .seat.sel { outline:5px solid #ffd27a; outline-offset:-2px; position:relative; z-index:1; }
+#hint2 { position:fixed; bottom:70px; left:50%; transform:translateX(-50%); color:#fff; font-weight:700; font-size:22px;
+  background:rgba(42,26,16,.88); border:3px solid #f2b66b; border-radius:14px; padding:6px 22px; pointer-events:none; z-index:5; white-space:nowrap; }
+#crowdLine { color:#c9a2ff; }
+.sm.crowd { background:#8e5bd6; }
+#allbox { margin:8px 0; text-align:right; }
+.agroup { margin:10px 0 4px; font-weight:700; font-size:20px; padding:4px 12px; border-radius:10px; color:#fff; }
+.agroup.crowd { background:#8e5bd6; } .agroup.host { background:#b9743f; } .agroup.red { background:#e0574a; } .agroup.blue { background:#4a7fe0; }
+.arow { display:flex; align-items:center; gap:6px; padding:5px 10px; margin:4px 0; border-radius:10px; background:rgba(0,0,0,.18); border-right:8px solid #fff; }
+.arow.crowd { border-right-color:#8e5bd6; background:rgba(142,91,214,.4); }
+.arow.host { border-right-color:#b9743f; } .arow.red { border-right-color:#e0574a; } .arow.blue { border-right-color:#4a7fe0; }
+.arow .nm { flex:1; text-align:right; font:700 18px "Cairo", Tahoma, Arial, sans-serif; color:#fff; background:none; border:0; cursor:pointer;
+  overflow:hidden; text-overflow:ellipsis; white-space:nowrap; padding:0; }
 </style>
 </head>
 <body>
@@ -99,6 +111,7 @@ canvas { display:block; }
   <div class="teams"><span id="hostLine"></span></div>
   <div class="teams"><span id="redList"></span></div>
   <div class="teams"><span id="blueList"></span></div>
+  <div class="teams"><span id="crowdLine"></span></div>
 </div>
 
 <button id="menubtn">☰ القائمة</button>
@@ -111,13 +124,15 @@ canvas { display:block; }
   <div class="ttl">🎮 طريقة اللعب</div>
   المنظور: <span id="mode">أول</span> (V للتبديل)<br>
   W A S D مشي • Shift جري • Space نقز<br>
-  🔔 E دق الجرس لما ينفتح<br>
+  🔔 E دق الجرس (للفرق والمقدم فقط) • الجرس على منبر المقدم<br>
+  🪑 C جلوس/قيام على مقاعد الجمهور • 📌 L تثبيت مكانك (للفرق)<br>
   🎤 المقدم / صاحب الغرفة: B يفتح/يقفل الجرس<br>
   🎛️ صاحب الغرفة: P لوحة التحكم<br>
   Esc القائمة (فيها الصوت) • H إخفاء هذي الرسالة
 </div>
 <div id="buzzBanner" class="hide"></div>
 <div id="hint">اضغط في أي مكان عشان تتحكم</div>
+<div id="hint2" class="hide"></div>
 
 <div id="pause" class="hide">
   <div class="card">
@@ -141,12 +156,20 @@ canvas { display:block; }
     <div class="prow buzzrow">
       <button class="sm" id="phostbuzz">🎤 المقدم يدق الجرس: مقفل</button>
     </div>
+    <div class="prow buzzrow">
+      <button class="sm red" id="plockred">📌 تثبيت الأحمر: مطفي</button>
+      <button class="sm blue" id="plockblue">📌 تثبيت الأزرق: مطفي</button>
+    </div>
+    <div class="prow buzzrow">
+      <button class="sm crowd" id="pall">👥 عرض كل الموجودين</button>
+    </div>
     <div id="seatnote">انقر على لاعب ثم انقر على مكان ثاني عشان تنقله (أو تبدّل بينهم)</div>
     <div id="seatboard">
       <div class="col"><span class="hd red">الفريق الأحمر</span><div id="seats-red"></div></div>
       <div class="col"><span class="hd host">مقدم</span><div id="seats-host"></div></div>
       <div class="col"><span class="hd blue">الفريق الأزرق</span><div id="seats-blue"></div></div>
     </div>
+    <div id="allbox" class="hide"></div>
     <div id="pmsg"></div>
     <button class="btn" id="panelclose">إغلاق (P)</button>
   </div>
@@ -271,10 +294,15 @@ canvas { display:block; }
   }
   box(5.4, 0.02, 13, 0x6b2a27, 0, 0.01, 20.5);   // سجادة الممر
   var SEAT_X = [3.5, 5, 6.5, 8, 9.5, 11];
+  var SEATS = [];   // رقم المقعد = ترتيبه هنا (لازم يطابق SEAT_COUNT في السيرفر = 84)
   [15.2, 17, 18.8, 20.6, 22.4, 24.2, 26].forEach(function (rz) {
-    SEAT_X.forEach(function (sx) { makeSeat(-sx, rz); makeSeat(sx, rz); });
-    solids.push({ x: -7.25, z: rz, hx: 4.2, hz: 0.45, h: 1.8 });
-    solids.push({ x: 7.25, z: rz, hx: 4.2, hz: 0.45, h: 1.8 });
+    SEAT_X.forEach(function (sx) {
+      [-sx, sx].forEach(function (x) {
+        SEATS.push({ x: x, z: rz });
+        makeSeat(x, rz);
+        solids.push({ x: x, z: rz, hx: 0.42, hz: 0.35, h: 0.55 });   // كل كرسي لحاله (تقدر تمشي بين الصفوف)
+      });
+    });
   });
 
   // ===== الأنوار =====
@@ -494,14 +522,40 @@ canvas { display:block; }
     }
   }
 
+  var SIT_DROP = 0.15;   // قد إيش ينزل الجسم وقت الجلوس
+  function leg(parent, x, color) {
+    var hip = new THREE.Group();
+    hip.position.set(x, 0.75, 0);
+    part(hip, new THREE.CylinderGeometry(0.11, 0.11, 0.375, 14), color, 0, -0.1875, 0);
+    var knee = new THREE.Group();
+    knee.position.set(0, -0.375, 0);
+    part(knee, new THREE.CylinderGeometry(0.11, 0.11, 0.375, 14), color, 0, -0.1875, 0);
+    hip.add(knee);
+    hip.userData.knee = knee;
+    parent.add(hip);
+    return hip;
+  }
+  // sw = تأرجح المشي، s = نسبة الجلوس (0 واقف .. 1 جالس)
+  function pose(u, sw, s) {
+    var h = Math.PI / 2;
+    u.legL.rotation.x = sw * (1 - s) + h * s;
+    u.legR.rotation.x = -sw * (1 - s) + h * s;
+    u.kneeL.rotation.x = -h * s;
+    u.kneeR.rotation.x = -h * s;
+    u.armL.rotation.x = -sw * (1 - s) + 0.5 * s;
+    u.armR.rotation.x = sw * (1 - s) + 0.5 * s;
+  }
+
   function makeCharacter(look) {
     var L = normLook(look);
     var color = L.color;
     var shirt = L.shirt !== 'none' ? L.shirt : color;
     var pants = L.pants !== 'none' ? L.pants : color;
     var g = new THREE.Group();
-    g.userData.legL = limb(g, -0.13, 0.75, 0.11, 0.75, pants);
-    g.userData.legR = limb(g, 0.13, 0.75, 0.11, 0.75, pants);
+    g.userData.legL = leg(g, -0.13, pants);
+    g.userData.legR = leg(g, 0.13, pants);
+    g.userData.kneeL = g.userData.legL.userData.knee;
+    g.userData.kneeR = g.userData.legR.userData.knee;
     part(g, new THREE.CylinderGeometry(0.28, 0.3, 0.7, 18), shirt, 0, 1.1, 0);
     g.userData.armL = limb(g, -0.38, 1.42, 0.08, 0.65, shirt);
     g.userData.armR = limb(g, 0.38, 1.42, 0.08, 0.65, shirt);
@@ -525,7 +579,7 @@ canvas { display:block; }
     c.width = 256; c.height = 64;
     var x = c.getContext('2d');
     var tex = new THREE.CanvasTexture(c);
-    var bg = team === 'red' ? '#e0574a' : team === 'blue' ? '#4a7fe0' : '#b9743f';
+    var bg = team === 'red' ? '#e0574a' : team === 'blue' ? '#4a7fe0' : team === 'crowd' ? '#8e5bd6' : '#b9743f';
     var label = (team === 'host' ? '🎤 ' : '') + text;
     function draw() {
       x.clearRect(0, 0, 256, 64);
@@ -599,12 +653,53 @@ canvas { display:block; }
   box(1.5, 1.1, 1.1, 0x8c5230, 0, HOST_TOP + 0.55, LECT_Z);
   box(1.8, 0.1, 1.4, 0xe3a56a, 0, HOST_TOP + 1.15, LECT_Z);
   solids.push({ x: 0, z: LECT_Z, hx: 0.9, hz: 0.7, h: HOST_TOP + 1.2 });
-  var lectLamp = new THREE.Mesh(new THREE.SphereGeometry(0.12, 16, 12), new THREE.MeshBasicMaterial({ color: 0xffd27a }));
-  lectLamp.position.set(0, HOST_TOP + 1.35, LECT_Z);
-  scene.add(lectLamp);
+  // الجرس على الطاولة الصغيرة (المنبر)
+  var bellObj = new THREE.Group();
+  bellObj.position.set(0, HOST_TOP + 1.2, LECT_Z);
+  scene.add(bellObj);
+  var bellBase = new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.38, 0.1, 28), new THREE.MeshLambertMaterial({ color: 0x5a3a1a }));
+  bellBase.position.y = 0.05;
+  bellObj.add(bellBase);
+  var bellMat = new THREE.MeshLambertMaterial({ color: 0xe8b84a, emissive: 0x000000, side: THREE.DoubleSide });
+  var bellDome = new THREE.Group();
+  bellDome.position.y = 0.1;
+  bellObj.add(bellDome);
+  bellDome.add(new THREE.Mesh(new THREE.SphereGeometry(0.3, 28, 14, 0, Math.PI * 2, 0, Math.PI / 2), bellMat));
+  var bellKnob = new THREE.Mesh(new THREE.SphereGeometry(0.06, 12, 10), bellMat);
+  bellKnob.position.y = 0.32;
+  bellDome.add(bellKnob);
+  var bellRing = new THREE.Mesh(new THREE.TorusGeometry(0.3, 0.025, 8, 28), bellMat);
+  bellRing.rotation.x = Math.PI / 2;
+  bellDome.add(bellRing);
+  var bellGlow = new THREE.PointLight(0xffd27a, 0, 4);
+  bellGlow.position.set(0, 0.7, 0);
+  bellObj.add(bellGlow);
+  var bellHit = -99999;
+
+  // الجرس: مغلق = هادي، مفتوح = يلمع، فيه دقة = يهتز بلون الفريق
+  function updateBellObj(now) {
+    var w = buzz.winner, col = 0x000000, k = 0, shake = 0, li = 0;
+    if (w) {
+      var age = now - bellHit;
+      shake = Math.max(0, 1 - age / 1600) * 0.28 * Math.sin(now / 1000 * 46);
+      col = w.team === 'red' ? 0xff4a3a : w.team === 'blue' ? 0x3a7aff : 0xffb020;
+      k = 0.75; li = 1.6;
+    } else if (buzz.open) {
+      var pulse = 0.5 + 0.5 * Math.sin(now / 1000 * 4);
+      col = 0xffa500; k = 0.25 + 0.35 * pulse; li = 0.4 + 0.6 * pulse;
+    }
+    bellMat.emissive.setHex(col);
+    bellMat.emissive.multiplyScalar(k);
+    bellGlow.intensity = li;
+    bellDome.rotation.z = shake;
+  }
 
   // مكان كل لاعب حسب دوره وفريقه وترتيبه
   function slotFor(players, p) {
+    if (p.team === 'crowd') {
+      var n = p.slot || 0;
+      return { x: -2.25 + (n % 6) * 0.9, z: 14.6 + Math.floor(n / 6) * 1.0, y: 0, yaw: 0 };
+    }
     if (p.team === 'host') return { x: 0, z: HOST_STAND_Z, y: HOST_TOP, yaw: Math.PI };
     var side = p.team === 'red' ? -1 : 1;
     return { x: side * 9.6, z: ZS[Math.min(p.slot || 0, 4)], y: STAGE_H, yaw: side * Math.PI / 2 };
@@ -613,10 +708,12 @@ canvas { display:block; }
   // ===== لاعبك =====
   var player = makeCharacter(skin);
   scene.add(player);
-  var me = { x: 0, y: STAGE_H, vy: 0, onGround: true, z: 7, yaw: 0, pitch: 0, fp: true, coyote: 0, jumpBuf: 0 };
+  var me = { x: 0, y: STAGE_H, vy: 0, onGround: true, z: 7, yaw: 0, pitch: 0, fp: true, coyote: 0, jumpBuf: 0, seat: -1, sitAmt: 0, tw: null };
   var R = 0.4;
   var myLabel = null;
   var myTeam = null, mySlotKey = '', amOwner = false, lastPlayers = [], panelOpen = false, hostBuzz = false, selId = null;
+  var myPin = false, teamLock = { red: false, blue: false }, myPlayer = null, takenSeats = {}, showAll = false;
+  var toastMsg = '', toastUntil = 0, hint2Txt = '';
 
   function push(b) {
     if (me.y >= b.h - STEP) return;   // لو تقدر تطلع عليه ما يصدك
@@ -654,26 +751,37 @@ canvas { display:block; }
     players.forEach(function (p) {
       if (p.id === myId) return;
       ids[p.id] = true;
+      var sv = (typeof p.seat === 'number') ? p.seat : -1;
       var r = remotes[p.id];
       if (!r) {
         var slot = slotFor(players, p);
         var g = makeCharacter(p.skin);
-        g.position.set(slot.x, slot.y, slot.z);
+        var sx = slot.x, sz = slot.z;
+        if (sv >= 0 && SEATS[sv]) { sx = SEATS[sv].x; sz = SEATS[sv].z - 0.08; }
+        g.position.set(sx, slot.y, sz);
         g.rotation.y = slot.yaw;
         var label = attachLabel(g, p.name, p.team);
         scene.add(g);
-        remotes[p.id] = { g: g, label: label, team: p.team, slot: p.slot, tx: slot.x, tz: slot.z, ty: slot.yaw, th: slot.y };
-      } else if (r.team !== p.team || r.slot !== p.slot) {
-        if (r.team !== p.team) {
-          r.g.remove(r.label);
-          r.label = attachLabel(r.g, p.name, p.team);
+        remotes[p.id] = { g: g, label: label, team: p.team, slot: p.slot, seat: sv, sit: sv >= 0 ? 1 : 0, by: slot.y,
+          tx: sx, tz: sz, ty: slot.yaw, th: slot.y };
+      } else {
+        if (r.team !== p.team || r.slot !== p.slot) {
+          if (r.team !== p.team) {
+            r.g.remove(r.label);
+            r.label = attachLabel(r.g, p.name, p.team);
+          }
+          var ns = slotFor(players, p);
+          r.g.position.set(ns.x, ns.y, ns.z);
+          r.g.rotation.y = ns.yaw;
+          r.tx = ns.x; r.tz = ns.z; r.ty = ns.yaw; r.th = ns.y; r.by = ns.y;
+          r.team = p.team;
+          r.slot = p.slot;
+          r.seat = -1; r.sit = 0;
         }
-        var ns = slotFor(players, p);
-        r.g.position.set(ns.x, ns.y, ns.z);
-        r.g.rotation.y = ns.yaw;
-        r.tx = ns.x; r.tz = ns.z; r.ty = ns.yaw; r.th = ns.y;
-        r.team = p.team;
-        r.slot = p.slot;
+        if (sv !== r.seat) {
+          r.seat = sv;
+          if (sv >= 0 && SEATS[sv]) { r.tx = SEATS[sv].x; r.tz = SEATS[sv].z - 0.08; r.th = 0; }
+        }
       }
     });
     Object.keys(remotes).forEach(function (id) {
@@ -693,6 +801,71 @@ canvas { display:block; }
         else { me.x += min; }
       }
     });
+  }
+
+  // ===== الجلوس والتثبيت =====
+  function isPinned() {
+    return (myTeam === 'red' || myTeam === 'blue') && !!(myPin || teamLock[myTeam]);
+  }
+  function toast(msg) { toastMsg = msg; toastUntil = performance.now() + 2200; }
+
+  function nearestFreeSeat() {
+    var best = -1, bd = 1.4;
+    for (var i = 0; i < SEATS.length; i++) {
+      if (takenSeats[i]) continue;
+      var dx = SEATS[i].x - me.x, dz = SEATS[i].z - me.z;
+      var d = Math.sqrt(dx * dx + dz * dz);
+      if (d < bd) { bd = d; best = i; }
+    }
+    return best;
+  }
+  function startSit(id) {
+    var st = SEATS[id];
+    me.tw = { fx: me.x, fz: me.z, tx: st.x, tz: st.z - 0.08, t: 0 };
+    me.seat = id;
+    me.vy = 0;
+  }
+  function standUp() {
+    if (me.seat < 0) return;
+    var st = SEATS[me.seat];
+    me.tw = { fx: me.x, fz: me.z, tx: st.x, tz: st.z - 0.95, t: 0 };
+    me.seat = -1;
+    socket.emit('sit', { seat: -1 });
+  }
+  function forceStand() {
+    if (me.seat >= 0 || me.tw) {
+      me.seat = -1; me.sitAmt = 0; me.tw = null;
+      socket.emit('sit', { seat: -1 });
+    }
+  }
+  function trySit() {
+    if (!joined || paused || me.tw) return;
+    if (isPinned()) { toast('📌 أنت مثبّت في مكانك'); return; }
+    var id = nearestFreeSeat();
+    if (id < 0) { toast('🪑 قرّب من كرسي فاضي في مقاعد الجمهور'); return; }
+    socket.emit('sit', { seat: id }, function (res) {
+      if (res && res.ok) startSit(id); else toast((res && res.error) || 'ما قدرت تجلس');
+    });
+  }
+  function goToMySlot() {
+    if (!myPlayer) return;
+    var sl = slotFor(lastPlayers, myPlayer);
+    me.x = sl.x; me.z = sl.z; me.y = sl.y; me.vy = 0; me.yaw = sl.yaw;
+  }
+  var hint2El = document.getElementById('hint2');
+  function updateHint(now) {
+    var txt = '';
+    if (now < toastUntil) txt = toastMsg;
+    else if (joined && !paused) {
+      if (me.seat >= 0) txt = '🪑 اضغط C أو Space للقيام';
+      else if (isPinned()) txt = '📌 مثبّت في مكانك' + (myPin ? ' (L لفك التثبيت)' : '');
+      else if (!me.tw && me.y < 0.7 && nearestFreeSeat() >= 0) txt = '🪑 اضغط C للجلوس';
+    }
+    if (txt !== hint2Txt) {
+      hint2Txt = txt;
+      hint2El.textContent = txt;
+      hint2El.classList.toggle('hide', !txt);
+    }
   }
 
   // ===== الاتصال بالسيرفر =====
@@ -753,18 +926,30 @@ canvas { display:block; }
     document.getElementById('hostLine').textContent = host.length ? '🎤 المقدم: ' + host[0] : '';
     document.getElementById('redList').textContent = '🔴 ' + names('red').join('، ');
     document.getElementById('blueList').textContent = '🔵 ' + names('blue').join('، ');
+    document.getElementById('crowdLine').textContent =
+      '👥 الجمهور: ' + names('crowd').length + '  •  الموجودين ' + data.players.length + '/' + (data.max || 50);
 
     demo.question = 'بانتظار اللاعبين • كود الغرفة ' + data.code;
     drawScreen(demo);
+
+    var wasPinned = isPinned();
+    teamLock = { red: !!(data.lock && data.lock.red), blue: !!(data.lock && data.lock.blue) };
+
+    takenSeats = {};
+    data.players.forEach(function (p) {
+      if (p.id !== socket.id && typeof p.seat === 'number' && p.seat >= 0) takenSeats[p.seat] = true;
+    });
 
     var mine = null;
     data.players.forEach(function (p) { if (p.id === socket.id) mine = p; });
     lastPlayers = data.players;
     hostBuzz = !!data.hostBuzz;
     if (mine) {
+      myPlayer = mine;
       var slot = slotFor(data.players, mine);
       var key = mine.team + ':' + mine.slot;
       if (key !== mySlotKey) {
+        forceStand();
         me.x = slot.x; me.z = slot.z; me.yaw = slot.yaw;
         me.y = slot.y; me.vy = 0;
         mySlotKey = key;
@@ -773,10 +958,16 @@ canvas { display:block; }
         if (myLabel) player.remove(myLabel);
         myLabel = attachLabel(player, mine.name, mine.team);
         myTeam = mine.team;
+        if (myTeam !== 'red' && myTeam !== 'blue') myPin = false;
       }
       amOwner = !!mine.owner;
       panelBtn.classList.toggle('hide', !amOwner);
       if (!amOwner && panelOpen) closePanel();
+    }
+    if (!wasPinned && isPinned()) {
+      forceStand();
+      goToMySlot();
+      if (teamLock[myTeam]) toast('📌 صاحب الغرفة ثبّت فريقك في أماكنهم');
     }
     if (panelOpen) renderPanel();
     syncRemotes(data.players, socket.id);
@@ -919,15 +1110,23 @@ canvas { display:block; }
   socket.on('buzz-state', function (s) {
     var prev = buzz;
     buzz = { open: !!(s && s.open), winner: (s && s.winner) || null };
-    if (buzz.winner && (!prev.winner || prev.winner.id !== buzz.winner.id)) ting();
+    if (buzz.winner && (!prev.winner || prev.winner.id !== buzz.winner.id)) { bellHit = performance.now(); ting(); }
     else if (buzz.open && !prev.open) beep([660, 880], 'sine');
     showBell();
     updateBuzzUI();
   });
 
   // نرسل مكانك للباقين 10 مرات بالثانية
+  var lastSent = { x: 1e9, y: 0, z: 0, yaw: 0 }, lastSentAt = 0;
   setInterval(function () {
-    if (joined) socket.emit('move', { x: me.x, y: me.y, z: me.z, yaw: me.yaw });
+    if (!joined) return;
+    var t = performance.now();
+    if (Math.abs(me.x - lastSent.x) > 0.005 || Math.abs(me.y - lastSent.y) > 0.005 ||
+        Math.abs(me.z - lastSent.z) > 0.005 || Math.abs(me.yaw - lastSent.yaw) > 0.005 || t - lastSentAt > 1000) {
+      socket.emit('move', { x: me.x, y: me.y, z: me.z, yaw: me.yaw });
+      lastSent = { x: me.x, y: me.y, z: me.z, yaw: me.yaw };
+      lastSentAt = t;
+    }
   }, 100);
 
   // ===== التحكم =====
@@ -935,12 +1134,22 @@ canvas { display:block; }
   addEventListener('keydown', function (e) {
     if (e.code === 'Space') {
       e.preventDefault();
-      if (!e.repeat) me.jumpBuf = BUFFER;
+      if (!e.repeat) {
+        if (joined && !paused && me.seat >= 0) standUp();
+        else me.jumpBuf = BUFFER;
+      }
     }
     keys[e.code] = true;
     if (joined && !paused && !e.repeat) {
       if (e.code === 'KeyE' && (myTeam === 'red' || myTeam === 'blue' || (myTeam === 'host' && hostBuzz))) socket.emit('buzz');
       if (e.code === 'KeyB' && (myTeam === 'host' || amOwner)) socket.emit(buzz.open && !buzz.winner ? 'buzz-close' : 'buzz-open');
+      if (e.code === 'KeyC') { if (me.seat >= 0) standUp(); else trySit(); }
+      if (e.code === 'KeyL' && (myTeam === 'red' || myTeam === 'blue')) {
+        myPin = !myPin;
+        if (myPin) { forceStand(); goToMySlot(); toast('📌 تم تثبيتك في مكانك (L لفك التثبيت)'); }
+        else if (teamLock[myTeam]) toast('📌 التثبيت مفعّل من صاحب الغرفة');
+        else toast('🔓 تم فك التثبيت');
+      }
     }
     if (!e.repeat && joined) {
       if (e.code === 'KeyP' && amOwner && (!paused || panelOpen)) { if (panelOpen) closePanel(); else openPanel(); }
@@ -1013,6 +1222,63 @@ canvas { display:block; }
     var hb = document.getElementById('phostbuzz');
     hb.textContent = '🎤 المقدم يدق الجرس: ' + (hostBuzz ? 'مفعّل ✅' : 'مقفل');
     hb.classList.toggle('on', hostBuzz);
+    ['red', 'blue'].forEach(function (t) {
+      var lb = document.getElementById('plock' + t);
+      lb.textContent = '📌 تثبيت ' + (t === 'red' ? 'الأحمر' : 'الأزرق') + ': ' + (teamLock[t] ? 'مفعّل ✅' : 'مطفي');
+      lb.classList.toggle('on', teamLock[t]);
+    });
+    renderAll();
+  }
+
+  // قائمة كل الموجودين: الجمهور فوق ولهم لون خاص (بنفسجي)
+  function renderAll() {
+    var box = document.getElementById('allbox');
+    var btn = document.getElementById('pall');
+    box.classList.toggle('hide', !showAll);
+    btn.classList.toggle('on', showAll);
+    btn.textContent = showAll ? '👥 إخفاء كل الموجودين' : '👥 عرض كل الموجودين';
+    if (!showAll) return;
+    box.textContent = '';
+    var total = document.createElement('div');
+    total.className = 'agroup host';
+    total.textContent = 'كل الموجودين: ' + lastPlayers.length + ' / 50';
+    box.appendChild(total);
+    [['crowd', '👥 الجمهور'], ['host', '🎤 المقدم'], ['red', '🔴 الفريق الأحمر'], ['blue', '🔵 الفريق الأزرق']].forEach(function (g) {
+      var list = lastPlayers.filter(function (p) { return p.team === g[0]; });
+      if (!list.length && g[0] !== 'crowd') return;
+      var h = document.createElement('div');
+      h.className = 'agroup ' + g[0];
+      h.textContent = g[1] + ' (' + list.length + ')';
+      box.appendChild(h);
+      list.forEach(function (p) {
+        var row = document.createElement('div');
+        row.className = 'arow ' + g[0];
+        var nm = document.createElement('button');
+        nm.className = 'nm';
+        nm.textContent = p.name + (p.id === socket.id ? ' (أنت)' : '') + (p.owner ? ' ⭐' : '') + (p.seat >= 0 ? ' 🪑' : '');
+        nm.addEventListener('click', function () {
+          selId = p.id;
+          pmsg.textContent = 'اخترت ' + p.name + ' — انقر على مكان في اللوحة فوق';
+          renderPanel();
+        });
+        row.appendChild(nm);
+        if (p.team !== 'host') {
+          [['red', '🔴'], ['blue', '🔵'], ['crowd', '👥']].forEach(function (t) {
+            if (t[0] === p.team) return;
+            var b = document.createElement('button');
+            b.className = 'sm ' + t[0];
+            b.textContent = t[1];
+            b.addEventListener('click', function () {
+              socket.emit('admin-crowd', { id: p.id, to: t[0] }, function (res) {
+                pmsg.textContent = res && !res.ok ? res.error : '';
+              });
+            });
+            row.appendChild(b);
+          });
+        }
+        box.appendChild(row);
+      });
+    });
   }
   function seatClick(team, i, p) {
     if (!selId) {
@@ -1052,6 +1318,12 @@ canvas { display:block; }
   document.getElementById('pbuzzopen').addEventListener('click', function () { socket.emit('buzz-open'); });
   document.getElementById('pbuzzclose').addEventListener('click', function () { socket.emit('buzz-close'); });
   document.getElementById('phostbuzz').addEventListener('click', function () { socket.emit('set-host-buzz', !hostBuzz); });
+  ['red', 'blue'].forEach(function (t) {
+    document.getElementById('plock' + t).addEventListener('click', function () {
+      socket.emit('set-team-lock', { team: t, on: !teamLock[t] });
+    });
+  });
+  document.getElementById('pall').addEventListener('click', function () { showAll = !showAll; renderAll(); });
 
   canvas.addEventListener('click', function () {
     if (canvas.requestPointerLock) canvas.requestPointerLock();
@@ -1098,6 +1370,7 @@ canvas { display:block; }
     last = performance.now();
     Object.keys(remotes).forEach(function (id) {
       var r = remotes[id];
+      r.by = r.th;
       r.g.position.set(r.tx, r.th, r.tz);
       r.g.rotation.y = r.ty;
     });
@@ -1109,11 +1382,13 @@ canvas { display:block; }
     last = now;
 
     var active = joined && !paused;
+    var pinned = isPinned();
     var f = (keys.KeyW || keys.ArrowUp ? 1 : 0) - (keys.KeyS || keys.ArrowDown ? 1 : 0);
     var s = (keys.KeyD || keys.ArrowRight ? 1 : 0) - (keys.KeyA || keys.ArrowLeft ? 1 : 0);
     var speed = (keys.ShiftLeft || keys.ShiftRight) ? 7 : 4;
     var moving = f !== 0 || s !== 0;
-    if (moving && active) {
+    if (active && me.seat >= 0 && !me.tw && moving) standUp();   // لو حركت وأنت جالس تقوم
+    if (moving && active && !pinned && me.seat < 0 && !me.tw) {
       var len = Math.sqrt(f * f + s * s);
       f /= len; s /= len;
       var sy = Math.sin(me.yaw), cy = Math.cos(me.yaw);
@@ -1122,15 +1397,26 @@ canvas { display:block; }
     } else {
       moving = false;
     }
+    // حركة الجلوس/القيام (انزلاق ناعم للكرسي)
+    if (me.tw) {
+      me.tw.t = Math.min(1, me.tw.t + dt / 0.4);
+      var ez = me.tw.t * me.tw.t * (3 - 2 * me.tw.t);
+      me.x = me.tw.fx + (me.tw.tx - me.tw.fx) * ez;
+      me.z = me.tw.fz + (me.tw.tz - me.tw.fz) * ez;
+      if (me.tw.t >= 1) me.tw = null;
+    }
+    me.sitAmt += clamp((me.seat >= 0 ? 1 : 0) - me.sitAmt, -dt * 2.5, dt * 2.5);
     me.x = clamp(me.x, -19, 19);
     me.z = clamp(me.z, -8, 27);
-    solids.forEach(push);
-    pushPlayers();
+    if (me.seat < 0 && !me.tw) {
+      solids.forEach(push);
+      pushPlayers();
+    }
 
     // النقز والجاذبية (جاذبية ألعاب)
     me.coyote = me.onGround ? COYOTE : me.coyote - dt;
     me.jumpBuf -= dt;
-    if (active && me.jumpBuf > 0 && me.coyote > 0) {
+    if (active && !pinned && me.seat < 0 && !me.tw && me.jumpBuf > 0 && me.coyote > 0) {
       me.vy = JUMP_V;
       me.onGround = false;
       me.coyote = 0;
@@ -1143,14 +1429,12 @@ canvas { display:block; }
     if (me.y <= gh) { me.y = gh; me.vy = 0; me.onGround = true; }
     else { me.onGround = false; }
 
-    player.position.set(me.x, me.y, me.z);
+    player.position.set(me.x, me.y - SIT_DROP * me.sitAmt + Math.sin(me.sitAmt * Math.PI) * 0.1, me.z);
     player.rotation.y = me.yaw;
     player.visible = !me.fp;
 
-    var u = player.userData;
     var sw = moving && me.onGround ? Math.sin(now / 1000 * (speed > 5 ? 12 : 8)) * 0.7 : 0;
-    u.legL.rotation.x = sw;  u.legR.rotation.x = -sw;
-    u.armL.rotation.x = -sw; u.armR.rotation.x = sw;
+    pose(player.userData, sw, me.sitAmt);
 
     // تحريك باقي اللاعبين بنعومة
     Object.keys(remotes).forEach(function (id) {
@@ -1161,17 +1445,17 @@ canvas { display:block; }
       var k = Math.min(1, dt * 10);
       g.position.x += dx * k;
       g.position.z += dz * k;
-      g.position.y += (r.th - g.position.y) * k;
+      r.by += (r.th - r.by) * k;
+      r.sit += clamp((r.seat >= 0 ? 1 : 0) - r.sit, -dt * 2.5, dt * 2.5);
+      g.position.y = r.by - SIT_DROP * r.sit + Math.sin(r.sit * Math.PI) * 0.1;
       var dy = ((r.ty - g.rotation.y + Math.PI * 3) % (Math.PI * 2)) - Math.PI;
       g.rotation.y += dy * k;
-      var ru = g.userData;
       var rsw = dist > 0.05 ? Math.sin(now / 1000 * 10) * 0.7 : 0;
-      ru.legL.rotation.x = rsw;  ru.legR.rotation.x = -rsw;
-      ru.armL.rotation.x = -rsw; ru.armR.rotation.x = rsw;
+      pose(g.userData, rsw, r.sit);
     });
 
     if (me.fp) {
-      camera.position.set(me.x, 1.7 + me.y, me.z);
+      camera.position.set(me.x, 1.7 + me.y - SIT_DROP * me.sitAmt, me.z);
       camera.rotation.set(me.pitch, me.yaw, 0);
     } else {
       var d = 4;
@@ -1182,6 +1466,8 @@ canvas { display:block; }
     }
 
     updateTableLights(now);
+    updateBellObj(now);
+    updateHint(now);
     if (bell) bell.position.y = 3.0 + Math.sin(now / 1000 * 5) * 0.1;
     renderer.render(scene, camera);
     requestAnimationFrame(frame);
