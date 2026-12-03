@@ -575,6 +575,28 @@ body.mobile #tui { display:block; }
       for (var k = 0; k < st.strikes; k++) c.fillText('✖', 640 + (k - (st.strikes - 1) / 2) * 80, 570);
     }
 
+    if (st.chooser && st.catList && st.catList.length) {
+      var pc = st.chooser === 'red' ? '#e0574a' : '#4a7fe0';
+      c.fillStyle = 'rgba(20,10,5,.88)';
+      c.fillRect(20, 80, 1240, 500);
+      rr(c, 160, 100, 960, 460, 32);
+      c.fillStyle = pc; c.fill();
+      c.lineWidth = 8; c.strokeStyle = '#ffffff'; c.stroke();
+      c.fillStyle = '#ffffff';
+      c.font = '700 52px Cairo, Tahoma, Arial';
+      c.fillText((st.chooser === 'red' ? 'الفريق الأحمر' : 'الفريق الأزرق') + ' يختار التصنيف', 640, 160);
+      var rowsN = Math.ceil(st.catList.length / 3), rowH = Math.min(120, 330 / rowsN);
+      for (var ci = 0; ci < st.catList.length; ci++) {
+        var cx = 205 + (ci % 3) * 295, cy = 215 + Math.floor(ci / 3) * rowH;
+        rr(c, cx, cy, 270, rowH - 16, 20);
+        c.fillStyle = '#2a1a10'; c.fill();
+        c.lineWidth = 5; c.strokeStyle = '#f2b66b'; c.stroke();
+        c.fillStyle = '#ffffff';
+        c.font = '700 40px Cairo, Tahoma, Arial';
+        c.fillText(st.catList[ci], cx + 135, cy + (rowH - 16) / 2 + 3);
+      }
+    }
+
     var bz = st.buzz;
     if (bz && bz.winner) {
       var wt = bz.winner.team;
@@ -607,6 +629,8 @@ body.mobile #tui { display:block; }
     scores: { red: 0, blue: 0 },
     pot: 0,
     strikes: 0,
+    chooser: null,
+    catList: [],
     buzz: { open: false, winner: null }
   };
   drawScreen(demo);
@@ -1279,16 +1303,18 @@ body.mobile #tui { display:block; }
   // ===== حالة اللعبة على الشاشة =====
   var prevStrikes = 0, prevShown = 0;
   socket.on('game-state', function (g) {
-    gameLive = !!g.question;
+    gameLive = !!g.question || g.phase === 'pick';
     gameStarted = !!g.started;
     var ps = document.getElementById('pstart');
     ps.textContent = gameStarted ? '⏹ إنهاء اللعبة' : '▶ بدء اللعبة';
     demo.round = g.round || 0;
     demo.pot = g.pot || 0;
     demo.strikes = g.strikes || 0;
+    demo.chooser = g.chooser || null;
+    demo.catList = g.catList || [];
     demo.scores = { red: g.scores.red, blue: g.scores.blue };
     demo.answers = g.answers.map(function (a) { return a ? { t: a.t, p: a.p } : null; });
-    demo.question = gameLive ? g.question : (gameStarted ? 'بدأت اللعبة! بانتظار المقدم...' : 'بانتظار اللاعبين • كود الغرفة ' + roomCode);
+    demo.question = g.phase === 'pick' ? 'اختيار التصنيف' : gameLive ? g.question : (gameStarted ? 'بدأت اللعبة! بانتظار المقدم...' : 'بانتظار اللاعبين • كود الغرفة ' + roomCode);
     var shown = demo.answers.filter(function (a) { return a; }).length;
     try {
       if (shown > prevShown) beep([660, 880], 'sine');
@@ -1352,7 +1378,7 @@ body.mobile #tui { display:block; }
     if (!g.started) {
       var st0 = mk('div', 'qsec');
       st0.appendChild(mk('div', 'qq', 'اللعبة ما بدأت'));
-      st0.appendChild(mk('div', 'qnote', 'اضغط بدء اللعبة، وبعدها تقدر تعرض السؤال العام على الشاشة.'));
+      st0.appendChild(mk('div', 'qnote', 'أول ما تضغط بدء اللعبة يطلع السؤال العام على الشاشة مباشرة ويفتح الجرس.'));
       st0.appendChild(mkBtn('▶ بدء اللعبة', 'big', function () { socket.emit('g-start'); }));
       qbody.appendChild(st0);
       return;
@@ -1388,30 +1414,42 @@ body.mobile #tui { display:block; }
       r1.appendChild(mkBtn('❌ خطأ (' + g.strikes + '/3)', '', function () { socket.emit('g-strike'); }));
       r1.appendChild(mkBtn('👁️ كشف الكل', '', function () { socket.emit('g-reveal-all'); }));
       qs.appendChild(r1);
-      qs.appendChild(mk('div', 'qlbl', 'رصيد الجولة: ' + g.pot + ' نقطة — لمن تروح؟'));
-      var r2 = mk('div', 'qrow');
-      r2.appendChild(mkBtn('✅ للأحمر', 'red', function () { socket.emit('g-award', { team: 'red' }); }));
-      r2.appendChild(mkBtn('✅ للأزرق', 'blue', function () { socket.emit('g-award', { team: 'blue' }); }));
-      qs.appendChild(r2);
+      if (g.phase !== 'faceoff') {
+        qs.appendChild(mk('div', 'qlbl', 'رصيد الجولة: ' + g.pot + ' نقطة — لمن تروح؟'));
+        var r2 = mk('div', 'qrow');
+        r2.appendChild(mkBtn('✅ للأحمر', 'red', function () { socket.emit('g-award', { team: 'red' }); }));
+        r2.appendChild(mkBtn('✅ للأزرق', 'blue', function () { socket.emit('g-award', { team: 'blue' }); }));
+        qs.appendChild(r2);
+      }
     }
     qbody.appendChild(qs);
 
-    // --- سؤال جديد ---
+    // --- الخطوة الجاية ---
     var nq = mk('div', 'qsec');
-    if (g.phase === 'ready') {
-      nq.appendChild(mk('div', 'qlbl', 'اللعبة بدأت. الخطوة الأولى: السؤال العام'));
-    } else if (g.phase === 'faceoff') {
-      nq.appendChild(mk('div', 'qlbl', 'بعد ما الفايز بالجرس يجاوب ويختار تصنيف، انقر التصنيف:'));
-    } else {
-      nq.appendChild(mk('div', 'qlbl', 'للجولة الجاية ابدأ بسؤال عام جديد:'));
+    function pickRow() {
+      var pr = mk('div', 'qrow');
+      pr.appendChild(mkBtn('🔴 الأحمر يختار', 'red', function () { socket.emit('g-pick', { team: 'red' }); }));
+      pr.appendChild(mkBtn('🔵 الأزرق يختار', 'blue', function () { socket.emit('g-pick', { team: 'blue' }); }));
+      return pr;
     }
-    nq.appendChild(mkBtn(g.phase === 'ready' ? '🎯 اعرض السؤال العام (يفتح الجرس)' : '🔔 سؤال عام جديد (يفتح الجرس)', 'big', function () { socket.emit('g-faceoff'); }));
-    if (g.phase !== 'ready') {
+    if (g.phase === 'ready') {
+      nq.appendChild(mk('div', 'qlbl', 'اعرض السؤال العام على الشاشة:'));
+      nq.appendChild(mkBtn('🎯 سؤال عام (يفتح الجرس)', 'big', function () { socket.emit('g-faceoff'); }));
+    } else if (g.phase === 'faceoff') {
+      nq.appendChild(mk('div', 'qlbl', 'انقر الإجابات اللي انقالت، وبعدها حدد مين يختار التصنيف (يحسب له ' + g.pot + ' نقطة):'));
+      nq.appendChild(pickRow());
+    } else if (g.phase === 'pick') {
+      nq.appendChild(mk('div', 'qlbl', (g.chooser === 'red' ? '🔴 الأحمر' : '🔵 الأزرق') + ' يختار التصنيف — انقر اللي اختاره:'));
       var cats = mk('div', 'qcats');
       g.cats.forEach(function (c) {
         cats.appendChild(mkBtn(c.name + ' (' + c.left + ')', 'crowd' + (c.left ? '' : ' off'), function () { socket.emit('g-cat', { cat: c.name }); }));
       });
       nq.appendChild(cats);
+      nq.appendChild(mk('div', 'qlbl', 'تغيير الفريق اللي يختار:'));
+      nq.appendChild(pickRow());
+    } else {
+      nq.appendChild(mk('div', 'qlbl', 'للجولة الجاية:'));
+      nq.appendChild(mkBtn('🔔 سؤال عام جديد (يفتح الجرس)', 'big', function () { socket.emit('g-faceoff'); }));
     }
     qbody.appendChild(nq);
 
