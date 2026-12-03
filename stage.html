@@ -83,7 +83,7 @@ canvas { display:block; }
 .seat:hover { filter:brightness(1.2); }
 .seat.sel { outline:5px solid #ffd27a; outline-offset:-2px; position:relative; z-index:1; }
 #hint2 { position:fixed; bottom:70px; left:50%; transform:translateX(-50%); color:#fff; font-weight:700; font-size:22px;
-  background:rgba(42,26,16,.88); border:3px solid #f2b66b; border-radius:14px; padding:6px 22px; pointer-events:none; z-index:5; white-space:nowrap; }
+  background:rgba(42,26,16,.88); border:3px solid #f2b66b; border-radius:14px; padding:6px 22px; pointer-events:none; z-index:5; max-width:90vw; text-align:center; }
 #crowdLine { color:#c9a2ff; }
 .sm.crowd { background:#8e5bd6; }
 #allbox { margin:8px 0; text-align:right; }
@@ -124,11 +124,12 @@ canvas { display:block; }
   <div class="ttl">🎮 طريقة اللعب</div>
   المنظور: <span id="mode">أول</span> (V للتبديل)<br>
   W A S D مشي • Shift جري • Space نقز<br>
-  🔔 E دق الجرس (للفرق والمقدم فقط) • الجرس على منبر المقدم<br>
-  🪑 C جلوس/قيام على مقاعد الجمهور • 📌 L تثبيت مكانك (للفرق)<br>
-  🎤 المقدم / صاحب الغرفة: B يفتح/يقفل الجرس<br>
+  🔔 E دق الجرس (فرق + مقدم فقط) • الجرس على منبر المقدم<br>
+  🪑 U جلوس/قيام (أو Space) على مقاعد الجمهور<br>
+  🔍 M زوم على الشاشة • 📌 T تثبيت مكانك (للفرق)<br>
+  🎤 المقدم / صاحب الغرفة: Enter يفتح/يقفل الجرس<br>
   🎛️ صاحب الغرفة: P لوحة التحكم<br>
-  Esc القائمة (فيها الصوت) • H إخفاء هذي الرسالة
+  Esc القائمة (فيها الصوت) • Tab إخفاء/إظهار هذي الرسالة
 </div>
 <div id="buzzBanner" class="hide"></div>
 <div id="hint">اضغط في أي مكان عشان تتحكم</div>
@@ -345,6 +346,7 @@ canvas { display:block; }
   sc.width = 1280; sc.height = 600;
   var sctx = sc.getContext('2d');
   var screenTex = new THREE.CanvasTexture(sc);
+  screenTex.anisotropy = renderer.capabilities.getMaxAnisotropy();
 
   function rr(c, x, y, w, h, r) {
     c.beginPath();
@@ -713,7 +715,7 @@ canvas { display:block; }
   var myLabel = null;
   var myTeam = null, mySlotKey = '', amOwner = false, lastPlayers = [], panelOpen = false, hostBuzz = false, selId = null;
   var myPin = false, teamLock = { red: false, blue: false }, myPlayer = null, takenSeats = {}, showAll = false;
-  var toastMsg = '', toastUntil = 0, hint2Txt = '';
+  var toastMsg = '', toastUntil = 0, hint2Txt = '', zoomOn = false, zoomAmt = 0;
 
   function push(b) {
     if (me.y >= b.h - STEP) return;   // لو تقدر تطلع عليه ما يصدك
@@ -821,7 +823,8 @@ canvas { display:block; }
   }
   function startSit(id) {
     var st = SEATS[id];
-    me.tw = { fx: me.x, fz: me.z, tx: st.x, tz: st.z - 0.08, t: 0 };
+    var dyaw = ((0 - me.yaw + Math.PI * 3) % (Math.PI * 2)) - Math.PI;   // يلف يطالع المسرح
+    me.tw = { fx: me.x, fz: me.z, tx: st.x, tz: st.z - 0.08, t: 0, turn: true, fy: me.yaw, ty: me.yaw + dyaw, fp: me.pitch, tp: 0.12 };
     me.seat = id;
     me.vy = 0;
   }
@@ -843,8 +846,9 @@ canvas { display:block; }
     if (isPinned()) { toast('📌 أنت مثبّت في مكانك'); return; }
     var id = nearestFreeSeat();
     if (id < 0) { toast('🪑 قرّب من كرسي فاضي في مقاعد الجمهور'); return; }
+    startSit(id);   // نجلس فوراً، والسيرفر يتأكد (لو المقعد انحجز نقوم)
     socket.emit('sit', { seat: id }, function (res) {
-      if (res && res.ok) startSit(id); else toast((res && res.error) || 'ما قدرت تجلس');
+      if (res && !res.ok) { toast(res.error || 'ما قدرت تجلس'); if (me.seat === id) standUp(); }
     });
   }
   function goToMySlot() {
@@ -857,9 +861,9 @@ canvas { display:block; }
     var txt = '';
     if (now < toastUntil) txt = toastMsg;
     else if (joined && !paused) {
-      if (me.seat >= 0) txt = '🪑 اضغط C أو Space للقيام';
-      else if (isPinned()) txt = '📌 مثبّت في مكانك' + (myPin ? ' (L لفك التثبيت)' : '');
-      else if (!me.tw && me.y < 0.7 && nearestFreeSeat() >= 0) txt = '🪑 اضغط C للجلوس';
+      if (me.seat >= 0) txt = '🪑 اضغط U أو Space للقيام';
+      else if (isPinned()) txt = '📌 مثبّت في مكانك' + (myPin ? ' (T لفك التثبيت)' : '');
+      else if (!me.tw && me.y < 0.7 && nearestFreeSeat() >= 0) txt = '🪑 اضغط U للجلوس';
     }
     if (txt !== hint2Txt) {
       hint2Txt = txt;
@@ -894,6 +898,7 @@ canvas { display:block; }
     }
     roomCode = res.code;
     joined = true;
+    if (res.v !== 6) { toastMsg = '⚠️ السيرفر قديم! حدّث server.js وأعد تشغيله (بدونه الجلوس والتثبيت ما يشتغلون للكل)'; toastUntil = performance.now() + 16000; }
     document.getElementById('roomcode').textContent = roomCode;
     var wait = Math.max(0, 1000 - (performance.now() - t0));
     if (action === 'create') {
@@ -1080,9 +1085,9 @@ canvas { display:block; }
       text = '🔔 ' + who + ' دق الجرس' + (w.team === 'host' ? '' : ' أول') + ': ' + w.name;
       bg = w.team === 'red' ? '#e0574a' : w.team === 'blue' ? '#4a7fe0' : '#b9743f';
       fg = '#ffffff';
-      if (isCtl) text += '  •  B لإعادة الجرس';
+      if (isCtl) text += '  •  Enter لإعادة الجرس';
     } else if (buzz.open) {
-      text = '🔔 الجرس مفتوح' + (canBuzz ? '! اضغط E' : '') + (isCtl ? '  •  B لإغلاقه' : '');
+      text = '🔔 الجرس مفتوح' + (canBuzz ? '! اضغط E' : '') + (isCtl ? '  •  Enter لإغلاقه' : '');
     }
     banner.textContent = text;
     banner.style.background = bg;
@@ -1139,14 +1144,17 @@ canvas { display:block; }
         else me.jumpBuf = BUFFER;
       }
     }
+    if (joined && e.code === 'Tab') e.preventDefault();
+    if (joined && !paused && (e.code === 'Enter' || e.code === 'NumpadEnter')) e.preventDefault();
     keys[e.code] = true;
     if (joined && !paused && !e.repeat) {
       if (e.code === 'KeyE' && (myTeam === 'red' || myTeam === 'blue' || (myTeam === 'host' && hostBuzz))) socket.emit('buzz');
-      if (e.code === 'KeyB' && (myTeam === 'host' || amOwner)) socket.emit(buzz.open && !buzz.winner ? 'buzz-close' : 'buzz-open');
-      if (e.code === 'KeyC') { if (me.seat >= 0) standUp(); else trySit(); }
-      if (e.code === 'KeyL' && (myTeam === 'red' || myTeam === 'blue')) {
+      if ((e.code === 'Enter' || e.code === 'NumpadEnter') && (myTeam === 'host' || amOwner)) socket.emit(buzz.open && !buzz.winner ? 'buzz-close' : 'buzz-open');
+      if (e.code === 'KeyU') { if (me.seat >= 0) standUp(); else trySit(); }
+      if (e.code === 'KeyM') { zoomOn = !zoomOn; toast(zoomOn ? '🔍 زوم (M لإلغاء الزوم)' : '🔍 رجع الزوم عادي'); }
+      if (e.code === 'KeyT' && (myTeam === 'red' || myTeam === 'blue')) {
         myPin = !myPin;
-        if (myPin) { forceStand(); goToMySlot(); toast('📌 تم تثبيتك في مكانك (L لفك التثبيت)'); }
+        if (myPin) { forceStand(); goToMySlot(); toast('📌 تم تثبيتك في مكانك (T لفك التثبيت)'); }
         else if (teamLock[myTeam]) toast('📌 التثبيت مفعّل من صاحب الغرفة');
         else toast('🔓 تم فك التثبيت');
       }
@@ -1154,7 +1162,7 @@ canvas { display:block; }
     if (!e.repeat && joined) {
       if (e.code === 'KeyP' && amOwner && (!paused || panelOpen)) { if (panelOpen) closePanel(); else openPanel(); }
       if (e.code === 'Escape' && panelOpen) closePanel();
-      if (e.code === 'KeyH') setHud(hudEl.classList.contains('hide'), true);
+      if (e.code === 'Tab') setHud(hudEl.classList.contains('hide'), true);
     }
     if (e.code === 'KeyV' && !paused) {
       me.fp = !me.fp;
@@ -1262,16 +1270,16 @@ canvas { display:block; }
           renderPanel();
         });
         row.appendChild(nm);
-        if (p.team !== 'host') {
-          [['red', '🔴'], ['blue', '🔵'], ['crowd', '👥']].forEach(function (t) {
+        if (p.team !== 'host' || p.owner) {   // صاحب الغرفة يقدر ينقل نفسه حتى لو هو المقدم (للتجربة)
+          [['host', '🎤'], ['red', '🔴'], ['blue', '🔵'], ['crowd', '👥']].forEach(function (t) {
             if (t[0] === p.team) return;
             var b = document.createElement('button');
             b.className = 'sm ' + t[0];
             b.textContent = t[1];
             b.addEventListener('click', function () {
-              socket.emit('admin-crowd', { id: p.id, to: t[0] }, function (res) {
-                pmsg.textContent = res && !res.ok ? res.error : '';
-              });
+              var ev = t[0] === 'host' ? 'admin-set' : 'admin-crowd';
+              var arg = t[0] === 'host' ? { id: p.id, team: 'host' } : { id: p.id, to: t[0] };
+              socket.emit(ev, arg, function (res) { pmsg.textContent = res && !res.ok ? res.error : ''; });
             });
             row.appendChild(b);
           });
@@ -1350,8 +1358,9 @@ canvas { display:block; }
 
   document.addEventListener('mousemove', function (e) {
     if (document.pointerLockElement !== canvas) return;
-    me.yaw -= e.movementX * 0.0025;
-    me.pitch -= e.movementY * 0.0025;
+    var sens = 0.0025 * (1 - 0.6 * zoomAmt);   // أبطأ وقت الزوم
+    me.yaw -= e.movementX * sens;
+    me.pitch -= e.movementY * sens;
     me.pitch = Math.max(-1.2, Math.min(1.2, me.pitch));
   });
 
@@ -1403,6 +1412,7 @@ canvas { display:block; }
       var ez = me.tw.t * me.tw.t * (3 - 2 * me.tw.t);
       me.x = me.tw.fx + (me.tw.tx - me.tw.fx) * ez;
       me.z = me.tw.fz + (me.tw.tz - me.tw.fz) * ez;
+      if (me.tw.turn) { me.yaw = me.tw.fy + (me.tw.ty - me.tw.fy) * ez; me.pitch = me.tw.fp + (me.tw.tp - me.tw.fp) * ez; }
       if (me.tw.t >= 1) me.tw = null;
     }
     me.sitAmt += clamp((me.seat >= 0 ? 1 : 0) - me.sitAmt, -dt * 2.5, dt * 2.5);
@@ -1454,6 +1464,9 @@ canvas { display:block; }
       pose(g.userData, rsw, r.sit);
     });
 
+    zoomAmt += clamp((zoomOn ? 1 : 0) - zoomAmt, -dt * 4, dt * 4);
+    var nf = 70 - 42 * zoomAmt;
+    if (Math.abs(camera.fov - nf) > 0.01) { camera.fov = nf; camera.updateProjectionMatrix(); }
     if (me.fp) {
       camera.position.set(me.x, 1.7 + me.y - SIT_DROP * me.sitAmt, me.z);
       camera.rotation.set(me.pitch, me.yaw, 0);
