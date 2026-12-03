@@ -258,6 +258,9 @@ body.mobile #tui { display:block; }
   <div class="card">
     <h2>🎛️ لوحة التحكم</h2>
     <div class="prow buzzrow">
+      <button class="sm on" id="pstart">▶ بدء اللعبة</button>
+    </div>
+    <div class="prow buzzrow">
       <button class="sm on" id="pbuzzopen">🔔 فتح / إعادة الجرس</button>
       <button class="sm on" id="pbuzzclose">🔕 إغلاق الجرس</button>
     </div>
@@ -865,7 +868,7 @@ body.mobile #tui { display:block; }
   var R = 0.4;
   var myLabel = null;
   var myTeam = null, mySlotKey = '', amOwner = false, lastPlayers = [], panelOpen = false, hostBuzz = false, selId = null;
-  var myPin = false, teamLock = { red: false, blue: false, crowd: false }, myPlayer = null, takenSeats = {}, showAll = false, gameLive = false;
+  var myPin = false, teamLock = { red: false, blue: false, crowd: false }, myPlayer = null, takenSeats = {}, showAll = false, gameLive = false, gameStarted = false;
   var toastMsg = '', toastUntil = 0, hint2Txt = '', zoomOn = false, zoomAmt = 0;
 
   function push(b) {
@@ -1086,7 +1089,7 @@ body.mobile #tui { display:block; }
     document.getElementById('crowdLine').textContent =
       '👥 الجمهور: ' + names('crowd').length + '  •  الموجودين ' + data.players.length + '/' + (data.max || 50);
 
-    if (!gameLive) demo.question = 'بانتظار اللاعبين • كود الغرفة ' + data.code;
+    if (!gameLive) demo.question = gameStarted ? 'بدأت اللعبة! بانتظار المقدم...' : 'بانتظار اللاعبين • كود الغرفة ' + data.code;
     drawScreen(demo);
 
     var wasPinned = isPinned();
@@ -1277,12 +1280,15 @@ body.mobile #tui { display:block; }
   var prevStrikes = 0, prevShown = 0;
   socket.on('game-state', function (g) {
     gameLive = !!g.question;
+    gameStarted = !!g.started;
+    var ps = document.getElementById('pstart');
+    ps.textContent = gameStarted ? '⏹ إنهاء اللعبة' : '▶ بدء اللعبة';
     demo.round = g.round || 0;
     demo.pot = g.pot || 0;
     demo.strikes = g.strikes || 0;
     demo.scores = { red: g.scores.red, blue: g.scores.blue };
     demo.answers = g.answers.map(function (a) { return a ? { t: a.t, p: a.p } : null; });
-    demo.question = gameLive ? g.question : 'بانتظار اللاعبين • كود الغرفة ' + roomCode;
+    demo.question = gameLive ? g.question : (gameStarted ? 'بدأت اللعبة! بانتظار المقدم...' : 'بانتظار اللاعبين • كود الغرفة ' + roomCode);
     var shown = demo.answers.filter(function (a) { return a; }).length;
     try {
       if (shown > prevShown) beep([660, 880], 'sine');
@@ -1343,6 +1349,14 @@ body.mobile #tui { display:block; }
     qbody.textContent = '';
     var g = hg;
     if (!g) { qbody.appendChild(mk('div', 'qnote', 'بانتظار البيانات من السيرفر...')); return; }
+    if (!g.started) {
+      var st0 = mk('div', 'qsec');
+      st0.appendChild(mk('div', 'qq', 'اللعبة ما بدأت'));
+      st0.appendChild(mk('div', 'qnote', 'اضغط بدء اللعبة، وبعدها تقدر تعرض السؤال العام على الشاشة.'));
+      st0.appendChild(mkBtn('▶ بدء اللعبة', 'big', function () { socket.emit('g-start'); }));
+      qbody.appendChild(st0);
+      return;
+    }
 
     // --- النقاط ---
     var sc = mk('div', 'qsec');
@@ -1384,13 +1398,21 @@ body.mobile #tui { display:block; }
 
     // --- سؤال جديد ---
     var nq = mk('div', 'qsec');
-    nq.appendChild(mkBtn('🔔 سؤال عام جديد (يفتح الجرس)', 'big', function () { socket.emit('g-faceoff'); }));
-    nq.appendChild(mk('div', 'qlbl', 'بعد ما الفايز يختار تصنيف، انقر عليه:'));
-    var cats = mk('div', 'qcats');
-    g.cats.forEach(function (c) {
-      cats.appendChild(mkBtn(c.name + ' (' + c.left + ')', 'crowd' + (c.left ? '' : ' off'), function () { socket.emit('g-cat', { cat: c.name }); }));
-    });
-    nq.appendChild(cats);
+    if (g.phase === 'ready') {
+      nq.appendChild(mk('div', 'qlbl', 'اللعبة بدأت. الخطوة الأولى: السؤال العام'));
+    } else if (g.phase === 'faceoff') {
+      nq.appendChild(mk('div', 'qlbl', 'بعد ما الفايز بالجرس يجاوب ويختار تصنيف، انقر التصنيف:'));
+    } else {
+      nq.appendChild(mk('div', 'qlbl', 'للجولة الجاية ابدأ بسؤال عام جديد:'));
+    }
+    nq.appendChild(mkBtn(g.phase === 'ready' ? '🎯 اعرض السؤال العام (يفتح الجرس)' : '🔔 سؤال عام جديد (يفتح الجرس)', 'big', function () { socket.emit('g-faceoff'); }));
+    if (g.phase !== 'ready') {
+      var cats = mk('div', 'qcats');
+      g.cats.forEach(function (c) {
+        cats.appendChild(mkBtn(c.name + ' (' + c.left + ')', 'crowd' + (c.left ? '' : ' off'), function () { socket.emit('g-cat', { cat: c.name }); }));
+      });
+      nq.appendChild(cats);
+    }
     qbody.appendChild(nq);
 
     // --- أدوات ---
@@ -1411,6 +1433,9 @@ body.mobile #tui { display:block; }
     });
     r3.appendChild(rb);
     tl.appendChild(r3);
+    var r4 = mk('div', 'qrow');
+    r4.appendChild(mkBtn('⏹ إنهاء اللعبة', '', function () { socket.emit('g-end'); }));
+    tl.appendChild(r4);
     tl.appendChild(mk('div', 'qlbl', 'الأسئلة المستخدمة: ' + g.usedCount + ' / ' + g.total));
     qbody.appendChild(tl);
     qd.scrollTop = keep;
@@ -1635,6 +1660,7 @@ body.mobile #tui { display:block; }
   document.getElementById('plockall').addEventListener('click', function () {
     socket.emit('set-lock-all', !(teamLock.red && teamLock.blue && teamLock.crowd));
   });
+  document.getElementById('pstart').addEventListener('click', function () { socket.emit(gameStarted ? 'g-end' : 'g-start'); });
   document.getElementById('pall').addEventListener('click', function () { showAll = !showAll; renderAll(); });
 
   canvas.addEventListener('click', function () { lockPtr(); });
