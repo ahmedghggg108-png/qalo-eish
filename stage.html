@@ -85,6 +85,24 @@ canvas { display:block; }
   background:rgba(42,26,16,.88); border:3px solid #f2b66b; border-radius:14px; padding:6px 22px; pointer-events:none; z-index:5; max-width:90vw; text-align:center; }
 #crowdLine { color:#c9a2ff; }
 .sm.crowd { background:#8e5bd6; }
+#hcard { position:fixed; top:122px; left:12px; width:330px; max-height:calc(100vh - 140px); overflow:auto; z-index:6; box-sizing:border-box;
+  background:rgba(42,26,16,.93); border:3px solid #f2b66b; border-radius:14px; padding:8px 10px; color:#fff; font-weight:700; direction:rtl; }
+#hcard .hh { display:flex; align-items:center; gap:6px; color:#f2b66b; font-size:15px; }
+#hcard .hh span { flex:1; }
+#hcard .hq { font-size:19px; text-align:center; line-height:1.5; margin:4px 0; }
+#hcard .qline { display:flex; gap:6px; margin:4px 0; }
+#hcard .qa { flex:1; min-width:0; display:flex; align-items:center; gap:8px; padding:4px 8px; font:700 17px "Cairo", Tahoma, Arial, sans-serif; color:#fff;
+  background:#8c5230; border:3px solid #6e3d20; border-radius:10px; cursor:pointer; text-align:right; }
+#hcard .qa .t { flex:1; }
+#hcard .qa.on { background:#3f8f4f; border-color:#2b6b38; }
+#hcard .qa.on.red { background:#a8372d; border-color:#e0574a; } #hcard .qa.on.blue { background:#2c56a8; border-color:#4a7fe0; }
+#hcard .qbox, #hcard .qb { font:700 16px "Cairo", Tahoma, Arial, sans-serif; color:#fff; background:#8c5230; border:3px solid #6e3d20; border-radius:10px; cursor:pointer; }
+#hcard .qbox { flex:none; width:36px; padding:0; }
+#hcard .qbox.red { background:#e0574a; } #hcard .qbox.blue { background:#4a7fe0; } #hcard .qbox.on { border-color:#fff; }
+#hcard .qrow { display:flex; gap:6px; margin-top:6px; } #hcard .qrow .qb { flex:1; }
+#hcard .hk { font-size:12px; font-weight:600; color:#e8d3bd; margin-top:6px; line-height:1.6; }
+body.mobile #hcard { top:84px; left:8px; width:270px; max-height:calc(100vh - 100px); font-size:13px; }
+body.mobile #hcard .hk { display:none; }
 #pgame { text-align:right; }
 #pgame .qsec { background:rgba(0,0,0,.18); border-radius:12px; padding:8px 10px; margin:8px 0; }
 #pgame .qlbl { font-weight:700; font-size:16px; color:#3d2010; margin-bottom:4px; }
@@ -230,6 +248,7 @@ body.mobile #tui { display:block; }
   </div>
 </div>
 <div id="buzzBanner" class="hide"></div>
+<div id="hcard" class="hide"></div>
 <div id="hint">اضغط في أي مكان عشان تتحكم</div>
 <div id="hint2" class="hide"></div>
 
@@ -628,6 +647,28 @@ body.mobile #tui { display:block; }
       c.fillStyle = '#2a1a10';
       c.font = '700 24px Cairo, Tahoma, Arial';
       c.fillText('🔔 الجرس مفتوح!' + (isMobile ? ' اضغط زر الجرس' : ' اضغط E'), 640, 571);
+    }
+
+    if (st.timerEnd) {
+      var left = Math.max(0, Math.ceil((st.timerEnd - performance.now()) / 1000));
+      c.fillStyle = left <= 5 ? '#ff3b30' : '#ffd27a';
+      c.beginPath(); c.arc(130, 480, 62, 0, Math.PI * 2); c.fill();
+      c.fillStyle = '#2a1a10';
+      c.font = '700 60px Cairo, Tahoma, Arial';
+      c.fillText(String(left), 130, 484);
+    }
+
+    if (st.winner) {
+      var rs = st.scores.red, bs = st.scores.blue;
+      c.fillStyle = rs > bs ? '#e0574a' : bs > rs ? '#4a7fe0' : '#8c5230';
+      rr(c, 20, 20, 1240, 560, 28); c.fill();
+      c.fillStyle = '#ffffff';
+      c.font = '700 130px Cairo, Tahoma, Arial';
+      c.fillText('🏆', 640, 160);
+      c.font = '700 76px Cairo, Tahoma, Arial';
+      c.fillText(rs > bs ? 'فاز الفريق الأحمر!' : bs > rs ? 'فاز الفريق الأزرق!' : 'تعادل!', 640, 330);
+      c.font = '700 48px Cairo, Tahoma, Arial';
+      c.fillText('الأحمر ' + rs + '   •   الأزرق ' + bs, 640, 460);
     }
 
     screenTex.needsUpdate = true;
@@ -1088,7 +1129,7 @@ body.mobile #tui { display:block; }
     }
     roomCode = res.code;
     joined = true;
-    if (res.v !== 8) { toastMsg = '⚠️ السيرفر قديم! حدّث server.js وأعد تشغيله (بدونه الجلوس والتثبيت ما يشتغلون للكل)'; toastUntil = performance.now() + 16000; }
+    if (res.v !== 9) { toastMsg = '⚠️ السيرفر قديم! حدّث server.js وأعد تشغيله (بدونه الجلوس والتثبيت ما يشتغلون للكل)'; toastUntil = performance.now() + 16000; }
     document.getElementById('roomcode').textContent = roomCode;
     var wait = Math.max(0, 1000 - (performance.now() - t0));
     if (action === 'create') {
@@ -1164,6 +1205,7 @@ body.mobile #tui { display:block; }
       if (teamLock[myTeam]) toast(myTeam === 'crowd' ? '📌 صاحب الغرفة ثبّت الجمهور في أماكنهم' : '📌 صاحب الغرفة ثبّت فريقك في أماكنهم');
     }
     if (panelOpen) renderPanel();
+    renderHostCard();
     syncRemotes(data.players, socket.id);
     showBell();
     updateBuzzUI();
@@ -1312,7 +1354,7 @@ body.mobile #tui { display:block; }
   });
 
   // ===== حالة اللعبة على الشاشة =====
-  var prevStrikes = 0, prevShown = 0;
+  var prevStrikes = 0, prevShown = 0, tick = null;
   socket.on('game-state', function (g) {
     gameLive = !!g.question || g.phase === 'pick';
     gameStarted = !!g.started;
@@ -1326,6 +1368,13 @@ body.mobile #tui { display:block; }
     demo.gain = g.gain || 0;
     demo.owners = g.owners || [];
     demo.turn = g.turn || null;
+    demo.winner = !!g.winner;
+    demo.timerEnd = g.timerLeft ? performance.now() + g.timerLeft : 0;
+    clearInterval(tick);
+    if (demo.timerEnd) tick = setInterval(function () {
+      if (performance.now() >= demo.timerEnd) { clearInterval(tick); beep([300, 220, 160], 'square'); drawScreen(demo); demo.timerEnd = 0; setTimeout(function () { drawScreen(demo); }, 1500); }
+      else drawScreen(demo);
+    }, 250);
     demo.catList = g.catList || [];
     demo.scores = { red: g.scores.red, blue: g.scores.blue };
     demo.answers = g.answers.map(function (a) { return a ? { t: a.t, p: a.p } : null; });
@@ -1366,7 +1415,64 @@ body.mobile #tui { display:block; }
     return b;
   }
 
+  // ===== ورقة إجابات المقدم: تطلع له وهو يلعب بدون ما يفتح اللوحة =====
+  var hcard = document.getElementById('hcard');
+  var cardMin = false, freeMouse = false;
+  function isCtl() { return amOwner || myTeam === 'host'; }
+  function renderHostCard() {
+    var g = hg;
+    var show = !!(g && g.started && g.question && g.all && isCtl() && !panelOpen);
+    hcard.classList.toggle('hide', !show);
+    if (!show) return;
+    var own = g.owners || [];
+    hcard.textContent = '';
+    var hh = mk('div', 'hh');
+    hh.appendChild(mk('span', '', '🤫 إجاباتك (ما يشوفها غيرك)'));
+    hh.appendChild(mkBtn(cardMin ? '▼' : '▲', '', function () { cardMin = !cardMin; renderHostCard(); }));
+    hcard.appendChild(hh);
+    if (cardMin) return;
+    hcard.appendChild(mk('div', 'hq', g.question));
+    g.all.forEach(function (a, i) {
+      var line = mk('div', 'qline');
+      var b = mk('button', 'qa' + (g.revealed[i] ? ' on ' + (own[i] || '') : ''));
+      b.appendChild(mk('span', '', String(i + 1)));
+      b.appendChild(mk('span', 't', a.t));
+      b.appendChild(mk('span', '', String(a.p)));
+      b.addEventListener('click', function () { socket.emit('g-reveal', { i: i }); });
+      line.appendChild(b);
+      ['red', 'blue'].forEach(function (t) {
+        var x = mk('button', 'qbox ' + t + (own[i] === t ? ' on' : ''), own[i] === t ? '✓' : '');
+        x.setAttribute('aria-label', a.t + (t === 'red' ? ' للأحمر' : ' للأزرق'));
+        x.addEventListener('click', function () { socket.emit('g-give', { i: i, team: t }); });
+        line.appendChild(x);
+      });
+      hcard.appendChild(line);
+    });
+    var r = mk('div', 'qrow');
+    r.appendChild(mkBtn('❌ خطأ (' + g.strikes + '/3)', '', function () { socket.emit('g-strike'); }));
+    r.appendChild(mkBtn('⏱️ مؤقت 20', '', function () { socket.emit('g-timer'); }));
+    hcard.appendChild(r);
+    hcard.appendChild(mk('div', 'hk', 'G يحرر الماوس عشان تضغط • 1-5 كشف • Shift+رقم للأحمر • Alt+رقم للأزرق • X خطأ'));
+  }
+  addEventListener('keydown', function (e) {
+    if (!joined || paused || e.repeat || !isCtl() || !hg || !hg.question) return;
+    if (e.code === 'KeyG' && !isMobile) {
+      if (document.pointerLockElement === canvas) { freeMouse = true; document.exitPointerLock(); } else lockPtr();
+      return;
+    }
+    var m = /^Digit([1-5])$/.exec(e.code);
+    if (m) {
+      e.preventDefault();
+      var i = Number(m[1]) - 1;
+      if (e.shiftKey) socket.emit('g-give', { i: i, team: 'red' });
+      else if (e.altKey) socket.emit('g-give', { i: i, team: 'blue' });
+      else socket.emit('g-reveal', { i: i });
+    }
+    if (e.code === 'KeyX') socket.emit('g-strike');
+  });
+
   function renderGame() {
+    renderHostCard();
     var card = panelEl.querySelector('.card');
     var keep = card.scrollTop;
     pgame.textContent = '';
@@ -1400,7 +1506,7 @@ body.mobile #tui { display:block; }
     if (g.question) {
       qs.appendChild(mk('div', 'qq', g.question));
       g.all.forEach(function (a, i) {
-        var b = mk('button', 'qa' + (g.revealed[i] ? ' on ' + (g.owners[i] || '') : ''));
+        var b = mk('button', 'qa' + (g.revealed[i] ? ' on ' + ((g.owners || [])[i] || '') : ''));
         b.appendChild(mk('span', 'n', String(i + 1)));
         b.appendChild(mk('span', 't', a.t));
         b.appendChild(mk('span', 'p', String(a.p)));
@@ -1408,7 +1514,7 @@ body.mobile #tui { display:block; }
         var line = mk('div', 'qline');
         line.appendChild(b);
         [['red', 'للأحمر'], ['blue', 'للأزرق']].forEach(function (t) {
-          var mine = g.owners[i] === t[0];
+          var mine = (g.owners || [])[i] === t[0];
           var x = mk('button', 'qbox ' + t[0] + (mine ? ' on' : ''), mine ? '✓' : '');
           x.title = t[1];
           x.setAttribute('aria-label', a.t + ' ' + t[1]);
@@ -1496,6 +1602,10 @@ body.mobile #tui { display:block; }
     });
     r3.appendChild(rb);
     tl.appendChild(r3);
+    var r5 = mk('div', 'qrow');
+    r5.appendChild(mkBtn('⏱️ مؤقت 20 ثانية', '', function () { socket.emit('g-timer'); }));
+    r5.appendChild(mkBtn(g.winner ? '🙈 إخفاء الفائز' : '🏆 أعلن الفائز', '', function () { socket.emit('g-winner'); }));
+    tl.appendChild(r5);
     var r4 = mk('div', 'qrow');
     r4.appendChild(mkBtn('⏹ إنهاء اللعبة', '', function () { socket.emit('g-end'); }));
     tl.appendChild(r4);
@@ -1691,6 +1801,7 @@ body.mobile #tui { display:block; }
     keys = {};
     pauseEl.classList.add('hide');
     panelEl.classList.remove('hide');
+    renderHostCard();
     hint.style.display = 'none';
     pmsg.textContent = '';
     renderPanel();
@@ -1703,6 +1814,7 @@ body.mobile #tui { display:block; }
     panelOpen = false;
     paused = false;
     panelEl.classList.add('hide');
+    renderHostCard();
     hint.style.display = isMobile ? 'none' : 'block';
     lockPtr();
   }
@@ -1737,6 +1849,8 @@ body.mobile #tui { display:block; }
       paused = false;
       pauseEl.classList.add('hide');
       hint.style.display = 'none';
+    } else if (freeMouse) {
+      freeMouse = false;                // المقدم حرر الماوس بزر G: بدون قائمة
     } else if (joined && !panelOpen && !isMobile) {
       openPause();
     }
