@@ -1,0 +1,113 @@
+:root {
+  --ink: #4a2c1a;
+  --wall: #fbeedd;
+  --skin: #ffffff;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; overflow: hidden; }
+
+body {
+  font-family: "Cairo", system-ui, sans-serif;
+  color: var(--ink);
+  background: #24170e;
+}
+
+/* ===== الإطار: 1600 × 900 (16:9) ويتحجم بالجافاسكربت ===== */
+#stage {
+  position: absolute; left: 0; top: 0;
+  width: 1600px; height: 900px;
+  transform-origin: top left;
+  overflow: hidden;
+  background: var(--wall);
+}
+
+.scene { position: absolute; inset: 0; background: var(--wall); }
+
+/* ===== الرف ===== */
+.shelf-wrap { position: absolute; left: 64px; top: 72px; width: 512px; height: 162px; }
+.shelf {
+  position: absolute; left: 0; right: 0; bottom: 0; height: 45px;
+  background: #d9955f; border: 3px solid #b9743f; border-radius: 6px;
+  box-shadow: 0 22px 0 rgba(217,149,95,.18);
+}
+.jar {
+  position: absolute; bottom: 41px; width: 77px; height: 95px;
+  border: 3px solid #b98258; border-radius: 10px 10px 12px 12px;
+  overflow: hidden;
+}
+.jar::before {
+  content: ""; position: absolute; left: 0; right: 0; top: 0; height: 22%;
+  background: #8a5233; border-bottom: 3px solid #6b3a22;
+}
+.jar-white { left: 51%; background: #fff8ee; }
+.jar-brown { left: 71%; background: linear-gradient(#fff8ee 0 32%, #6b3a22 32%); }
+
+.plant { position: absolute; left: 6%; top: -32px; height: 270px; width: 162px; z-index: 2; }
+
+/* ===== الطاولة ===== */
+.table {
+  position: absolute; left: -32px; right: -32px; bottom: 0; height: 180px;
+  display: flex; flex-direction: column;
+}
+.table-top {
+  height: 122px; background: #e3a56a;
+  clip-path: polygon(4% 0, 96% 0, 100% 100%, 0 100%);
+  box-shadow: inset 0 4px 0 var(--ink);
+}
+.table-edge  { height: 24px; background: #b9743f; border-top: 3px solid var(--ink); }
+.table-apron { flex: 1; background: #9a5d33; border-top: 3px solid var(--ink); }
+
+/* ===== الشخصية ===== */
+.character { position: absolute; right: 192px; bottom: 90px; height: 630px; width: 360px; }
+.character .skin { fill: var(--skin); stroke: var(--ink); stroke-width: 5; stroke-linejoin: round; }
+
+/* ===== لوحة الخشب ===== */
+.board {
+  position: absolute; left: 208px; bottom: 108px;
+  width: 540px; min-height: 441px; padding: 50px 64px;
+  display: flex; align-items: center;
+  background:
+    repeating-linear-gradient(95deg, rgba(255,255,255,.07) 0 3px, transparent 3px 22px),
+    #d68b52;
+  border: 5px solid #6b3a1e; border-radius: 22px;
+  box-shadow: 0 11px 0 rgba(107,58,30,.35);
+  z-index: 5;
+}
+
+.screen { display: none; width: 100%; flex-direction: column; align-items: center; text-align: center; }
+.screen.active { display: flex; }
+
+.menu { display: flex; flex-direction: column; gap: 22px; width: 100%; }
+
+.menu-btn {
+  direction: ltr;
+  display: flex; align-items: center; gap: 14px;
+  width: 100%; height: 99px; padding: 0 22px;
+  font: 700 30px "Cairo", sans-serif; color: #fff;
+  background: #8c5230; border: 4px solid #6e3d20; border-radius: 22px;
+  box-shadow: inset 0 -5px 0 rgba(0,0,0,.14);
+  cursor: pointer; transition: background .15s, transform .1s;
+}
+.menu-btn svg { width: 46px; height: auto; flex: none; }
+.menu-btn span { flex: 1; text-align: center; padding-right: 46px; }
+.menu-btn:hover  { background: #9c5e38; }
+.menu-btn:active { transform: translateY(3px); }
+.menu-btn:focus-visible { outline: 4px solid #fff; outline-offset: 3px; }
+.menu-btn.back { height: auto; padding: 10px 22px; margin-top: 8px; }
+.menu-btn.back span { padding-right: 0; }
+
+.screen-title {
+  font-family: "Lalezar", "Cairo", sans-serif; font-size: 42px; color: #fff;
+  text-shadow: 2px 2px 0 #6b3a1e; margin-bottom: 10px;
+}
+.note { margin-bottom: 18px; line-height: 1.7; font-weight: 600; font-size: 20px; color: #3d2010; }
+
+.swatches { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-bottom: 18px; }
+.swatch { width: 48px; height: 48px; border-radius: 50%; border: 4px solid var(--ink); cursor: pointer; }
+.swatch.selected { outline: 4px solid #fff; outline-offset: 2px; }
+.swatch:focus-visible { outline: 4px solid #1b6fd6; outline-offset: 3px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .menu-btn { transition: none; }
+}

@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>قالوا إيش؟</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700&family=Lalezar&display=swap" rel="stylesheet">
+<style>
+:root { --ink:#4a2c1a; --wall:#fbeedd; --skin:#ffffff; }
+* { box-sizing:border-box; margin:0; padding:0; }
+html, body { height:100%; overflow:hidden; }
+body { font-family:"Cairo", Tahoma, Arial, sans-serif; color:var(--ink); background:#24170e; }
+
+#stage { position:absolute; left:0; top:0; width:1600px; height:900px; transform-origin:top left; overflow:hidden; background:var(--wall); }
+.scene { position:absolute; inset:0; background:var(--wall); }
+
+/* الرف */
+.shelf-wrap { position:absolute; left:64px; top:72px; width:512px; height:162px; }
+.shelf { position:absolute; left:0; right:0; bottom:0; height:45px; background:#d9955f; border:3px solid #b9743f; border-radius:6px; box-shadow:0 22px 0 rgba(217,149,95,.18); }
+.jar { position:absolute; bottom:41px; width:77px; height:95px; border:3px solid #b98258; border-radius:10px 10px 12px 12px; overflow:hidden; }
+.jar::before { content:""; position:absolute; left:0; right:0; top:0; height:22%; background:#8a5233; border-bottom:3px solid #6b3a22; }
+.jar-white { left:51%; background:#fff8ee; }
+.jar-brown { left:71%; background:linear-gradient(#fff8ee 0 32%, #6b3a22 32%); }
+.plant { position:absolute; left:30px; top:-32px; width:162px; height:270px; z-index:2; }
+
+/* الطاولة */
+.table { position:absolute; left:-32px; right:-32px; bottom:0; height:180px; display:flex; flex-direction:column; }
+.table-top { height:122px; background:#e3a56a; clip-path:polygon(4% 0, 96% 0, 100% 100%, 0 100%); box-shadow:inset 0 4px 0 var(--ink); }
+.table-edge { height:24px; background:#b9743f; border-top:3px solid var(--ink); }
+.table-apron { flex:1; background:#9a5d33; border-top:3px solid var(--ink); }
+
+/* الشخصية */
+.character { position:absolute; right:192px; bottom:90px; width:360px; height:630px; }
+.character .skin { fill:var(--skin); stroke:var(--ink); stroke-width:5; stroke-linejoin:round; }
+
+/* لوحة الخشب */
+.board { position:absolute; left:208px; bottom:108px; width:540px; min-height:441px; padding:50px 64px; display:flex; align-items:center;
+  background:repeating-linear-gradient(95deg, rgba(255,255,255,.07) 0 3px, transparent 3px 22px), #d68b52;
+  border:5px solid #6b3a1e; border-radius:22px; box-shadow:0 11px 0 rgba(107,58,30,.35); z-index:5; }
+.screen { display:none; width:100%; flex-direction:column; align-items:center; text-align:center; }
+.screen.active { display:flex; }
+.menu { display:flex; flex-direction:column; gap:22px; width:100%; }
+.menu-btn { direction:ltr; display:flex; align-items:center; gap:14px; width:100%; height:99px; padding:0 22px;
+  font:700 30px "Cairo", Tahoma, Arial, sans-serif; color:#fff; background:#8c5230; border:4px solid #6e3d20; border-radius:22px;
+  box-shadow:inset 0 -5px 0 rgba(0,0,0,.14); cursor:pointer; transition:background .15s, transform .1s; }
+.menu-btn svg { width:46px; height:46px; flex:none; }
+.menu-btn span { flex:1; text-align:center; padding-right:46px; }
+.menu-btn:hover { background:#9c5e38; }
+.menu-btn:active { transform:translateY(3px); }
+.menu-btn:focus-visible { outline:4px solid #fff; outline-offset:3px; }
+.menu-btn.back { height:auto; padding:10px 22px; margin-top:8px; }
+.menu-btn.back span { padding-right:0; }
+.screen-title { font-family:"Lalezar","Cairo",Tahoma,sans-serif; font-size:42px; color:#fff; text-shadow:2px 2px 0 #6b3a1e; margin-bottom:10px; }
+.note { margin-bottom:18px; line-height:1.7; font-weight:600; font-size:20px; color:#3d2010; }
+
+/* ===== تعديل السكن (مرتب) ===== */
+.tabs { display:grid; grid-template-columns:repeat(4, 1fr); gap:8px; width:100%; margin-bottom:12px; }
+.tab { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:0; padding:6px 4px;
+  font:700 17px "Cairo", Tahoma, Arial, sans-serif; color:#fff; background:#8c5230; border:3px solid #6e3d20; border-radius:14px; cursor:pointer;
+  box-shadow:inset 0 -4px 0 rgba(0,0,0,.14); transition:background .15s, transform .1s; }
+.tab .ico { font-size:26px; line-height:1.2; }
+.tab:hover { background:#9c5e38; }
+.tab:active { transform:translateY(2px); }
+.tab.active { background:#fff8ee; color:var(--ink); border-color:#fff; }
+.opts { width:100%; min-height:130px; padding:16px; margin-bottom:12px; display:flex; flex-wrap:wrap; justify-content:center; align-content:center; gap:12px;
+  background:rgba(60,30,12,.28); border:3px solid #6e3d20; border-radius:18px; box-shadow:inset 0 3px 0 rgba(0,0,0,.15); }
+.swatch { position:relative; width:50px; height:50px; border-radius:50%; border:4px solid var(--ink); cursor:pointer; transition:transform .1s; }
+.swatch:hover { transform:scale(1.1); }
+.swatch.selected { outline:4px solid #fff; outline-offset:2px; }
+.swatch.selected::after { content:"✓"; position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font:700 24px "Cairo",sans-serif; color:#fff; text-shadow:0 0 4px #000, 0 0 2px #000; }
+.swatch.none { background:#fff8ee; font:700 22px "Cairo", sans-serif; color:var(--ink); display:flex; align-items:center; justify-content:center; }
+.swatch.none.selected::after { content:none; }
+.chip { font:700 20px "Cairo", Tahoma, Arial, sans-serif; color:#fff; background:#8c5230; border:3px solid #6e3d20; border-radius:14px; padding:6px 18px; cursor:pointer; transition:background .15s; }
+.chip:hover { background:#9c5e38; }
+.chip.selected { background:#fff8ee; color:var(--ink); border-color:#fff; }
+.skin-actions { display:flex; gap:10px; width:100%; }
+.skin-actions .menu-btn { margin-top:0; flex:1; font-size:22px; }
+.skin-actions .menu-btn span { padding:0; }
+
+/* شاشة العب */
+.field { width:100%; font:700 26px "Cairo", Tahoma, Arial, sans-serif; color:var(--ink); background:#fff8ee;
+  border:4px solid #6e3d20; border-radius:16px; padding:8px 14px; text-align:center; margin-bottom:12px; }
+.field:focus { outline:4px solid #fff; outline-offset:2px; }
+.field.code { direction:ltr; letter-spacing:8px; text-transform:uppercase; }
+.divider { font-weight:700; font-size:20px; color:#3d2010; margin:10px 0; }
+.error { min-height:28px; font-weight:700; font-size:20px; color:#fff; text-shadow:1px 1px 0 #6b3a1e; margin-top:6px; }
+</style>
+</head>
+<body>
+<div id="stage">
+
+  <div class="scene">
+    <div class="shelf-wrap">
+      <div class="shelf"></div>
+      <div class="jar jar-white"></div>
+      <div class="jar jar-brown"></div>
+      <svg class="plant" width="162" height="270" viewBox="0 0 120 200" xmlns="http://www.w3.org/2000/svg">
+        <path d="M44 62 H88 L82 110 H50 Z" fill="#f7efe4" stroke="#c9a98a" stroke-width="3" stroke-linejoin="round"/>
+        <path d="M42 78 C 36 110, 52 140, 44 188" fill="none" stroke="#4f7f2a" stroke-width="3" stroke-linecap="round"/>
+        <g fill="#6da535" stroke="#3f6a1c" stroke-width="2.5">
+          <ellipse cx="38" cy="52" rx="17" ry="12" transform="rotate(-20 38 52)"/>
+          <ellipse cx="60" cy="38" rx="17" ry="12"/>
+          <ellipse cx="84" cy="50" rx="17" ry="12" transform="rotate(20 84 50)"/>
+          <ellipse cx="52" cy="64" rx="16" ry="11"/>
+          <ellipse cx="74" cy="66" rx="16" ry="11"/>
+          <ellipse cx="34" cy="92" rx="10" ry="7"/>
+          <ellipse cx="50" cy="112" rx="10" ry="7"/>
+          <ellipse cx="38" cy="134" rx="10" ry="7"/>
+          <ellipse cx="50" cy="156" rx="10" ry="7"/>
+          <ellipse cx="44" cy="180" rx="9" ry="8"/>
+        </g>
+      </svg>
+    </div>
+
+    <div class="table">
+      <div class="table-top"></div>
+      <div class="table-edge"></div>
+      <div class="table-apron"></div>
+    </div>
+
+    <svg class="character" width="360" height="630" viewBox="0 0 200 350" xmlns="http://www.w3.org/2000/svg">
+      <ellipse cx="100" cy="335" rx="82" ry="11" fill="rgba(130,70,25,.22)"/>
+      <path class="skin" d="M66 150 Q30 185 24 235 Q20 258 38 258 Q52 256 52 238 Q56 205 70 185 Z"/>
+      <path class="skin" d="M134 150 Q170 185 176 235 Q180 258 162 258 Q148 256 148 238 Q144 205 130 185 Z"/>
+      <path class="skin" d="M62 140 Q55 200 58 260 L62 322 Q62 332 74 332 L90 332 Q98 332 98 322 L100 270 L102 322 Q102 332 110 332 L126 332 Q138 332 138 322 L142 260 Q145 200 138 140 Z"/>
+      <circle class="skin" cx="100" cy="85" r="70"/>
+    </svg>
+  </div>
+
+  <main class="board">
+    <section class="screen active" id="screen-home">
+      <nav class="menu">
+        <button class="menu-btn" data-go="play">
+          <svg width="46" height="46" viewBox="0 0 24 24"><path d="M7 4 L20 12 L7 20 Z" fill="#fff" stroke="#fff" stroke-width="2" stroke-linejoin="round"/></svg>
+          <span>العب</span>
+        </button>
+        <button class="menu-btn" data-go="skin">
+          <svg width="46" height="46" viewBox="0 0 24 24"><path d="M8 3 L3 6 L5 10 L7 9 V21 H17 V9 L19 10 L21 6 L16 3 C15 5 9 5 8 3 Z" fill="#fff" stroke="#fff" stroke-width="1.5" stroke-linejoin="round"/></svg>
+          <span>تعديل السكن</span>
+        </button>
+        <button class="menu-btn" data-go="settings">
+          <svg width="46" height="46" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="#fff" stroke-width="4" stroke-dasharray="3.5 3.5"/><circle cx="12" cy="12" r="7" fill="#fff"/><circle cx="12" cy="12" r="3" fill="#8c5230"/></svg>
+          <span>الإعدادات</span>
+        </button>
+      </nav>
+    </section>
+
+    <!-- شاشة العب: إنشاء أو دخول غرفة -->
+    <section class="screen" id="screen-play">
+      <h2 class="screen-title">العب</h2>
+      <input class="field" id="name-input" maxlength="20" placeholder="اسمك" autocomplete="off">
+      <button class="menu-btn back" id="create-btn"><span>إنشاء غرفة</span></button>
+      <p class="divider">أو ادخل بكود</p>
+      <input class="field code" id="code-input" maxlength="4" placeholder="ABCD" autocomplete="off">
+      <button class="menu-btn back" id="join-btn"><span>دخول الغرفة</span></button>
+      <p class="error" id="play-error"></p>
+      <button class="menu-btn back" data-go="home"><span>رجوع</span></button>
+    </section>
+
+    <section class="screen" id="screen-skin">
+      <h2 class="screen-title">تعديل السكن</h2>
+      <div class="tabs" id="tabs"></div>
+      <div class="opts" id="swatches"></div>
+      <div class="skin-actions">
+        <button class="menu-btn back" id="rand-btn"><span>🎲 عشوائي</span></button>
+        <button class="menu-btn back" id="reset-btn"><span>↺ إعادة</span></button>
+      </div>
+      <button class="menu-btn back" data-go="home"><span>رجوع</span></button>
+    </section>
+
+    <section class="screen" id="screen-settings">
+      <h2 class="screen-title">الإعدادات</h2>
+      <p class="note">هنا بنضيف الصوت والخيارات لاحقاً.</p>
+      <button class="menu-btn back" data-go="home"><span>رجوع</span></button>
+    </section>
+  </main>
+
+</div>
+
+<script>
+// تحجيم الإطار 16:9
+var stage = document.getElementById('stage');
+function fitStage() {
+  var s = Math.min(window.innerWidth / 1600, window.innerHeight / 900);
+  stage.style.transform = 'scale(' + s + ')';
+  stage.style.left = (window.innerWidth - 1600 * s) / 2 + 'px';
+  stage.style.top  = (window.innerHeight - 900 * s) / 2 + 'px';
+}
+window.addEventListener('resize', fitStage);
+fitStage();
+
+// التنقل بين الشاشات
+function showScreen(name) {
+  document.querySelectorAll('.screen').forEach(function (s) { s.classList.remove('active'); });
+  document.getElementById('screen-' + name).classList.add('active');
+}
+document.addEventListener('click', function (e) {
+  var btn = e.target.closest('[data-go]');
+  if (btn) showScreen(btn.dataset.go);
+});
+
+// ===== تعديل السكن =====
+var SKINS  = ['#ffffff', '#ffe08a', '#ffb3a7', '#a8e0b5', '#a9d3ff', '#d9b8ff'];
+var SHIRTS = ['#e0574a', '#4a7fe0', '#2f9e6b', '#f2c230', '#7b4fd6', '#222222', '#f4f4f4', '#ff8fb1'];
+var PANTS  = ['#2b3a67', '#3b3b3b', '#8b5a2b', '#1f6f5c', '#a33b3b', '#d8d2c4', '#5b6b7a', '#000000'];
+var SHOES  = ['#222222', '#f4f4f4', '#e0574a', '#4a7fe0', '#8b5a2b', '#f2c230'];
+var GROUPS = [
+  { key: 'color',   label: 'اللون',   ico: '🎨', type: 'color', list: SKINS },
+  { key: 'hat',     label: 'قبعة',    ico: '🧢', type: 'text',  list: [['none','بدون'],['cap','كاب'],['top','طويلة'],['beanie','طاقية']] },
+  { key: 'glasses', label: 'نظارة',   ico: '🕶️', type: 'text',  list: [['none','بدون'],['sun','شمسية'],['round','دائرية']] },
+  { key: 'mask',    label: 'كمامة',   ico: '😷', type: 'text',  list: [['none','بدون'],['on','كمامة']] },
+  { key: 'beard',   label: 'الوجه',   ico: '🧔', type: 'text',  list: [['none','بدون'],['beard','لحية'],['mustache','شنب']] },
+  { key: 'shirt',   label: 'تيشيرت',  ico: '👕', type: 'color', list: ['none'].concat(SHIRTS) },
+  { key: 'pants',   label: 'سروال',   ico: '👖', type: 'color', list: ['none'].concat(PANTS) },
+  { key: 'shoes',   label: 'حذاء',    ico: '👟', type: 'color', list: ['none'].concat(SHOES) }
+];
+var DEFAULT_LOOK = { color: '#ffffff', hat: 'none', glasses: 'none', mask: 'none', beard: 'none', shirt: 'none', pants: 'none', shoes: 'none' };
+var look = Object.assign({}, DEFAULT_LOOK);
+try {
+  var sv = JSON.parse(localStorage.getItem('look') || 'null');
+  if (sv) Object.keys(look).forEach(function (k) { if (typeof sv[k] === 'string') look[k] = sv[k]; });
+  else look.color = localStorage.getItem('skin') || '#ffffff';
+} catch (e) {}
+var curTab = 'color';
+
+var swatchBox = document.getElementById('swatches');
+var tabsBox = document.getElementById('tabs');
+var charSvg = document.querySelector('svg.character');
+var NS = 'http://www.w3.org/2000/svg';
+var clothG = document.createElementNS(NS, 'g');
+charSvg.insertBefore(clothG, charSvg.querySelector('circle.skin')); // قبل الراس عشان ما يغطي عليه
+var faceG = document.createElementNS(NS, 'g');
+charSvg.appendChild(faceG);
+
+var BODY = 'M62 140 Q55 200 58 260 L62 322 Q62 332 74 332 L90 332 Q98 332 98 322 L100 270 L102 322 Q102 332 110 332 L126 332 Q138 332 138 322 L142 260 Q145 200 138 140 Z';
+var ARML = 'M66 150 Q30 185 24 235 Q20 258 38 258 Q52 256 52 238 Q56 205 70 185 Z';
+var ARMR = 'M134 150 Q170 185 176 235 Q180 258 162 258 Q148 256 148 238 Q144 205 130 185 Z';
+var INK = '#4a2c1a';
+
+function renderChar() {
+  var c = '<clipPath id="torsoClip"><path d="' + BODY + '"/></clipPath>' +
+          '<clipPath id="armsClip"><path d="' + ARML + '"/><path d="' + ARMR + '"/></clipPath>';
+
+  // تيشيرت: جسم + أكمام قصيرة + ياقة + خط تحت
+  if (look.shirt !== 'none') {
+    c += '<g clip-path="url(#torsoClip)"><rect x="0" y="138" width="200" height="94" fill="' + look.shirt + '"/>' +
+         '<rect x="0" y="226" width="200" height="6" fill="rgba(0,0,0,.14)"/></g>';
+    c += '<g clip-path="url(#armsClip)"><rect x="0" y="138" width="200" height="68" fill="' + look.shirt + '"/>' +
+         '<rect x="0" y="200" width="200" height="6" fill="rgba(0,0,0,.18)"/></g>';
+    c += '<path d="M84 140 Q100 168 116 140" fill="none" stroke="' + INK + '" stroke-width="4" stroke-linecap="round"/>';
+    c += '<path d="M57 232 H143" stroke="' + INK + '" stroke-width="3" opacity=".55"/>';
+  }
+  // سروال: حزام + طيّة
+  if (look.pants !== 'none') {
+    c += '<g clip-path="url(#torsoClip)"><rect x="0" y="232" width="200" height="110" fill="' + look.pants + '"/>' +
+         '<rect x="0" y="232" width="200" height="9" fill="rgba(0,0,0,.25)"/></g>';
+    c += '<path d="M57 232 H143" stroke="' + INK + '" stroke-width="3" opacity=".55"/>';
+  }
+  // حذاء
+  if (look.shoes !== 'none') {
+    c += '<g clip-path="url(#torsoClip)"><rect x="0" y="313" width="200" height="30" fill="' + look.shoes + '"/>' +
+         '<rect x="0" y="313" width="200" height="4" fill="rgba(0,0,0,.2)"/></g>';
+    c += '<path d="M60 313 H98 M102 313 H140" stroke="' + INK + '" stroke-width="3" opacity=".6"/>';
+  }
+  // نعيد رسم حدود الجسم فوق الملابس عشان ما تضيع الخطوط
+  c += '<g fill="none" stroke="' + INK + '" stroke-width="5" stroke-linejoin="round">' +
+       '<path d="' + ARML + '"/><path d="' + ARMR + '"/><path d="' + BODY + '"/></g>';
+  clothG.innerHTML = c;
+
+  var f = '';
+  if (look.beard === 'beard') f += '<path d="M48 105 Q60 160 100 160 Q140 160 152 105 Q130 135 100 135 Q70 135 48 105Z" fill="#3a2414"/>';
+  if (look.beard === 'mustache') f += '<path d="M70 112 Q100 98 130 112 Q100 122 70 112Z" fill="#3a2414"/>';
+  if (look.mask === 'on') f += '<path d="M48 98 Q100 85 152 98 Q152 142 100 152 Q48 142 48 98Z" fill="#cfe8f5" stroke="' + INK + '" stroke-width="4" stroke-linejoin="round"/>';
+  if (look.glasses === 'sun') f += '<rect x="56" y="66" width="40" height="26" rx="9" fill="#111"/><rect x="104" y="66" width="40" height="26" rx="9" fill="#111"/><path d="M96 76 H104" stroke="#111" stroke-width="4"/>';
+  if (look.glasses === 'round') f += '<circle cx="76" cy="80" r="17" fill="none" stroke="#222" stroke-width="5"/><circle cx="124" cy="80" r="17" fill="none" stroke="#222" stroke-width="5"/><path d="M93 80 H107" stroke="#222" stroke-width="4"/>';
+  if (look.hat === 'cap') f += '<path d="M34 52 Q40 6 100 6 Q160 6 166 52 Z" fill="#c0392b" stroke="' + INK + '" stroke-width="4" stroke-linejoin="round"/><path d="M100 46 H168 Q176 46 176 54 H100 Z" fill="#c0392b" stroke="' + INK + '" stroke-width="4" stroke-linejoin="round"/>';
+  if (look.hat === 'top') f += '<rect x="66" y="-20" width="68" height="58" rx="4" fill="#222" stroke="' + INK + '" stroke-width="4"/><rect x="42" y="34" width="116" height="12" rx="6" fill="#222" stroke="' + INK + '" stroke-width="4"/>';
+  if (look.hat === 'beanie') f += '<path d="M36 50 Q40 4 100 4 Q160 4 164 50 Z" fill="#4a7fe0" stroke="' + INK + '" stroke-width="4"/><rect x="34" y="42" width="132" height="16" rx="8" fill="#3a66c0" stroke="' + INK + '" stroke-width="4"/>';
+  faceG.innerHTML = f;
+}
+
+function renderTabs() {
+  tabsBox.innerHTML = '';
+  GROUPS.forEach(function (g) {
+    var b = document.createElement('button');
+    b.className = 'tab' + (g.key === curTab ? ' active' : '');
+    b.innerHTML = '<span class="ico">' + g.ico + '</span><span>' + g.label + '</span>';
+    b.addEventListener('click', function () { curTab = g.key; renderTabs(); renderOpts(); });
+    tabsBox.appendChild(b);
+  });
+}
+
+function renderOpts() {
+  swatchBox.innerHTML = '';
+  var g = GROUPS.filter(function (x) { return x.key === curTab; })[0];
+  g.list.forEach(function (item) {
+    var b = document.createElement('button');
+    var val = Array.isArray(item) ? item[0] : item;
+    if (g.type === 'color') {
+      b.className = 'swatch' + (val === 'none' ? ' none' : '');
+      if (val === 'none') b.textContent = '✕'; else b.style.background = val;
+      b.setAttribute('aria-label', val);
+    } else {
+      b.className = 'chip';
+      b.textContent = item[1];
+    }
+    if (look[g.key] === val) b.classList.add('selected');
+    b.addEventListener('click', function () { look[g.key] = val; applyLook(); });
+    swatchBox.appendChild(b);
+  });
+}
+
+function applyLook() {
+  document.documentElement.style.setProperty('--skin', look.color);
+  renderTabs(); renderOpts(); renderChar();
+  try { localStorage.setItem('look', JSON.stringify(look)); localStorage.setItem('skin', look.color); } catch (e) {}
+}
+
+function pick(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+document.getElementById('rand-btn').addEventListener('click', function () {
+  look.color = pick(SKINS);
+  look.hat = pick(['none','cap','top','beanie']);
+  look.glasses = pick(['none','sun','round']);
+  look.mask = 'none';
+  look.beard = pick(['none','beard','mustache']);
+  look.shirt = pick(SHIRTS);
+  look.pants = pick(PANTS);
+  look.shoes = pick(SHOES);
+  applyLook();
+});
+document.getElementById('reset-btn').addEventListener('click', function () {
+  look = Object.assign({}, DEFAULT_LOOK);
+  applyLook();
+});
+applyLook();
+
+// ===== الغرف =====
+var nameInput = document.getElementById('name-input');
+var codeInput = document.getElementById('code-input');
+var playError = document.getElementById('play-error');
+
+try { nameInput.value = localStorage.getItem('playerName') || ''; } catch (e) {}
+
+function getName() {
+  var n = nameInput.value.trim();
+  if (!n) { playError.textContent = 'اكتب اسمك أول'; nameInput.focus(); return null; }
+  try { localStorage.setItem('playerName', n); localStorage.setItem('look', JSON.stringify(look)); } catch (e) {}
+  return n;
+}
+
+function goStage(action, name, code) {
+  var url = '/stage.html?action=' + action + '&name=' + encodeURIComponent(name);
+  if (code) url += '&code=' + encodeURIComponent(code);
+  location.href = url;
+}
+
+document.getElementById('create-btn').addEventListener('click', function () {
+  var n = getName();
+  if (!n) return;
+  goStage('create', n);
+});
+
+document.getElementById('join-btn').addEventListener('click', function () {
+  var n = getName();
+  if (!n) return;
+  var code = codeInput.value.trim().toUpperCase();
+  if (code.length !== 4) { playError.textContent = 'الكود 4 حروف'; codeInput.focus(); return; }
+  goStage('join', n, code);
+});
+</script>
+</body>
+</html>
