@@ -87,6 +87,41 @@ canvas { display:block; }
   background:rgba(42,26,16,.88); border:3px solid #f2b66b; border-radius:14px; padding:6px 22px; pointer-events:none; z-index:5; max-width:90vw; text-align:center; }
 #crowdLine { color:#c9a2ff; }
 .sm.crowd { background:#8e5bd6; }
+#qbtn { position:fixed; top:120px; left:12px; font:700 20px "Cairo", Tahoma, Arial, sans-serif; color:#fff; background:#8c5230;
+  border:4px solid #6e3d20; border-radius:14px; padding:6px 18px; cursor:pointer; z-index:5; }
+#qbtn:hover { background:#9c5e38; }
+body.mobile #qbtn { top:88px; left:8px; font-size:14px; padding:3px 12px; border-width:3px; }
+#qd { position:fixed; top:0; right:0; bottom:0; width:340px; max-width:92vw; z-index:22; background:#d68b52; border-left:5px solid #6b3a1e;
+  color:#fff; overflow-y:auto; padding:10px 12px 18px; box-sizing:border-box; direction:rtl; }
+#qtab { position:fixed; top:50%; right:0; transform:translateY(-50%); z-index:22; width:48px; padding:14px 0; font:700 24px "Cairo", Tahoma, Arial, sans-serif;
+  color:#fff; background:#8c5230; border:4px solid #6e3d20; border-right:0; border-radius:14px 0 0 14px; cursor:pointer; text-align:center; }
+#qtab small { display:block; font-size:13px; }
+#qtab:hover { background:#9c5e38; }
+#qd .qh { display:flex; align-items:center; gap:8px; }
+#qd h3 { flex:1; margin:0; font-family:"Lalezar","Cairo",Tahoma,sans-serif; font-size:30px; font-weight:400; text-shadow:2px 2px 0 #6b3a1e; }
+#qd .qx { width:36px; height:36px; font:700 16px Arial, sans-serif; color:#fff; background:#8c5230; border:3px solid #6e3d20; border-radius:50%; cursor:pointer; padding:0; }
+#qd .qx:hover { background:#9c5e38; }
+#qd .qnote { font-size:13px; font-weight:600; color:#3d2010; margin:2px 0 6px; line-height:1.5; }
+#qd .qsec { background:rgba(0,0,0,.18); border-radius:12px; padding:8px 10px; margin:8px 0; }
+#qd .qlbl { font-weight:700; font-size:15px; color:#3d2010; margin-bottom:4px; }
+#qd .qq { font-weight:700; font-size:21px; line-height:1.5; text-align:center; text-shadow:1px 1px 0 #6b3a1e; margin:4px 0 6px; }
+#qd .qb { font:700 16px "Cairo", Tahoma, Arial, sans-serif; color:#fff; background:#8c5230; border:3px solid #6e3d20; border-radius:12px; padding:3px 10px; cursor:pointer; }
+#qd .qb:hover { filter:brightness(1.15); }
+#qd .qb.red { background:#e0574a; } #qd .qb.blue { background:#4a7fe0; } #qd .qb.crowd { background:#8e5bd6; }
+#qd .qb.big { display:block; width:100%; font-size:20px; padding:6px 10px; }
+#qd .qrow { display:flex; gap:6px; flex-wrap:wrap; margin-top:6px; }
+#qd .qrow .qb { flex:1; }
+#qd .qa { display:flex; align-items:center; gap:8px; width:100%; margin:4px 0; padding:5px 10px; font:700 18px "Cairo", Tahoma, Arial, sans-serif; color:#fff;
+  background:#8c5230; border:3px solid #6e3d20; border-radius:10px; cursor:pointer; text-align:right; }
+#qd .qa.on { background:#3f8f4f; border-color:#2b6b38; }
+#qd .qa .n { width:26px; height:26px; line-height:26px; text-align:center; border-radius:50%; background:#f2b66b; color:#2a1a10; flex:none; font-size:15px; }
+#qd .qa .t { flex:1; } #qd .qa .p { flex:none; opacity:.9; }
+#qd .qsc { display:flex; align-items:center; gap:5px; margin:5px 0; font-weight:700; font-size:17px; }
+#qd .qsc .nm { flex:1; } #qd .qsc .v { font-size:26px; min-width:40px; text-align:center; }
+#qd .qsc .qb { padding:1px 7px; font-size:14px; }
+#qd .qcats { display:flex; flex-wrap:wrap; gap:6px; }
+#qd .qcats .qb { flex:1 1 44%; }
+#qd .qb.off { opacity:.4; }
 #allbox { margin:8px 0; text-align:right; }
 .agroup { margin:10px 0 4px; font-weight:700; font-size:20px; padding:4px 12px; border-radius:10px; color:#fff; }
 .agroup.crowd { background:#8e5bd6; } .agroup.host { background:#b9743f; } .agroup.red { background:#e0574a; } .agroup.blue { background:#4a7fe0; }
@@ -177,6 +212,7 @@ body.mobile #tui { display:block; }
 <button id="menubtn">☰ القائمة</button>
 
 <button id="panelbtn" class="hide">🎛️ لوحة التحكم</button>
+<button id="qbtn" class="hide">📋 الأسئلة (Q)</button>
 <button id="helpbtn" class="hide">❓ المساعدة</button>
 
 <div id="hud">
@@ -189,6 +225,7 @@ body.mobile #tui { display:block; }
   🔍 M زوم على الشاشة • 📌 T تثبيت مكانك (للفرق)<br>
   🎤 المقدم / صاحب الغرفة: Enter يفتح/يقفل الجرس<br>
   🎛️ صاحب الغرفة: P لوحة التحكم<br>
+  📋 المقدم / صاحب الغرفة: Q لوحة الأسئلة<br>
   Esc القائمة (فيها الصوت) • Tab إخفاء/إظهار هذي الرسالة
   </div>
   <div id="hudm" class="mobonly">
@@ -232,6 +269,10 @@ body.mobile #tui { display:block; }
       <button class="sm blue" id="plockblue">📌 تثبيت الأزرق: مطفي</button>
     </div>
     <div class="prow buzzrow">
+      <button class="sm crowd" id="plockcrowd">📌 تثبيت الجمهور: مطفي</button>
+      <button class="sm" id="plockall">📌 تثبيت الكل</button>
+    </div>
+    <div class="prow buzzrow">
       <button class="sm crowd" id="pall">👥 عرض كل الموجودين</button>
     </div>
     <div id="seatnote">انقر على لاعب ثم انقر على مكان ثاني عشان تنقله (أو تبدّل بينهم)</div>
@@ -244,6 +285,13 @@ body.mobile #tui { display:block; }
     <div id="pmsg"></div>
     <button class="btn" id="panelclose">إغلاق (P)</button>
   </div>
+</div>
+
+<button id="qtab" class="hide" aria-label="فتح لوحة الأسئلة">📋<small>الأسئلة</small></button>
+<div id="qd" class="hide">
+  <div class="qh"><h3>📋 لوحة الأسئلة</h3><button class="qx" id="qmin" title="تصغير لليمين">▶</button><button class="qx" id="qclose" title="إغلاق">✕</button></div>
+  <div class="qnote">اضغط Esc عشان تحرر الماوس وتضغط الأزرار، وانقر على اللعبة ترجع تتحكم. زر Q يصغّرها ويفتحها.</div>
+  <div id="qbody"></div>
 </div>
 
 <div id="rotate">🔄 قلّب جوالك بالعرض عشان تلعب</div>
@@ -470,7 +518,7 @@ body.mobile #tui { display:block; }
 
     c.fillStyle = '#f2b66b';
     c.font = '700 34px Cairo, Tahoma, Arial';
-    c.fillText(st.round ? 'قالوا إيش؟  •  الجولة ' + st.round : 'قالوا إيش؟', 640, 48);
+    c.fillText(st.round ? 'قالوا إيش؟  •  الجولة ' + st.round + (st.pot ? '  •  رصيد الجولة: ' + st.pot : '') : 'قالوا إيش؟', 640, 48);
 
     var size = 52;
     c.fillStyle = '#ffffff';
@@ -518,6 +566,12 @@ body.mobile #tui { display:block; }
       c.fillText(String(b.v), b.x + 90, 335);
     });
 
+    if (st.strikes) {
+      c.fillStyle = '#ff3b30';
+      c.font = '700 50px Cairo, Tahoma, Arial';
+      for (var k = 0; k < st.strikes; k++) c.fillText('✖', 640 + (k - (st.strikes - 1) / 2) * 80, 570);
+    }
+
     var bz = st.buzz;
     if (bz && bz.winner) {
       var wt = bz.winner.team;
@@ -548,6 +602,8 @@ body.mobile #tui { display:block; }
     question: 'بانتظار اللاعبين...',
     answers: [null, null, null, null, null],
     scores: { red: 0, blue: 0 },
+    pot: 0,
+    strikes: 0,
     buzz: { open: false, winner: null }
   };
   drawScreen(demo);
@@ -809,7 +865,7 @@ body.mobile #tui { display:block; }
   var R = 0.4;
   var myLabel = null;
   var myTeam = null, mySlotKey = '', amOwner = false, lastPlayers = [], panelOpen = false, hostBuzz = false, selId = null;
-  var myPin = false, teamLock = { red: false, blue: false }, myPlayer = null, takenSeats = {}, showAll = false;
+  var myPin = false, teamLock = { red: false, blue: false, crowd: false }, myPlayer = null, takenSeats = {}, showAll = false, gameLive = false;
   var toastMsg = '', toastUntil = 0, hint2Txt = '', zoomOn = false, zoomAmt = 0;
 
   function push(b) {
@@ -902,7 +958,7 @@ body.mobile #tui { display:block; }
 
   // ===== الجلوس والتثبيت =====
   function isPinned() {
-    return (myTeam === 'red' || myTeam === 'blue') && !!(myPin || teamLock[myTeam]);
+    return (myTeam === 'red' || myTeam === 'blue' || myTeam === 'crowd') && !!(myPin || teamLock[myTeam]);
   }
   function toast(msg) { toastMsg = msg; toastUntil = performance.now() + 2200; }
 
@@ -925,6 +981,7 @@ body.mobile #tui { display:block; }
   }
   function standUp() {
     if (me.seat < 0) return;
+    if (myTeam === 'crowd' && teamLock.crowd) { toast('📌 صاحب الغرفة مثبّتك في مقعدك'); return; }
     var st = SEATS[me.seat];
     me.tw = { fx: me.x, fz: me.z, tx: st.x, tz: st.z - 0.95, t: 0 };
     me.seat = -1;
@@ -956,7 +1013,7 @@ body.mobile #tui { display:block; }
     var txt = '';
     if (now < toastUntil) txt = toastMsg;
     else if (joined && !paused) {
-      if (me.seat >= 0) txt = isMobile ? '🪑 اضغط زر القيام' : '🪑 اضغط U أو Space للقيام';
+      if (me.seat >= 0 && !isPinned()) txt = isMobile ? '🪑 اضغط زر القيام' : '🪑 اضغط U أو Space للقيام';
       else if (isPinned()) txt = '📌 مثبّت في مكانك' + (myPin ? (isMobile ? ' (زر 📌 لفك التثبيت)' : ' (T لفك التثبيت)') : '');
       else if (!me.tw && me.y < 0.7 && nearestFreeSeat() >= 0) txt = isMobile ? '🪑 اضغط زر الجلوس' : '🪑 اضغط U للجلوس';
     }
@@ -1029,11 +1086,11 @@ body.mobile #tui { display:block; }
     document.getElementById('crowdLine').textContent =
       '👥 الجمهور: ' + names('crowd').length + '  •  الموجودين ' + data.players.length + '/' + (data.max || 50);
 
-    demo.question = 'بانتظار اللاعبين • كود الغرفة ' + data.code;
+    if (!gameLive) demo.question = 'بانتظار اللاعبين • كود الغرفة ' + data.code;
     drawScreen(demo);
 
     var wasPinned = isPinned();
-    teamLock = { red: !!(data.lock && data.lock.red), blue: !!(data.lock && data.lock.blue) };
+    teamLock = { red: !!(data.lock && data.lock.red), blue: !!(data.lock && data.lock.blue), crowd: !!(data.lock && data.lock.crowd) };
 
     takenSeats = {};
     data.players.forEach(function (p) {
@@ -1063,11 +1120,11 @@ body.mobile #tui { display:block; }
       amOwner = !!mine.owner;
       panelBtn.classList.toggle('hide', !amOwner);
       if (!amOwner && panelOpen) closePanel();
+      updateQBtn();
     }
     if (!wasPinned && isPinned()) {
-      forceStand();
-      goToMySlot();
-      if (teamLock[myTeam]) toast('📌 صاحب الغرفة ثبّت فريقك في أماكنهم');
+      if (myTeam !== 'crowd') { forceStand(); goToMySlot(); }   // الجمهور يثبت مكانه (واقف أو جالس)
+      if (teamLock[myTeam]) toast(myTeam === 'crowd' ? '📌 صاحب الغرفة ثبّت الجمهور في أماكنهم' : '📌 صاحب الغرفة ثبّت فريقك في أماكنهم');
     }
     if (panelOpen) renderPanel();
     syncRemotes(data.players, socket.id);
@@ -1216,6 +1273,149 @@ body.mobile #tui { display:block; }
     updateBuzzUI();
   });
 
+  // ===== حالة اللعبة على الشاشة =====
+  var prevStrikes = 0, prevShown = 0;
+  socket.on('game-state', function (g) {
+    gameLive = !!g.question;
+    demo.round = g.round || 0;
+    demo.pot = g.pot || 0;
+    demo.strikes = g.strikes || 0;
+    demo.scores = { red: g.scores.red, blue: g.scores.blue };
+    demo.answers = g.answers.map(function (a) { return a ? { t: a.t, p: a.p } : null; });
+    demo.question = gameLive ? g.question : 'بانتظار اللاعبين • كود الغرفة ' + roomCode;
+    var shown = demo.answers.filter(function (a) { return a; }).length;
+    try {
+      if (shown > prevShown) beep([660, 880], 'sine');
+      if (demo.strikes > prevStrikes) beep([180, 140], 'sawtooth');
+    } catch (e) {}
+    prevShown = shown; prevStrikes = demo.strikes;
+    drawScreen(demo);
+  });
+
+  // ===== لوحة الأسئلة (المقدم / صاحب الغرفة) - تنفتح على اليمين وتتصغر وانت تتحرك =====
+  var qbtn = document.getElementById('qbtn'), qd = document.getElementById('qd');
+  var qtab = document.getElementById('qtab'), qbody = document.getElementById('qbody');
+  var qState = 'closed', hg = null, resetArmed = false, resetTimer = null;
+
+  function isCtl() { return amOwner || myTeam === 'host'; }
+  function setQ(st) {
+    qState = st;
+    qd.classList.toggle('hide', st !== 'open');
+    qtab.classList.toggle('hide', st !== 'min');
+    if (st === 'open') {
+      renderQ();
+      if (document.pointerLockElement === canvas) document.exitPointerLock();   // نحرر الماوس عشان تضغط الأزرار
+    } else if (joined && !paused) {
+      lockPtr();
+    }
+  }
+  function toggleQ() { setQ(qState === 'open' ? 'min' : 'open'); }
+  function updateQBtn() {
+    var c = isCtl();
+    qbtn.classList.toggle('hide', !c);
+    if (!c && qState !== 'closed') setQ('closed');
+  }
+  qbtn.addEventListener('click', function () { setQ(qState === 'open' ? 'closed' : 'open'); });
+  qtab.addEventListener('click', function () { setQ('open'); });
+  document.getElementById('qmin').addEventListener('click', function () { setQ('min'); });
+  document.getElementById('qclose').addEventListener('click', function () { setQ('closed'); });
+  qd.addEventListener('mousedown', function (e) { if (e.target.tagName === 'BUTTON') e.preventDefault(); });   // ما ياخذ فوكس (عشان Space و Enter ما يضغطونه)
+
+  function mk(tag, cls, txt) {
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (txt != null) e.textContent = txt;
+    return e;
+  }
+  function mkBtn(label, cls, fn) {
+    var b = mk('button', 'qb ' + (cls || ''), label);
+    b.addEventListener('click', fn);
+    return b;
+  }
+
+  socket.on('game-host', function (g) {
+    hg = g;
+    if (qState === 'open') renderQ();
+  });
+
+  function renderQ() {
+    var keep = qd.scrollTop;
+    qbody.textContent = '';
+    var g = hg;
+    if (!g) { qbody.appendChild(mk('div', 'qnote', 'بانتظار البيانات من السيرفر...')); return; }
+
+    // --- النقاط ---
+    var sc = mk('div', 'qsec');
+    sc.appendChild(mk('div', 'qlbl', '🏆 النقاط • الجولة ' + (g.round || 0) + (g.cat ? ' • ' + g.cat : '')));
+    [['red', '🔴 الأحمر'], ['blue', '🔵 الأزرق']].forEach(function (t) {
+      var r = mk('div', 'qsc');
+      r.appendChild(mk('span', 'nm', t[1]));
+      [-10, -1].forEach(function (d) { r.appendChild(mkBtn(String(d), t[0], function () { socket.emit('g-score', { team: t[0], delta: d }); })); });
+      r.appendChild(mk('span', 'v', String(g.scores[t[0]])));
+      [1, 10].forEach(function (d) { r.appendChild(mkBtn('+' + d, t[0], function () { socket.emit('g-score', { team: t[0], delta: d }); })); });
+      sc.appendChild(r);
+    });
+    qbody.appendChild(sc);
+
+    // --- السؤال الحالي ---
+    var qs = mk('div', 'qsec');
+    qs.appendChild(mk('div', 'qlbl', g.phase === 'faceoff' ? '🔔 السؤال العام (الجرس مفتوح)' : g.phase === 'round' ? '❓ سؤال التصنيف' : 'ما في سؤال على الشاشة'));
+    if (g.question) {
+      qs.appendChild(mk('div', 'qq', g.question));
+      g.all.forEach(function (a, i) {
+        var b = mk('button', 'qa' + (g.revealed[i] ? ' on' : ''));
+        b.appendChild(mk('span', 'n', String(i + 1)));
+        b.appendChild(mk('span', 't', a.t));
+        b.appendChild(mk('span', 'p', String(a.p)));
+        b.addEventListener('click', function () { socket.emit('g-reveal', { i: i }); });
+        qs.appendChild(b);
+      });
+      var r1 = mk('div', 'qrow');
+      r1.appendChild(mkBtn('❌ خطأ (' + g.strikes + '/3)', '', function () { socket.emit('g-strike'); }));
+      r1.appendChild(mkBtn('👁️ كشف الكل', '', function () { socket.emit('g-reveal-all'); }));
+      qs.appendChild(r1);
+      qs.appendChild(mk('div', 'qlbl', 'رصيد الجولة: ' + g.pot + ' نقطة — لمن تروح؟'));
+      var r2 = mk('div', 'qrow');
+      r2.appendChild(mkBtn('✅ للأحمر', 'red', function () { socket.emit('g-award', { team: 'red' }); }));
+      r2.appendChild(mkBtn('✅ للأزرق', 'blue', function () { socket.emit('g-award', { team: 'blue' }); }));
+      qs.appendChild(r2);
+    }
+    qbody.appendChild(qs);
+
+    // --- سؤال جديد ---
+    var nq = mk('div', 'qsec');
+    nq.appendChild(mkBtn('🔔 سؤال عام جديد (يفتح الجرس)', 'big', function () { socket.emit('g-faceoff'); }));
+    nq.appendChild(mk('div', 'qlbl', 'بعد ما الفايز يختار تصنيف، انقر عليه:'));
+    var cats = mk('div', 'qcats');
+    g.cats.forEach(function (c) {
+      cats.appendChild(mkBtn(c.name + ' (' + c.left + ')', 'crowd' + (c.left ? '' : ' off'), function () { socket.emit('g-cat', { cat: c.name }); }));
+    });
+    nq.appendChild(cats);
+    qbody.appendChild(nq);
+
+    // --- أدوات ---
+    var tl = mk('div', 'qsec');
+    var r3 = mk('div', 'qrow');
+    r3.appendChild(mkBtn('🧹 مسح الشاشة', '', function () { socket.emit('g-clear'); }));
+    var rb = mkBtn(resetArmed ? 'متأكد؟ اضغط مرة ثانية' : '♻️ تصفير اللعبة', resetArmed ? 'red' : '', function () {
+      if (!resetArmed) {
+        resetArmed = true;
+        clearTimeout(resetTimer);
+        resetTimer = setTimeout(function () { resetArmed = false; renderQ(); }, 3000);
+        renderQ();
+      } else {
+        resetArmed = false;
+        clearTimeout(resetTimer);
+        socket.emit('g-reset');
+      }
+    });
+    r3.appendChild(rb);
+    tl.appendChild(r3);
+    tl.appendChild(mk('div', 'qlbl', 'الأسئلة المستخدمة: ' + g.usedCount + ' / ' + g.total));
+    qbody.appendChild(tl);
+    qd.scrollTop = keep;
+  }
+
   // نرسل مكانك للباقين 10 مرات بالثانية
   var lastSent = { x: 1e9, y: 0, z: 0, yaw: 0 }, lastSentAt = 0;
   setInterval(function () {
@@ -1257,6 +1457,7 @@ body.mobile #tui { display:block; }
     if (!e.repeat && joined) {
       if (e.code === 'KeyP' && amOwner && (!paused || panelOpen)) { if (panelOpen) closePanel(); else openPanel(); }
       if (e.code === 'Escape' && panelOpen) closePanel();
+      if (e.code === 'KeyQ' && isCtl()) toggleQ();
       if (e.code === 'Tab') setHud(hudEl.classList.contains('hide'), true);
     }
     if (e.code === 'KeyV' && !paused) {
@@ -1326,11 +1527,15 @@ body.mobile #tui { display:block; }
     var hb = document.getElementById('phostbuzz');
     hb.textContent = '🎤 المقدم يدق الجرس: ' + (hostBuzz ? 'مفعّل ✅' : 'مقفل');
     hb.classList.toggle('on', hostBuzz);
-    ['red', 'blue'].forEach(function (t) {
+    ['red', 'blue', 'crowd'].forEach(function (t) {
       var lb = document.getElementById('plock' + t);
-      lb.textContent = '📌 تثبيت ' + (t === 'red' ? 'الأحمر' : 'الأزرق') + ': ' + (teamLock[t] ? 'مفعّل ✅' : 'مطفي');
+      lb.textContent = '📌 تثبيت ' + (t === 'red' ? 'الأحمر' : t === 'blue' ? 'الأزرق' : 'الجمهور') + ': ' + (teamLock[t] ? 'مفعّل ✅' : 'مطفي');
       lb.classList.toggle('on', teamLock[t]);
     });
+    var allOn = teamLock.red && teamLock.blue && teamLock.crowd;
+    var la = document.getElementById('plockall');
+    la.textContent = allOn ? '🔓 فك تثبيت الكل' : '📌 تثبيت الكل';
+    la.classList.toggle('on', allOn);
     renderAll();
   }
 
@@ -1422,10 +1627,13 @@ body.mobile #tui { display:block; }
   document.getElementById('pbuzzopen').addEventListener('click', function () { socket.emit('buzz-open'); });
   document.getElementById('pbuzzclose').addEventListener('click', function () { socket.emit('buzz-close'); });
   document.getElementById('phostbuzz').addEventListener('click', function () { socket.emit('set-host-buzz', !hostBuzz); });
-  ['red', 'blue'].forEach(function (t) {
+  ['red', 'blue', 'crowd'].forEach(function (t) {
     document.getElementById('plock' + t).addEventListener('click', function () {
       socket.emit('set-team-lock', { team: t, on: !teamLock[t] });
     });
+  });
+  document.getElementById('plockall').addEventListener('click', function () {
+    socket.emit('set-lock-all', !(teamLock.red && teamLock.blue && teamLock.crowd));
   });
   document.getElementById('pall').addEventListener('click', function () { showAll = !showAll; renderAll(); });
 
@@ -1435,7 +1643,7 @@ body.mobile #tui { display:block; }
       paused = false;
       pauseEl.classList.add('hide');
       hint.style.display = 'none';
-    } else if (joined && !panelOpen && !isMobile) {
+    } else if (joined && !panelOpen && !isMobile && qState !== 'open') {
       openPause();
     }
   });
