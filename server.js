@@ -103,6 +103,8 @@ function newGame() {
     revealed: [false, false, false, false, false],
     strikes: 0,
     pot: 0,
+    awarded: false,           // هل انحسب رصيد الجولة لفريق؟
+    gain: 0,                  // النقاط اللي أخذها الفريق من السؤال العام
     chooser: null,            // الفريق اللي يختار التصنيف (red / blue)
     scores: { red: 0, blue: 0 },
     used: []
@@ -128,6 +130,8 @@ function pubGame(room) {
     answers: [0, 1, 2, 3, 4].map(i => (q && g.revealed[i]) ? { t: q.answers[i].t, p: q.answers[i].p } : null),
     strikes: g.strikes,
     pot: g.pot,
+    awarded: g.awarded,
+    gain: g.gain,
     scores: { red: g.scores.red, blue: g.scores.blue }
   };
 }
@@ -185,11 +189,12 @@ function loadQuestion(game, q) {
   game.revealed = [false, false, false, false, false];
   game.strikes = 0;
   game.pot = 0;
+  game.awarded = false;
 }
 
 function recalcPot(game) {
   const q = curQuestion(game);
-  game.pot = q ? q.answers.reduce((s, a, i) => s + (game.revealed[i] ? a.p : 0), 0) : 0;
+  game.pot = (q && !game.awarded) ? q.answers.reduce((s, a, i) => s + (game.revealed[i] ? a.p : 0), 0) : 0;
 }
 
 function broadcast(code) {
@@ -289,7 +294,7 @@ io.on('connection', socket => {
     };
     const nm = typeof d === 'string' ? d : (d && d.name);
     addPlayer(code, socket, String(nm || 'المقدم').slice(0, 20), 'host', cleanSkin(d && d.skin));
-    reply({ ok: true, code: code, v: 6 });
+    reply({ ok: true, code: code, v: 7 });
   });
 
   socket.on('join-room', (data, reply) => {
@@ -302,7 +307,7 @@ io.on('connection', socket => {
     if (room.players.length >= MAX_PLAYERS) return reply({ ok: false, error: 'الغرفة ممتلئة' });
     const team = pickTeam(room);
     addPlayer(code, socket, String((data && data.name) || 'لاعب').slice(0, 20), team, cleanSkin(data && data.skin));
-    reply({ ok: true, code: code, v: 6 });
+    reply({ ok: true, code: code, v: 7 });
   });
 
   socket.on('move', d => {
@@ -511,7 +516,8 @@ io.on('connection', socket => {
     loadQuestion(g, q);
   }));
 
-  // المقدم يحدد أي فريق يختار التصنيف { team }: يحسب له رصيد السؤال العام وتطلع التصنيفات على الشاشة
+  // المقدم يحدد لمين تروح النقطة { team }: تنحسب له وتطلع التصنيفات على الشاشة عشان يختار
+  // النقطة = مجموع الإجابات المكشوفة، ولو ما انكشف شي تنحسب نقطة واحدة
   socket.on('g-pick', function (d) {
     const code = socket.data.code;
     const room = rooms[code];
@@ -519,7 +525,14 @@ io.on('connection', socket => {
     const g = room.game;
     if (d.team !== 'red' && d.team !== 'blue') return;
     if (g.phase !== 'faceoff' && g.phase !== 'pick') return;
-    g.scores[d.team] += g.pot;
+    if (g.phase === 'faceoff') {
+      g.gain = g.pot || 1;
+      g.scores[d.team] += g.gain;
+    } else if (g.chooser !== d.team) {
+      // تصحيح: المقدم غيّر الفريق، فتنتقل النقطة معه
+      g.scores[g.chooser] = Math.max(0, g.scores[g.chooser] - g.gain);
+      g.scores[d.team] += g.gain;
+    }
     g.pot = 0;
     g.phase = 'pick';
     g.chooser = d.team;
@@ -557,8 +570,10 @@ io.on('connection', socket => {
   socket.on('g-award', withGame((room, d) => {
     if (d.team !== 'red' && d.team !== 'blue') return;
     const g = room.game;
+    if (g.phase !== 'round' || g.awarded || !g.pot) return;
     g.scores[d.team] += g.pot;
     g.pot = 0;
+    g.awarded = true;
   }));
 
   // تعديل يدوي للنقاط { team, delta }
@@ -592,7 +607,7 @@ io.on('connection', socket => {
 
 const PORT = process.env.PORT || 3000;
 server.listen(PORT, '0.0.0.0', () => {
-  console.log('نسخة السيرفر: v6  •  عدد الأسئلة: ' + QUESTIONS.length + '  •  التصنيفات: ' + CATEGORIES.join('، '));
+  console.log('نسخة السيرفر: v7  •  عدد الأسئلة: ' + QUESTIONS.length + '  •  التصنيفات: ' + CATEGORIES.join('، '));
   console.log('Server running on http://localhost:' + PORT);
   const nets = os.networkInterfaces();
   Object.keys(nets).forEach(name => {
