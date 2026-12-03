@@ -2,11 +2,12 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>المسرح - قالوا إيش؟</title>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700&family=Lalezar&display=swap" rel="stylesheet">
 <style>
-html, body { margin:0; height:100%; overflow:hidden; background:#24170e; font-family:"Cairo", Tahoma, Arial, sans-serif; }
+html, body { margin:0; height:100%; overflow:hidden; background:#24170e; font-family:"Cairo", Tahoma, Arial, sans-serif; overscroll-behavior:none; -webkit-tap-highlight-color:transparent; }
+body.mobile { position:fixed; inset:0; width:100%; }
 canvas { display:block; }
 .hide { display:none !important; }
 
@@ -94,6 +95,65 @@ canvas { display:block; }
 .arow.host { border-right-color:#b9743f; } .arow.red { border-right-color:#e0574a; } .arow.blue { border-right-color:#4a7fe0; }
 .arow .nm { flex:1; text-align:right; font:700 18px "Cairo", Tahoma, Arial, sans-serif; color:#fff; background:none; border:0; cursor:pointer;
   overflow:hidden; text-overflow:ellipsis; white-space:nowrap; padding:0; }
+.mobonly { display:none; }
+body.mobile .mobonly { display:block; }
+body.mobile { touch-action:none; -webkit-user-select:none; user-select:none; -webkit-touch-callout:none; }
+body.mobile canvas { touch-action:none; }
+body.mobile #hudkb { display:none; }
+body.mobile #hint { display:none !important; }
+body.mobile #hud { width:250px; font-size:13px; line-height:1.55; top:8px; right:8px; padding:6px 12px; }
+body.mobile #hud .ttl { font-size:15px; }
+body.mobile #helpbtn { top:8px; right:8px; font-size:14px; padding:2px 10px; border-width:3px; }
+body.mobile #menubtn { top:8px; left:8px; font-size:15px; padding:3px 12px; border-width:3px; }
+body.mobile #panelbtn { top:48px; left:8px; font-size:14px; padding:3px 12px; border-width:3px; }
+body.mobile #roomBox { top:6px; padding:2px 14px; border-width:2px; }
+body.mobile #roomBox .lbl { font-size:11px; }
+body.mobile #roomcode { font-size:24px; letter-spacing:5px; }
+body.mobile #roomBox .teams { display:none; }
+body.mobile #buzzBanner { top:62px; font-size:16px; padding:4px 14px; border-width:3px; max-width:80vw; white-space:normal; text-align:center; }
+body.mobile #hint2 { bottom:10px; font-size:15px; padding:3px 14px; }
+body.mobile #pause .card { width:min(420px, 92vw); padding:12px 20px; max-height:94vh; overflow:auto; }
+body.mobile #pause h2 { font-size:30px; }
+body.mobile #pausecode { font-size:46px; }
+body.mobile .btn { font-size:20px; padding:5px 16px; margin-top:8px; }
+body.mobile #panel .card { padding:12px 14px; width:96vw; max-height:94vh; }
+body.mobile #panel h2 { font-size:28px; }
+body.mobile .seat { height:38px; font-size:14px; }
+body.mobile #seatboard { gap:10px; padding:10px; }
+body.mobile #seatboard .hd { font-size:16px; padding:6px 2px; }
+body.mobile .sm { font-size:15px; padding:6px 12px; }
+body.mobile #pause .card, body.mobile #panel .card { touch-action:pan-y; -webkit-overflow-scrolling:touch; }
+body.mobile input[type=range] { touch-action:none; height:34px; }
+body.mobile .vol input { width:150px; }
+body.mobile #hud { max-height:calc(100vh - 20px); overflow:auto; touch-action:pan-y; }
+body.mobile #helpbtn, body.mobile #menubtn, body.mobile #panelbtn, body.mobile #hudclose { touch-action:manipulation; }
+body.mobile #hudclose { width:34px; height:34px; line-height:24px; font-size:18px; }
+body.mobile .btn, body.mobile .seat, body.mobile .arow .nm { touch-action:manipulation; }
+#rotate { display:none; position:fixed; inset:0; z-index:40; background:#24170e; color:#f2b66b; align-items:center; justify-content:center;
+  text-align:center; font:700 28px "Cairo", Tahoma, Arial, sans-serif; padding:30px; }
+@media (orientation:portrait) { body.mobile #rotate { display:flex; } }
+#tui { display:none; }
+body.mobile #tui { display:block; }
+#joyRing { position:fixed; left:calc(28px + env(safe-area-inset-left)); bottom:calc(28px + env(safe-area-inset-bottom)); width:120px; height:120px; border-radius:50%; border:3px solid rgba(255,255,255,.28);
+  background:rgba(0,0,0,.12); z-index:8; pointer-events:none; }
+#joyBase { position:fixed; width:120px; height:120px; margin:-60px 0 0 -60px; border-radius:50%; border:3px solid rgba(255,255,255,.6);
+  background:rgba(0,0,0,.25); z-index:9; pointer-events:none; display:none; }
+#joyKnob { position:absolute; left:50%; top:50%; width:52px; height:52px; margin:-26px 0 0 -26px; border-radius:50%;
+  background:rgba(242,182,107,.92); border:3px solid #6e3d20; }
+#tbtns { position:fixed; right:calc(22px + env(safe-area-inset-right)); bottom:calc(128px + env(safe-area-inset-bottom)); height:min(300px, calc(100vh - 150px));
+  display:flex; flex-direction:column-reverse; flex-wrap:wrap-reverse; align-content:flex-start; gap:8px;
+  direction:ltr; z-index:8; pointer-events:none; }
+.tb { pointer-events:auto; display:flex; flex-direction:column; align-items:center; justify-content:center; width:58px; height:58px; border-radius:50%;
+  font:700 22px "Cairo", Tahoma, Arial, sans-serif; color:#fff; background:rgba(140,82,48,.88); border:3px solid #6e3d20; touch-action:none;
+  -webkit-tap-highlight-color:transparent; padding:0; line-height:1.05; direction:rtl; -webkit-user-select:none; user-select:none; }
+.tb small { display:block; font-size:11px; font-weight:700; }
+.tb:active, .tb.down { background:#c0773f; transform:scale(.94); }
+.tb.hide { display:none !important; }
+#tjump { position:fixed; right:calc(22px + env(safe-area-inset-right)); bottom:calc(22px + env(safe-area-inset-bottom)); width:96px; height:96px; font-size:38px; background:rgba(242,182,107,.92); color:#4a2c1a; border-color:#6e3d20; z-index:8; }
+#tjump:active, #tjump.down { background:#ffd27a; }
+#tbuzz { position:fixed; right:calc(134px + env(safe-area-inset-right)); bottom:calc(26px + env(safe-area-inset-bottom)); width:84px; height:84px; font-size:34px; background:rgba(224,87,74,.95); z-index:8; }
+#tbuzz.ready { animation:pulse .7s infinite alternate; box-shadow:0 0 20px #ffd27a; }
+@keyframes pulse { to { transform:scale(1.1); } }
 </style>
 </head>
 <body>
@@ -122,7 +182,7 @@ canvas { display:block; }
 <div id="hud">
   <button id="hudclose" aria-label="إغلاق">✕</button>
   <div class="ttl">🎮 طريقة اللعب</div>
-  المنظور: <span id="mode">أول</span> (V للتبديل)<br>
+  <div id="hudkb">المنظور: <span id="mode">أول</span> (V للتبديل)<br>
   W A S D مشي • Shift جري • Space نقز<br>
   🔔 E دق الجرس (فرق + مقدم فقط) • الجرس على منبر المقدم<br>
   🪑 U جلوس/قيام (أو Space) على مقاعد الجمهور<br>
@@ -130,6 +190,15 @@ canvas { display:block; }
   🎤 المقدم / صاحب الغرفة: Enter يفتح/يقفل الجرس<br>
   🎛️ صاحب الغرفة: P لوحة التحكم<br>
   Esc القائمة (فيها الصوت) • Tab إخفاء/إظهار هذي الرسالة
+  </div>
+  <div id="hudm" class="mobonly">
+    🕹️ المس اليسار واسحب للمشي — لآخرها تجري<br>
+    👆 اسحب باليمين عشان تلف<br>
+    ⬆️ نقز (اضغط مطولاً تنقز كل شوي) • 🔔 جرس<br>
+    🪑 جلوس/قيام • 🔍 زوم (أو لمستين سريعتين باليمين)<br>
+    👁️ منظور • 📌 تثبيت (للفرق)<br>
+    ☰ القائمة فوق (فيها الصوت وملء الشاشة)
+  </div>
 </div>
 <div id="buzzBanner" class="hide"></div>
 <div id="hint">اضغط في أي مكان عشان تتحكم</div>
@@ -143,6 +212,7 @@ canvas { display:block; }
     <div class="vol">🔊 الصوت <input type="range" id="vol" min="0" max="100" step="5" value="70"><span id="volval">70%</span></div>
     <button class="btn" id="copybtn">نسخ الكود</button>
     <button class="btn" id="resumebtn">كمل اللعب</button>
+    <button class="btn mobonly" id="fsbtn">⛶ ملء الشاشة</button>
     <a class="btn" id="homebtn" href="/">رجوع للقائمة الرئيسية</a>
   </div>
 </div>
@@ -176,6 +246,21 @@ canvas { display:block; }
   </div>
 </div>
 
+<div id="rotate">🔄 قلّب جوالك بالعرض عشان تلعب</div>
+<div id="tui">
+  <div id="joyRing"></div>
+  <div id="joyBase"><div id="joyKnob"></div></div>
+  <button class="tb hide" id="tbuzz">🔔<small>جرس</small></button>
+  <button class="tb" id="tjump">⬆️<small>نقز</small></button>
+  <div id="tbtns">
+    <button class="tb" id="tzoom">🔍<small>زوم</small></button>
+    <button class="tb" id="tview">👁️<small>منظور</small></button>
+    <button class="tb hide" id="tsit">🪑<small>جلوس</small></button>
+    <button class="tb hide" id="tpin">📌<small>تثبيت</small></button>
+    <button class="tb hide" id="tbell">🛎️<small>فتح الجرس</small></button>
+  </div>
+</div>
+
 <script src="/socket.io/socket.io.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
@@ -186,6 +271,16 @@ canvas { display:block; }
   var myName = (params.get('name') || '').trim().slice(0, 20);
   var roomCode = (params.get('code') || '').toUpperCase();
   if (!myName) { location.href = '/'; return; }
+
+  // ===== كشف الجوال (الشاشة اللمس الأساسية) — تقدر تجرب بالكمبيوتر بإضافة &mobile=1 للرابط =====
+  var isMobile = params.get('mobile') === '1' ||
+    (window.matchMedia && matchMedia('(pointer: coarse)').matches) ||
+    (navigator.maxTouchPoints || 0) > 0 ||
+    ('ontouchstart' in window) ||
+    (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1) ||
+    /Android|iPhone|iPad|iPod|Mobile|Silk|Tablet/i.test(navigator.userAgent);
+  if (params.get('mobile') === '0') isMobile = false;
+  if (isMobile) document.body.classList.add('mobile');
 
   var INK = 0x4a2c1a;
   var skin = null;
@@ -209,8 +304,8 @@ canvas { display:block; }
   scene.background = new THREE.Color(0x24170e);
   var camera = new THREE.PerspectiveCamera(70, innerWidth / innerHeight, 0.1, 200);
   camera.rotation.order = 'YXZ';
-  var renderer = new THREE.WebGLRenderer({ antialias: true });
-  renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+  var renderer = new THREE.WebGLRenderer({ antialias: !isMobile });
+  renderer.setPixelRatio(Math.min(devicePixelRatio, isMobile ? 1.5 : 2));
   renderer.setSize(innerWidth, innerHeight);
   document.body.appendChild(renderer.domElement);
 
@@ -442,7 +537,7 @@ canvas { display:block; }
       c.fillStyle = '#ffd27a'; c.fill();
       c.fillStyle = '#2a1a10';
       c.font = '700 24px Cairo, Tahoma, Arial';
-      c.fillText('🔔 الجرس مفتوح! اضغط E', 640, 571);
+      c.fillText('🔔 الجرس مفتوح!' + (isMobile ? ' اضغط زر الجرس' : ' اضغط E'), 640, 571);
     }
 
     screenTex.needsUpdate = true;
@@ -861,9 +956,9 @@ canvas { display:block; }
     var txt = '';
     if (now < toastUntil) txt = toastMsg;
     else if (joined && !paused) {
-      if (me.seat >= 0) txt = '🪑 اضغط U أو Space للقيام';
-      else if (isPinned()) txt = '📌 مثبّت في مكانك' + (myPin ? ' (T لفك التثبيت)' : '');
-      else if (!me.tw && me.y < 0.7 && nearestFreeSeat() >= 0) txt = '🪑 اضغط U للجلوس';
+      if (me.seat >= 0) txt = isMobile ? '🪑 اضغط زر القيام' : '🪑 اضغط U أو Space للقيام';
+      else if (isPinned()) txt = '📌 مثبّت في مكانك' + (myPin ? (isMobile ? ' (زر 📌 لفك التثبيت)' : ' (T لفك التثبيت)') : '');
+      else if (!me.tw && me.y < 0.7 && nearestFreeSeat() >= 0) txt = isMobile ? '🪑 اضغط زر الجلوس' : '🪑 اضغط U للجلوس';
     }
     if (txt !== hint2Txt) {
       hint2Txt = txt;
@@ -1085,9 +1180,9 @@ canvas { display:block; }
       text = '🔔 ' + who + ' دق الجرس' + (w.team === 'host' ? '' : ' أول') + ': ' + w.name;
       bg = w.team === 'red' ? '#e0574a' : w.team === 'blue' ? '#4a7fe0' : '#b9743f';
       fg = '#ffffff';
-      if (isCtl) text += '  •  Enter لإعادة الجرس';
+      if (isCtl && !isMobile) text += '  •  Enter لإعادة الجرس';
     } else if (buzz.open) {
-      text = '🔔 الجرس مفتوح' + (canBuzz ? '! اضغط E' : '') + (isCtl ? '  •  Enter لإغلاقه' : '');
+      text = '🔔 الجرس مفتوح' + (canBuzz ? (isMobile ? '! اضغط 🔔' : '! اضغط E') : '') + (isCtl && !isMobile ? '  •  Enter لإغلاقه' : '');
     }
     banner.textContent = text;
     banner.style.background = bg;
@@ -1172,6 +1267,7 @@ canvas { display:block; }
   addEventListener('keyup', function (e) { keys[e.code] = false; });
 
   var canvas = renderer.domElement;
+  function lockPtr() { if (isMobile) return; try { if (canvas.requestPointerLock) canvas.requestPointerLock(); } catch (e) {} }
   var hint = document.getElementById('hint');
   var pauseEl = document.getElementById('pause');
 
@@ -1188,8 +1284,8 @@ canvas { display:block; }
   function closePause() {
     paused = false;
     pauseEl.classList.add('hide');
-    hint.style.display = 'block';
-    try { if (canvas.requestPointerLock) canvas.requestPointerLock(); } catch (e) {}
+    hint.style.display = isMobile ? 'none' : 'block';
+    lockPtr();
   }
 
   // ===== الرسالة التعليمية (تتقفل بـ X) =====
@@ -1201,7 +1297,7 @@ canvas { display:block; }
     if (remember) { try { localStorage.setItem('hudClosed', show ? '0' : '1'); } catch (e) {} }
   }
   var hudClosed = false;
-  try { hudClosed = localStorage.getItem('hudClosed') === '1'; } catch (e) {}
+  try { var hs = localStorage.getItem('hudClosed'); hudClosed = hs === null ? isMobile : hs === '1'; } catch (e) { hudClosed = isMobile; }
   setHud(!hudClosed, false);
   document.getElementById('hudclose').addEventListener('click', function () { setHud(false, true); });
   helpBtn.addEventListener('click', function () { setHud(true, true); });
@@ -1318,8 +1414,8 @@ canvas { display:block; }
     panelOpen = false;
     paused = false;
     panelEl.classList.add('hide');
-    hint.style.display = 'block';
-    try { if (canvas.requestPointerLock) canvas.requestPointerLock(); } catch (e) {}
+    hint.style.display = isMobile ? 'none' : 'block';
+    lockPtr();
   }
   panelBtn.addEventListener('click', function () { if (panelOpen) closePanel(); else openPanel(); });
   document.getElementById('panelclose').addEventListener('click', closePanel);
@@ -1333,15 +1429,13 @@ canvas { display:block; }
   });
   document.getElementById('pall').addEventListener('click', function () { showAll = !showAll; renderAll(); });
 
-  canvas.addEventListener('click', function () {
-    if (canvas.requestPointerLock) canvas.requestPointerLock();
-  });
+  canvas.addEventListener('click', function () { lockPtr(); });
   document.addEventListener('pointerlockchange', function () {
     if (document.pointerLockElement === canvas) {
       paused = false;
       pauseEl.classList.add('hide');
       hint.style.display = 'none';
-    } else if (joined && !panelOpen) {
+    } else if (joined && !panelOpen && !isMobile) {
       openPause();
     }
   });
@@ -1364,13 +1458,196 @@ canvas { display:block; }
     me.pitch = Math.max(-1.2, Math.min(1.2, me.pitch));
   });
 
-  addEventListener('resize', function () {
+  function onResize() {
     camera.aspect = innerWidth / innerHeight;
     camera.updateProjectionMatrix();
     renderer.setSize(innerWidth, innerHeight);
-  });
+  }
+  addEventListener('resize', onResize);
+  addEventListener('orientationchange', function () { setTimeout(onResize, 300); });
 
   function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
+
+  // ===== تحكم الجوال =====
+  var joy = { active: false, id: null, lookId: null, f: 0, s: 0, mag: 0 };
+  var joyBase = document.getElementById('joyBase'), joyKnob = document.getElementById('joyKnob');
+  function resetTouch() {
+    joy.active = false; joy.id = null; joy.lookId = null; joy.f = 0; joy.s = 0; joy.mag = 0;
+    joyBase.style.display = 'none';
+  }
+
+  // نفس أوامر الكيبورد بس كدوال تستعملها الأزرار
+  function doBuzz() { if (joined && !paused && (myTeam === 'red' || myTeam === 'blue' || (myTeam === 'host' && hostBuzz))) socket.emit('buzz'); }
+  function doBell() { if (joined && !paused && (myTeam === 'host' || amOwner)) socket.emit(buzz.open && !buzz.winner ? 'buzz-close' : 'buzz-open'); }
+  function doSit() { if (!joined || paused) return; if (me.seat >= 0) standUp(); else trySit(); }
+  function doJump() { if (!joined || paused) return; if (me.seat >= 0) standUp(); else me.jumpBuf = BUFFER; }
+  function doZoom() { zoomOn = !zoomOn; toast(zoomOn ? '🔍 زوم شغّال' : '🔍 رجع الزوم عادي'); }
+  function doView() {
+    if (paused) return;
+    me.fp = !me.fp;
+    document.getElementById('mode').textContent = me.fp ? 'أول' : 'ثالث';
+  }
+  function doPin() {
+    if (myTeam !== 'red' && myTeam !== 'blue') return;
+    myPin = !myPin;
+    if (myPin) { forceStand(); goToMySlot(); toast('📌 تم تثبيتك في مكانك'); }
+    else if (teamLock[myTeam]) toast('📌 التثبيت مفعّل من صاحب الغرفة');
+    else toast('🔓 تم فك التثبيت');
+  }
+
+  var tel = {}, tcache = {};
+  ['tbuzz', 'tjump', 'tsit', 'tzoom', 'tview', 'tpin', 'tbell'].forEach(function (id) { tel[id] = document.getElementById(id); });
+  function tset(id, show, html) {
+    if (tcache[id + 'v'] !== show) { tcache[id + 'v'] = show; tel[id].classList.toggle('hide', !show); }
+    if (show && html !== undefined && tcache[id + 'h'] !== html) { tcache[id + 'h'] = html; tel[id].innerHTML = html; }
+  }
+  // يظهر/يخفي الأزرار حسب وضعك (فريق، مقدم، قريب من كرسي...)
+  function updateTouchUI() {
+    if (!isMobile || !joined) return;
+    var canBuzz = myTeam === 'red' || myTeam === 'blue' || (myTeam === 'host' && hostBuzz);
+    tset('tbuzz', canBuzz);
+    tel.tbuzz.classList.toggle('ready', canBuzz && buzz.open && !buzz.winner);
+    tset('tbell', myTeam === 'host' || amOwner, '🛎️<small>' + (buzz.open && !buzz.winner ? 'قفل الجرس' : 'فتح الجرس') + '</small>');
+    tset('tpin', myTeam === 'red' || myTeam === 'blue', '📌<small>' + (myPin ? 'فك' : 'تثبيت') + '</small>');
+    var showSit = me.seat >= 0 || (!isPinned() && !me.tw && me.y < 0.7 && nearestFreeSeat() >= 0);
+    tset('tsit', showSit, me.seat >= 0 ? '🧍<small>قيام</small>' : '🪑<small>جلوس</small>');
+    tset('tzoom', true, '🔍<small>' + (zoomOn ? 'إلغاء' : 'زوم') + '</small>');
+  }
+
+  // ----- تفعيل وضع الجوال لو اكتشفنا لمس بعد التحميل (مثلاً الموقع بوضع سطح المكتب) -----
+  function enableMobile() {
+    if (isMobile) return;
+    isMobile = true;
+    document.body.classList.add('mobile');
+    setHud(false, false);
+    hint.style.display = 'none';
+    try { renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5)); } catch (e) {}
+    onResize();
+  }
+  window.addEventListener('touchstart', function (e) { if (!isMobile && e.isTrusted) enableMobile(); }, { capture: true, passive: true });
+  if (isMobile) { setHud(false, false); }   // الجوال: الرسالة التعليمية تبدأ مقفلة (زر ❓ يفتحها)
+
+  var jumpHeld = false;
+  function bindBtn(id, down, up) {
+    var el = document.getElementById(id);
+    el.addEventListener('pointerdown', function (e) {
+      e.preventDefault();
+      try { getAudio(); } catch (er) {}
+      el.classList.add('down');
+      if (down) down();
+    });
+    var rel = function (e) { el.classList.remove('down'); if (up) up(); };
+    el.addEventListener('pointerup', rel);
+    el.addEventListener('pointercancel', rel);
+    el.addEventListener('pointerleave', rel);
+    el.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+  }
+  bindBtn('tbuzz', doBuzz);
+  bindBtn('tjump', function () { jumpHeld = true; doJump(); }, function () { jumpHeld = false; });
+  bindBtn('tsit', doSit);
+  bindBtn('tzoom', doZoom);
+  bindBtn('tview', doView);
+  bindBtn('tpin', doPin);
+  bindBtn('tbell', doBell);
+
+  // العصا: لو بدأت اللمسة قريب من الحلقة تثبت عليها، وإلا العصا تطلع مكان إصبعك (يسار الشاشة)
+  var JR = 60, jsx = 0, jsy = 0, lkx = 0, lky = 0, lkT0 = 0, lkMoved = 0, lastTap = 0;
+  var firstTouch = true;
+  function ringCenter() {
+    var r = document.getElementById('joyRing').getBoundingClientRect();
+    return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+  }
+  canvas.addEventListener('touchstart', function (e) {
+    e.preventDefault();
+    try { getAudio(); } catch (er) {}   // الجوال يمنع الصوت لين أول لمسة
+    for (var i = 0; i < e.changedTouches.length; i++) {
+      var t = e.changedTouches[i];
+      if (joy.id === null && t.clientX < innerWidth * 0.5) {
+        joy.id = t.identifier; joy.active = true; joy.f = 0; joy.s = 0; joy.mag = 0;
+        var rc = ringCenter();
+        var near = Math.sqrt(Math.pow(t.clientX - rc.x, 2) + Math.pow(t.clientY - rc.y, 2)) < 90;
+        jsx = near ? rc.x : t.clientX; jsy = near ? rc.y : t.clientY;
+        joyBase.style.left = jsx + 'px'; joyBase.style.top = jsy + 'px';
+        joyBase.style.display = 'block';
+        joyKnob.style.transform = 'translate(0px,0px)';
+        // لو لمست جنب الحلقة، حرّك المقبض لمكان اللمسة على طول
+        if (near) { dispatchJoy(t); }
+      } else if (joy.lookId === null) {
+        joy.lookId = t.identifier; lkx = t.clientX; lky = t.clientY; lkT0 = performance.now(); lkMoved = 0;
+      }
+    }
+  }, { passive: false });
+  function dispatchJoy(t) {
+    var dx = t.clientX - jsx, dy = t.clientY - jsy;
+    var d = Math.sqrt(dx * dx + dy * dy);
+    if (d > JR) { dx = dx / d * JR; dy = dy / d * JR; }
+    var len = Math.sqrt(dx * dx + dy * dy);
+    joyKnob.style.transform = 'translate(' + dx + 'px,' + dy + 'px)';
+    if (len < 8) { joy.f = 0; joy.s = 0; joy.mag = 0; }
+    else { joy.f = -dy / len; joy.s = dx / len; joy.mag = Math.min(1, d / JR); }
+  }
+  canvas.addEventListener('touchmove', function (e) {
+    e.preventDefault();
+    for (var i = 0; i < e.changedTouches.length; i++) {
+      var t = e.changedTouches[i];
+      if (t.identifier === joy.id) {
+        dispatchJoy(t);
+      } else if (t.identifier === joy.lookId) {
+        var sens = 0.005 * (1 - 0.6 * zoomAmt);
+        me.yaw -= (t.clientX - lkx) * sens;
+        me.pitch -= (t.clientY - lky) * sens;
+        me.pitch = Math.max(-1.2, Math.min(1.2, me.pitch));
+        lkMoved += Math.abs(t.clientX - lkx) + Math.abs(t.clientY - lky);
+        lkx = t.clientX; lky = t.clientY;
+      }
+    }
+  }, { passive: false });
+  var tend = function (e) {
+    e.preventDefault();
+    for (var i = 0; i < e.changedTouches.length; i++) {
+      var id = e.changedTouches[i].identifier;
+      if (id === joy.id) { joy.active = false; joy.id = null; joy.f = 0; joy.s = 0; joy.mag = 0; joyBase.style.display = 'none'; }
+      if (id === joy.lookId) {
+        joy.lookId = null;
+        var now2 = performance.now();
+        // لمستين سريعتين باليمين = زوم
+        if (e.type === 'touchend' && now2 - lkT0 < 250 && lkMoved < 12 && !paused && joined) {
+          if (now2 - lastTap < 350) { doZoom(); lastTap = 0; } else lastTap = now2;
+        }
+      }
+    }
+    // ملء الشاشة تلقائي أول مرة تلمس (أندرويد) عشان تختفي أشرطة المتصفح
+    if (firstTouch && isMobile && e.type === 'touchend') {
+      firstTouch = false;
+      try {
+        var de = document.documentElement;
+        if (!document.fullscreenElement && de.requestFullscreen) {
+          var pr = de.requestFullscreen();
+          if (pr && pr.then) pr.then(function () { try { screen.orientation.lock('landscape').catch(function () {}); } catch (e2) {} }).catch(function () {});
+        }
+      } catch (e3) {}
+    }
+  };
+  canvas.addEventListener('touchend', tend, { passive: false });
+  canvas.addEventListener('touchcancel', tend, { passive: false });
+  canvas.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+  ['gesturestart', 'gesturechange', 'gestureend'].forEach(function (g) {
+    document.addEventListener(g, function (e) { e.preventDefault(); });
+  });
+  document.addEventListener('dblclick', function (e) { if (isMobile) e.preventDefault(); });
+  window.addEventListener('blur', function () { jumpHeld = false; resetTouch(); });
+
+  // ملء الشاشة (على آيفون الجوال ما يدعمه، الزر يختفي لو مو مدعوم)
+  var fsb = document.getElementById('fsbtn');
+  if (!document.documentElement.requestFullscreen) fsb.style.display = 'none';
+  fsb.addEventListener('click', function () {
+    try {
+      if (!document.fullscreenElement) {
+        var p = document.documentElement.requestFullscreen();
+        if (p && p.then) p.then(function () { try { screen.orientation.lock('landscape').catch(function () {}); } catch (e) {} }).catch(function () {});
+      } else if (document.exitFullscreen) document.exitFullscreen();
+    } catch (e) {}
+  });
 
   // ===== الحلقة =====
   // التبويب الخفي ما يرسم، فأول ما ترجع له نحط اللاعبين مباشرة في أماكنهم الجديدة
@@ -1395,6 +1672,10 @@ canvas { display:block; }
     var f = (keys.KeyW || keys.ArrowUp ? 1 : 0) - (keys.KeyS || keys.ArrowDown ? 1 : 0);
     var s = (keys.KeyD || keys.ArrowRight ? 1 : 0) - (keys.KeyA || keys.ArrowLeft ? 1 : 0);
     var speed = (keys.ShiftLeft || keys.ShiftRight) ? 7 : 4;
+    if (paused && (joy.active || joy.lookId !== null)) resetTouch();
+    if (paused) jumpHeld = false;
+    if (jumpHeld && active && me.seat < 0) me.jumpBuf = BUFFER;   // الضغط المطول = نقز متكرر
+    if (joy.active && joy.mag > 0) { f = joy.f; s = joy.s; speed = joy.mag > 0.92 ? 7 : 1.5 + 3 * joy.mag; }   // العصا: ناعم = مشي، لآخرها = جري
     var moving = f !== 0 || s !== 0;
     if (active && me.seat >= 0 && !me.tw && moving) standUp();   // لو حركت وأنت جالس تقوم
     if (moving && active && !pinned && me.seat < 0 && !me.tw) {
@@ -1432,7 +1713,7 @@ canvas { display:block; }
       me.coyote = 0;
       me.jumpBuf = 0;
     }
-    var grav = me.vy > 0 ? (keys.Space ? GRAV_UP : GRAV_UP * 2.2) : GRAV_DOWN;
+    var grav = me.vy > 0 ? ((keys.Space || jumpHeld) ? GRAV_UP : GRAV_UP * 2.2) : GRAV_DOWN;
     me.vy = Math.max(me.vy - grav * dt, -30);
     me.y += me.vy * dt;
     var gh = groundHeight();
@@ -1481,6 +1762,7 @@ canvas { display:block; }
     updateTableLights(now);
     updateBellObj(now);
     updateHint(now);
+    updateTouchUI();
     if (bell) bell.position.y = 3.0 + Math.sin(now / 1000 * 5) * 0.1;
     renderer.render(scene, camera);
     requestAnimationFrame(frame);
