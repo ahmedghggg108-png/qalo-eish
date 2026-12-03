@@ -9,8 +9,7 @@ const server = http.createServer(app);
 // فحص الاتصال بسرعة عشان اللاعب اللي انقطع ما يبقى معلق
 const io = new Server(server, { pingInterval: 5000, pingTimeout: 8000 });
 
-app.use(express.static(path.join(__dirname, 'public')));
-
+app.use(express.static(__dirname));
 // كل الغرف: { كود: { owner, players: [ {id, name, team, slot, skin} ], buzz, hostBuzz } }
 // owner = اللي أنشأ الغرفة، وهو صاحب لوحة التحكم (حتى لو صار لاعب)
 // المقدم = اللاعب اللي فريقه 'host'، ودايم لازم يكون في واحد
