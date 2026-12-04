@@ -3,12 +3,18 @@ const http = require('http');
 const os = require('os');
 const { Server } = require('socket.io');
 const QUESTIONS = require('./questions');
+const accounts = require('./accounts');
 
 const app = express();
 const server = http.createServer(app);
 // فحص الاتصال بسرعة عشان اللاعب اللي انقطع ما يبقى معلق
 const io = new Server(server, { pingInterval: 5000, pingTimeout: 8000 });
 
+// ملف الحسابات ما ينعرض للناس
+app.use((req, res, next) => { if (/accounts\.json/i.test(req.path)) return res.status(404).end(); next(); });
+app.use(express.json({ limit: '20kb' }));
+app.get('/api/account/:id', (req, res) => { const a = accounts.get(req.params.id); a ? res.json({ name: a.name, look: a.look }) : res.status(404).end(); });
+app.post('/api/account/:id', (req, res) => { const a = accounts.save(req.params.id, req.body || {}); a ? res.json({ ok: true }) : res.status(400).end(); });
 app.use(express.static(__dirname));
 
 // كل الغرف: { كود: { owner, players, buzz, hostBuzz, lock, game } }
@@ -166,7 +172,7 @@ function emitHostGame(code) {
   ids.forEach(id => io.to(id).emit('game-host', full));
 }
 
-function pickQuestion(game, cat) {
+function pickQuestion(game, cat, room) {
   let pool = QUESTIONS.filter(q => (!cat || q.cat === cat) && !game.used.includes(q.id));
   if (!pool.length) {
     // خلصت أسئلة هالتصنيف: نبدأ منها من جديد
@@ -177,6 +183,9 @@ function pickQuestion(game, cat) {
     pool = QUESTIONS.filter(q => (!cat || q.cat === cat) && !game.used.includes(q.id));
   }
   if (!pool.length) return null;
+  // نفضّل سؤال ما شافه أي حساب موجود بالغرفة (لاعبين ومقدم)
+  const ids = room ? room.players.map(p => p.acct).filter(Boolean) : [];
+  if (ids.length) { const q = accounts.pickQuestion(ids, pool, []); if (q) return q; }
   return pool[Math.floor(Math.random() * pool.length)];
 }
 
@@ -225,16 +234,18 @@ function cleanSkin(s) {
   return out;
 }
 
-function addPlayer(code, socket, name, team, skin) {
+function addPlayer(code, socket, name, team, skin, acct) {
   const room = rooms[code];
   room.players.push({
     id: socket.id,
     name: name,
     team: team,
     skin: skin,
+    acct: accounts.okId(acct) ? acct : null,
     seat: -1,
     slot: team === 'host' ? 0 : freeSlot(room, team)
   });
+  if (accounts.okId(acct)) accounts.save(acct, { name: name, look: skin });
   socket.join(code);
   socket.data.code = code;
   broadcast(code);
@@ -289,7 +300,7 @@ io.on('connection', socket => {
       game: newGame()
     };
     const nm = typeof d === 'string' ? d : (d && d.name);
-    addPlayer(code, socket, String(nm || 'المقدم').slice(0, 20), 'host', cleanSkin(d && d.skin));
+    addPlayer(code, socket, String(nm || 'المقدم').slice(0, 20), 'host', cleanSkin(d && d.skin), d && d.acct);
     reply({ ok: true, code: code, v: 6 });
   });
 
@@ -302,7 +313,7 @@ io.on('connection', socket => {
     removeGhosts(room);
     if (room.players.length >= MAX_PLAYERS) return reply({ ok: false, error: 'الغرفة ممتلئة' });
     const team = pickTeam(room);
-    addPlayer(code, socket, String((data && data.name) || 'لاعب').slice(0, 20), team, cleanSkin(data && data.skin));
+    addPlayer(code, socket, String((data && data.name) || 'لاعب').slice(0, 20), team, cleanSkin(data && data.skin), data && data.acct);
     reply({ ok: true, code: code, v: 6 });
   });
 
@@ -487,7 +498,7 @@ io.on('connection', socket => {
     if (!isController(room, socket.id)) return;
     const g = room.game;
     if (!g.started) return;
-    const q = pickQuestion(g, null);
+    const q = pickQuestion(g, null, room);
     if (!q) return;
     g.round += 1;
     g.phase = 'faceoff';
@@ -503,7 +514,7 @@ io.on('connection', socket => {
   socket.on('g-cat', withGame((room, d) => {
     if (!CATEGORIES.includes(d.cat)) return;
     const g = room.game;
-    const q = pickQuestion(g, d.cat);
+    const q = pickQuestion(g, d.cat, room);
     if (!q) return;
     g.phase = 'round';
     g.cat = d.cat;
