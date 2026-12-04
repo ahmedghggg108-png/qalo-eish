@@ -16,6 +16,7 @@ app.use(express.static(__dirname));
 // المقدم = اللاعب اللي فريقه 'host'، ودايم لازم يكون في واحد
 // الفرق: host / red / blue / crowd (الجمهور)
 const rooms = {};
+require('./chat')(io, rooms);
 const TEAM_MAX = 5;        // أقصى عدد بكل فريق
 const MAX_PLAYERS = 50;    // أقصى عدد بالغرفة
 const SEAT_COUNT = 84;     // لازم يطابق عدد المقاعد بالمسرح (SEATS في stage.html)
