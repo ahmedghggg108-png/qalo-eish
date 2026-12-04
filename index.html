@@ -649,6 +649,35 @@ try {
   nameInput.value = localStorage.getItem('playerName') || '';
 } catch (e) {}
 
+// ===== حساب محفوظ في السيرفر (يشتغل مدام السيرفر شغال، وإلا يرجع للتخزين المحلي) =====
+var acctId = '';
+try {
+  acctId = localStorage.getItem('accountId') || '';
+  if (!/^[a-zA-Z0-9_-]{8,64}$/.test(acctId)) {
+    acctId = 'a' + Date.now().toString(36) + Math.random().toString(36).slice(2, 12);
+    localStorage.setItem('accountId', acctId);
+  }
+} catch (e) {}
+
+function saveAccount() {
+  if (!acctId) return;
+  try {
+    fetch('/api/account/' + acctId, { method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ name: nameInput.value.trim(), look: look }) }).catch(function () {});
+  } catch (e) {}
+}
+
+try {
+  fetch('/api/account/' + acctId).then(function (r) { return r.ok ? r.json() : null; }).then(function (a) {
+    if (!a) return;
+    if (a.name && !nameInput.value) nameInput.value = a.name;
+    if (a.look && Object.keys(a.look).length) {
+      Object.keys(look).forEach(function (k) { if (typeof a.look[k] === 'string') look[k] = a.look[k]; });
+      applyLook();
+    }
+  }).catch(function () {});
+} catch (e) {}
+
 function getName() {
   var n = nameInput.value.trim();
 
@@ -663,6 +692,7 @@ function getName() {
     localStorage.setItem('look', JSON.stringify(look));
   } catch (e) {}
 
+  saveAccount();
   return n;
 }
 
