@@ -109,32 +109,38 @@
       cuff.position.y = bb; cuff.rotation.x = Math.PI / 2; A.add(cuff);
       K.ball(A, r * 0.2, '#2c4f99', 0, top * 1.16, 0, { rough: 0.9 });
     }
-    if (look.glasses === 'sun') {
-      [-1, 1].forEach(function (s) {
-        var d = K.cyl(A, r * 0.3, r * 0.3, 0.012, '#16181c', s * r * 0.4, 0, r * 0.93, { rough: 0.2 });
-        d.rotation.x = Math.PI / 2; d.rotation.z = s * 0.2;
-        K.box(A, 0.012, r * 0.04, r * 0.9, '#111', s * r * 0.85, 0, r * 0.48);
-      });
-      K.box(A, r * 0.2, r * 0.05, 0.015, '#111', 0, r * 0.04, r * 0.95);
+    // قطعة تلتصق بسطح الراس: cx إزاحة يمين/يسار، w نصف العرض، th0..th1 من الأعلى للأسفل
+    function patch(rad, cx, w, th0, th1, color, o) {
+      var m = new T.Mesh(
+        new T.SphereGeometry(rad, 32, 10, Math.PI / 2 + cx - w, 2 * w, Math.PI * th0, Math.PI * (th1 - th0)),
+        K.mat(color, Object.assign({ side: T.DoubleSide }, o || {})));
+      F.add(m); return m;
     }
-    if (look.glasses === 'round') {
+
+    if (look.glasses === 'sun' || look.glasses === 'round') {
+      var sun = look.glasses === 'sun', fr = sun ? '#111111' : '#2a2a2a';
       [-1, 1].forEach(function (s) {
-        var ring = new T.Mesh(new T.TorusGeometry(r * 0.27, r * 0.025, 10, 28), K.mat('#2a2a2a', { metal: 0.5 }));
-        ring.position.set(s * r * 0.4, 0, r * 0.93); A.add(ring);
-        var lens = new T.Mesh(new T.CircleGeometry(r * 0.27, 24), K.mat('#c8e6ff', { opacity: 0.25, side: T.DoubleSide }));
-        lens.position.set(s * r * 0.4, 0, r * 0.93); A.add(lens);
-        K.box(A, 0.01, r * 0.03, r * 0.9, '#2a2a2a', s * r * 0.85, 0, r * 0.48);
+        var lens = new T.Mesh(new T.CircleGeometry(r * 0.27, 28),
+          K.mat(sun ? '#15171b' : '#c8e6ff', { rough: 0.15, opacity: sun ? 0 : 0.3, side: T.DoubleSide }));
+        lens.position.set(s * r * 0.42, 0.05 * top, r * 0.91); lens.rotation.y = s * 0.45; A.add(lens);
+        var ring = new T.Mesh(new T.TorusGeometry(r * 0.27, r * 0.03, 10, 32), K.mat(fr, { rough: 0.3 }));
+        ring.position.copy(lens.position); ring.rotation.y = lens.rotation.y; A.add(ring);
+        patch(r * 1.03, s * 1.125, 0.375, 0.478, 0.492, fr);      // ذراع النظارة لين الأذن
       });
-      K.box(A, r * 0.18, r * 0.03, 0.012, '#2a2a2a', 0, r * 0.04, r * 0.95);
+      patch(r * 1.04, 0, 0.19, 0.478, 0.492, fr);                  // الجسر
     }
     if (look.mask === 'on') {
-      F.add(new T.Mesh(new T.SphereGeometry(r * 1.04, 28, 16, Math.PI / 2 - 1.0, 2.0, Math.PI * 0.52, Math.PI * 0.3), K.mat('#cfe8f5', { side: T.DoubleSide })));
+      patch(r * 1.045, 0, 1.0, 0.53, 0.85, '#cfe8f5');
+      [-1, 1].forEach(function (s) { patch(r * 1.04, s * 1.375, 0.375, 0.555, 0.575, '#eef6fa'); });
     }
     if (look.beard === 'beard') {
-      F.add(new T.Mesh(new T.SphereGeometry(r * 1.05, 28, 16, Math.PI / 2 - 1.3, 2.6, Math.PI * 0.55, Math.PI * 0.33), K.mat('#3a2414', { rough: 0.9, side: T.DoubleSide })));
+      patch(r * 1.055, 0, 1.15, 0.6, 0.9, '#3a2414', { rough: 0.95 });
     }
     if (look.beard === 'mustache') {
-      var m = K.ball(A, r, '#3a2414', 0, -0.33 * top, r * 0.93, { rough: 0.9 }); m.scale.set(0.45, 0.1, 0.16);
+      [-1, 1].forEach(function (s) {
+        var m = K.ball(A, r, '#3a2414', s * r * 0.2, -0.27 * top, r * 0.9, { rough: 0.95 });
+        m.scale.set(0.3, 0.09, 0.14); m.rotation.y = s * 0.35; m.rotation.z = -s * 0.2;
+      });
     }
   }
 
@@ -243,6 +249,7 @@
   for (var i = GROUPS.length - 1; i >= 0; i--) if (GROUPS[i].key === 'preset') GROUPS.splice(i, 1);
   var presetList = [['none', 'أبيض (الأساسي)']];
   (window.READY_SKINS || []).forEach(function (s) { presetList.push([s.id, s.name]); });
+  if (presetList.length === 1) { console.warn('ready-skins.js ما انحمل'); presetList.push(['__missing', '⚠ ready-skins.js ما انحمل']); }
   GROUPS.push({ key: 'preset', label: 'جاهزة', ico: '⛄', type: 'text', list: presetList });
 
   try {
