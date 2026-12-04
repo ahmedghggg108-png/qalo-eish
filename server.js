@@ -251,6 +251,12 @@ function addPlayer(code, socket, name, team, skin, acct) {
   broadcast(code);
   socket.emit('buzz-state', room.buzz);
   socket.emit('game-state', pubGame(room));
+  if (room.explain) {
+    const me = room.players.find(x => x.id === socket.id);
+    const map = seatEveryone(room, [me]);
+    broadcast(code);
+    socket.emit('explain', { on: true, mode: room.explain.mode, seats: map });
+  }
   console.log('[' + code + '] ' + name + ' دخل (' + team + ') - العدد: ' + room.players.length);
 }
 
@@ -264,6 +270,7 @@ function closeRoom(code) {
       if (s) { s.data.code = null; s.leave(code); }
     });
   }
+  if (rooms[code] && rooms[code].explain) clearTimeout(rooms[code].explain.timer);
   delete rooms[code];
   console.log('[' + code + '] انحذفت الغرفة');
 }
@@ -285,7 +292,56 @@ function num(v) {
   return Number.isFinite(v) ? v : 0;
 }
 
+// ===== شرح الطور: إطفاء اللمبات + جلوس الكل بالمقاعد الخلفية عشوائي + شاشة الشرح =====
+const EXPLAIN_MODES = ['family'];
+const SEATS_PER_ROW = 12;                  // لازم يطابق stage.html (6 مقاعد × 2 جهة)
+const BACK_FIRST = 4 * SEATS_PER_ROW;      // الصفوف 5 و6 و7 هي الخلفية (من 48 إلى 83)
+function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+// يرجّع مقاعد حرة: الخلفية أول (عشوائي)، وإذا ما كفت نكمل من الصفوف اللي قدام
+function freeBackSeats(room, taken) {
+  const free = (i) => !taken.has(i);
+  const back = []; for (let i = BACK_FIRST; i < SEAT_COUNT; i++) if (free(i)) back.push(i);
+  const front = []; for (let i = BACK_FIRST - 1; i >= 0; i--) if (free(i)) front.push(i);
+  return shuffle(back).concat(front);
+}
+function seatEveryone(room, players) {
+  const taken = new Set(room.players.filter(p => !players.includes(p) && p.seat >= 0).map(p => p.seat));
+  const seats = freeBackSeats(room, taken);
+  const map = {};
+  shuffle(players.slice()).forEach((p, i) => { if (seats[i] !== undefined) { p.seat = seats[i]; map[p.id] = p.seat; } });
+  return map;
+}
+function startExplain(code, mode) {
+  const room = rooms[code];
+  if (!room || room.explain) return;
+  const seats = seatEveryone(room, room.players);
+  room.explain = { mode: mode, timer: setTimeout(() => stopExplain(code), 4 * 60 * 1000) };
+  broadcast(code);
+  io.to(code).emit('explain', { on: true, mode: mode, seats: seats });
+}
+function stopExplain(code) {
+  const room = rooms[code];
+  if (!room || !room.explain) return;
+  clearTimeout(room.explain.timer);
+  room.explain = null;
+  room.players.forEach(p => { p.seat = -1; });
+  broadcast(code);
+  io.to(code).emit('explain', { on: false });
+}
+
 io.on('connection', socket => {
+  socket.on('explain', (d) => {
+    const code = socket.data.code, room = rooms[code];
+    if (!isController(room, socket.id)) return;
+    if (room.explain) return stopExplain(code);
+    const mode = d && EXPLAIN_MODES.includes(d.mode) ? d.mode : EXPLAIN_MODES[0];
+    startExplain(code, mode);
+  });
+  socket.on('explain-done', () => {
+    const code = socket.data.code, room = rooms[code];
+    if (isController(room, socket.id)) stopExplain(code);
+  });
+
   socket.on('create-room', (d, reply) => {
     if (typeof reply !== 'function') return;
     leaveRoom(socket);
@@ -334,6 +390,7 @@ io.on('connection', socket => {
     const room = rooms[code];
     const p = room && room.players.find(x => x.id === socket.id);
     if (!p) return ack({ ok: false, error: 'مو داخل غرفة' });
+    if (room.explain) return ack({ ok: false, error: '🎬 الشرح شغال' });
     // اللي صاحب الغرفة مثبّته ما يقدر يجلس ولا يقوم
     if (room.lock[p.team]) return ack({ ok: false, error: '📌 صاحب الغرفة مثبّتك في مكانك' });
     const seat = Number(d && d.seat);
