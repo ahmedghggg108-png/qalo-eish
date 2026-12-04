@@ -210,6 +210,27 @@ body.mobile #tui { display:block; }
 #tbuzz { position:fixed; right:calc(134px + env(safe-area-inset-right)); bottom:calc(26px + env(safe-area-inset-bottom)); width:84px; height:84px; font-size:34px; background:rgba(224,87,74,.95); z-index:8; }
 #tbuzz.ready { animation:pulse .7s infinite alternate; box-shadow:0 0 20px #ffd27a; }
 @keyframes pulse { to { transform:scale(1.1); } }
+
+/* ===== الشات ===== */
+#chat { position:fixed; left:calc(12px + env(safe-area-inset-left)); bottom:calc(12px + env(safe-area-inset-bottom)); width:min(400px, 62vw);
+  z-index:7; display:flex; flex-direction:column; justify-content:flex-end; gap:6px; pointer-events:none; direction:rtl;
+  font:600 16px "Cairo", Tahoma, Arial, sans-serif; }
+body.mobile #chat { bottom:calc(160px + env(safe-area-inset-bottom)); width:min(320px, 42vw); font-size:14px; }
+#chat.off { display:none; }
+#chatlog { display:flex; flex-direction:column; justify-content:flex-end; gap:6px; max-height:38vh; overflow:hidden; }
+#chat .cm { align-self:flex-start; max-width:100%; padding:3px 14px; border-radius:12px; color:#3a2414; background:rgba(226,205,158,.82);
+  word-break:break-word; line-height:1.5; transition:opacity .6s; }
+#chat .cm b { margin-inline-end:6px; }
+#chat .cm.sys { background:rgba(226,205,158,.6); font-weight:700; direction:ltr; }
+#chat .cm.old { opacity:0; }
+#chat.open .cm.old { opacity:1; }
+#chatin { display:none; pointer-events:auto; width:100%; font:600 16px "Cairo", Tahoma, Arial, sans-serif; color:#3a2414; background:#fff8ee;
+  border:3px solid #6e3d20; border-radius:12px; padding:5px 12px; direction:rtl; }
+#chat.open #chatin { display:block; }
+#chatin:focus { outline:3px solid #fff; outline-offset:1px; }
+#chathint { font-size:12px; color:#fff; text-shadow:0 1px 2px #000; opacity:.75; padding-inline-start:4px; }
+body.mobile #chathint { display:none; }
+#chat.open #chathint { display:none; }
 </style>
 </head>
 <body>
@@ -260,6 +281,11 @@ body.mobile #tui { display:block; }
 <div id="flash" class="hide"></div>
 <div id="hint">اضغط في أي مكان عشان تتحكم</div>
 <div id="hint2" class="hide"></div>
+<div id="chat">
+  <div id="chatlog"></div>
+  <input id="chatin" maxlength="120" placeholder="اكتب رسالة ثم Enter" autocomplete="off">
+  <div id="chathint">اضغط / للكتابة</div>
+</div>
 
 <div id="pause" class="hide">
   <div class="card">
@@ -267,6 +293,7 @@ body.mobile #tui { display:block; }
     <div class="lbl">كود الغرفة</div>
     <div id="pausecode">----</div>
     <div class="vol">🔊 الصوت <input type="range" id="vol" min="0" max="100" step="5" value="70"><span id="volval">70%</span></div>
+    <button class="btn" id="chatsetbtn">💬 الشات: شغّال</button>
     <button class="btn" id="howbtn">🎮 طريقة اللعب</button>
     <button class="btn" id="copybtn">نسخ الكود</button>
     <button class="btn" id="resumebtn">كمل اللعب</button>
@@ -326,13 +353,14 @@ body.mobile #tui { display:block; }
     <button class="tb hide" id="tsit">🪑<small>جلوس</small></button>
     <button class="tb hide" id="tpin">📌<small>تثبيت</small></button>
     <button class="tb hide" id="tbell">🛎️<small>فتح الجرس</small></button>
+    <button class="tb" id="tchat">💬<small>شات</small></button>
   </div>
 </div>
 
 <script src="/socket.io/socket.io.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script src="/ready-skins.js?v=4"></script>
-<script src="/char3d.js?v=4"></script>
+<script src="/ready-skins.js?v=5"></script>
+<script src="/char3d.js?v=5"></script>
 <script>
 (function () {
   // ===== بيانات الدخول من القائمة =====
@@ -2082,6 +2110,89 @@ body.mobile #tui { display:block; }
   bindBtn('tview', doView);
   bindBtn('tpin', doPin);
   bindBtn('tbell', doBell);
+
+  // ===== الشات =====
+  // يقدر كل لاعب يقفله من القائمة (يختفي عنده بس). / للكتابة، Enter للإرسال، Esc للإلغاء
+  (function () {
+    var chatEl = document.getElementById('chat'), logEl = document.getElementById('chatlog');
+    var inEl = document.getElementById('chatin'), setBtn = document.getElementById('chatsetbtn');
+    var tBtn = document.getElementById('tchat');
+    var chatOn = true, typing = false;
+    try { chatOn = localStorage.getItem('chatOn') !== '0'; } catch (e) {}
+
+    function paint() {
+      chatEl.classList.toggle('off', !chatOn);
+      tBtn.style.display = chatOn ? '' : 'none';
+      setBtn.textContent = chatOn ? '💬 الشات: شغّال' : '💬 الشات: مقفل';
+    }
+    function add(name, text, sys) {
+      if (!chatOn) return;
+      var d = document.createElement('div');
+      d.className = 'cm' + (sys ? ' sys' : '');
+      if (sys) d.textContent = text;
+      else { var b = document.createElement('b'); b.textContent = name + ':'; d.appendChild(b); d.appendChild(document.createTextNode(text)); }
+      logEl.appendChild(d);
+      while (logEl.children.length > 30) logEl.removeChild(logEl.firstChild);
+      setTimeout(function () { d.classList.add('old'); }, 12000);
+    }
+    function openChat() {
+      if (!chatOn || !joined || typing) return;
+      typing = true; keys = {};
+      chatEl.classList.add('open');
+      if (document.pointerLockElement === canvas) { freeMouse = true; document.exitPointerLock(); }
+      inEl.value = ''; inEl.focus();
+    }
+    function closeChat(relock) {
+      if (!typing) return;
+      typing = false;
+      chatEl.classList.remove('open');
+      inEl.blur();
+      if (relock && !paused) lockPtr();
+    }
+    function send() {
+      var v = inEl.value.replace(/\s+/g, ' ').trim();
+      if (v) socket.emit('chat', { text: v.slice(0, 120) });
+      closeChat(true);
+    }
+
+    inEl.addEventListener('keydown', function (e) {
+      e.stopPropagation();                     // ما نحرك اللاعب ولا نفعّل اختصارات اللعبة وأنت تكتب
+      if (e.code === 'Enter' || e.code === 'NumpadEnter') { e.preventDefault(); send(); }
+      else if (e.code === 'Escape') { e.preventDefault(); closeChat(true); }
+    });
+    inEl.addEventListener('keyup', function (e) { e.stopPropagation(); });
+    inEl.addEventListener('blur', function () { if (typing) { typing = false; chatEl.classList.remove('open'); } });
+
+    addEventListener('keydown', function (e) {
+      if (e.code === 'Slash' && joined && !paused && !typing && !e.repeat) { e.preventDefault(); openChat(); }
+    });
+    bindBtn('tchat', function () { if (typing) closeChat(false); else openChat(); });
+
+    setBtn.addEventListener('click', function () {
+      chatOn = !chatOn;
+      try { localStorage.setItem('chatOn', chatOn ? '1' : '0'); } catch (e) {}
+      if (!chatOn) { closeChat(false); logEl.innerHTML = ''; }
+      paint();
+      toast(chatOn ? '💬 تم تشغيل الشات' : '🔕 تم قفل الشات');
+    });
+
+    socket.on('chat', function (m) {
+      if (m && typeof m.text === 'string') add(String(m.name || ''), m.text.slice(0, 120), false);
+    });
+
+    // رسائل دخول / خروج اللاعبين
+    var prev = null;
+    socket.on('room-update', function (data) {
+      var cur = {};
+      data.players.forEach(function (p) { cur[p.id] = p.name; });
+      if (prev) {
+        Object.keys(cur).forEach(function (id) { if (!(id in prev) && id !== socket.id) add('', '"' + cur[id] + '" join', true); });
+        Object.keys(prev).forEach(function (id) { if (!(id in cur) && id !== socket.id) add('', '"' + prev[id] + '" Leave', true); });
+      }
+      prev = cur;
+    });
+    paint();
+  })();
 
   // العصا: لو بدأت اللمسة قريب من الحلقة تثبت عليها، وإلا العصا تطلع مكان إصبعك (يسار الشاشة)
   var JR = 60, jsx = 0, jsy = 0, lkx = 0, lky = 0, lkT0 = 0, lkMoved = 0, lastTap = 0;
