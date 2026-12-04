@@ -331,8 +331,8 @@ body.mobile #tui { display:block; }
 
 <script src="/socket.io/socket.io.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script src="/ready-skins.js?v=3"></script>
-<script src="/char3d.js?v=3"></script>
+<script src="/ready-skins.js?v=4"></script>
+<script src="/char3d.js?v=4"></script>
 <script>
 (function () {
   // ===== بيانات الدخول من القائمة =====
@@ -834,7 +834,7 @@ body.mobile #tui { display:block; }
     if (u.avatar) {   // سكن جاهز: له أنميشن خاص فيه
       var av = u.avatar.userData;
       if (av.pose) av.pose(sw, s, performance.now() / 1000);
-if (av.tick) av.tick(performance.now() / 1000);
+      if (av.tick) av.tick(performance.now() / 1000);
       return;
     }
     var h = Math.PI / 2;

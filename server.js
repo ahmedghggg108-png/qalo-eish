@@ -96,16 +96,15 @@ function isOwner(room, id) {
 function newGame() {
   return {
     started: false,           // هل المقدم ضغط بدء اللعبة؟
-    phase: 'idle',            // idle (ما بدأت) / ready (بانتظار السؤال) / faceoff (سؤال على الشاشة)
+    phase: 'idle',            // idle (ما بدأت) / ready (بدأت وبانتظار السؤال) / faceoff (سؤال عام) / round (سؤال التصنيف)
     round: 0,
     qid: null,
+    cat: null,
     revealed: [false, false, false, false, false],
-    owners: [null, null, null, null, null],   // مين أخذ كل إجابة: red / blue / null
     strikes: 0,
+    pot: 0,
+    chooser: null,            // الفريق اللي يختار التصنيف (red / blue)
     scores: { red: 0, blue: 0 },
-    history: [],              // لزر التراجع
-    timerEnd: 0,
-    winner: false,            // هل شاشة الفائز ظاهرة؟
     used: []
   };
 }
@@ -122,27 +121,28 @@ function pubGame(room) {
     started: g.started,
     phase: g.phase,
     round: g.round,
+    cat: g.cat,
+    chooser: g.chooser,
+    catList: g.phase === 'pick' ? CATEGORIES.slice() : [],
     question: q ? q.q : '',
     answers: [0, 1, 2, 3, 4].map(i => (q && g.revealed[i]) ? { t: q.answers[i].t, p: q.answers[i].p } : null),
-    owners: g.owners.slice(),
     strikes: g.strikes,
-    pot: 0,
-    turn: null,
-    over: !!q && g.revealed.every(Boolean),
-    timerLeft: Math.max(0, g.timerEnd - Date.now()),
-    winner: g.winner,
+    pot: g.pot,
     scores: { red: g.scores.red, blue: g.scores.blue }
   };
 }
 
-// اللي يشوفه المقدم/صاحب الغرفة: كل الإجابات
+// اللي يشوفه المقدم/صاحب الغرفة: كل الإجابات + التصنيفات
 function hostGame(room) {
   const g = room.game;
   const q = curQuestion(g);
   const pub = pubGame(room);
   pub.all = q ? q.answers.map(a => ({ t: a.t, p: a.p })) : [];
   pub.revealed = g.revealed.slice();
-  pub.canUndo = g.history.length > 0;
+  pub.cats = CATEGORIES.map(c => ({
+    name: c,
+    left: QUESTIONS.filter(x => x.cat === c && !g.used.includes(x.id)).length
+  }));
   pub.total = QUESTIONS.length;
   pub.usedCount = g.used.length;
   return pub;
@@ -165,46 +165,31 @@ function emitHostGame(code) {
   ids.forEach(id => io.to(id).emit('game-host', full));
 }
 
-function pickQuestion(game) {
-  let pool = QUESTIONS.filter(q => !game.used.includes(q.id));
+function pickQuestion(game, cat) {
+  let pool = QUESTIONS.filter(q => (!cat || q.cat === cat) && !game.used.includes(q.id));
   if (!pool.length) {
-    // خلصت كل الأسئلة: نبدأ من جديد (بدون تكرار السؤال الحالي)
-    game.used = [];
-    pool = QUESTIONS.filter(q => q.id !== game.qid);
+    // خلصت أسئلة هالتصنيف: نبدأ منها من جديد
+    game.used = game.used.filter(id => {
+      const q = QUESTIONS.find(x => x.id === id);
+      return cat && q && q.cat !== cat;
+    });
+    pool = QUESTIONS.filter(q => (!cat || q.cat === cat) && !game.used.includes(q.id));
   }
-  return pool.length ? pool[Math.floor(Math.random() * pool.length)] : null;
+  if (!pool.length) return null;
+  return pool[Math.floor(Math.random() * pool.length)];
 }
 
-function resetBoard(game) {
+function loadQuestion(game, q) {
+  game.qid = q.id;
+  game.used.push(q.id);
   game.revealed = [false, false, false, false, false];
-  game.owners = [null, null, null, null, null];
   game.strikes = 0;
-  game.history = [];
-  game.timerEnd = 0;
-  game.winner = false;
+  game.pot = 0;
 }
 
-// نحفظ الحالة قبل أي تغيير عشان زر التراجع
-function saveHistory(game) {
-  game.history.push({
-    revealed: game.revealed.slice(),
-    owners: game.owners.slice(),
-    strikes: game.strikes,
-    scores: { red: game.scores.red, blue: game.scores.blue }
-  });
-  if (game.history.length > 50) game.history.shift();
-}
-
-function addScore(game, team, delta) {
-  game.scores[team] = Math.max(0, game.scores[team] + delta);
-}
-
-// يسحب نقاط الإجابة من الفريق اللي أخذها
-function takeBack(game, q, i) {
-  const t = game.owners[i];
-  if (!t) return;
-  addScore(game, t, -q.answers[i].p);
-  game.owners[i] = null;
+function recalcPot(game) {
+  const q = curQuestion(game);
+  game.pot = q ? q.answers.reduce((s, a, i) => s + (game.revealed[i] ? a.p : 0), 0) : 0;
 }
 
 function broadcast(code) {
@@ -227,7 +212,7 @@ function broadcast(code) {
 }
 
 // ===== السكن (الشكل) =====
-const SKIN_DEFAULT = { color: '#ffffff', hat: 'none', glasses: 'none', mask: 'none', beard: 'none', shirt: 'none', pants: 'none', shoes: 'none' };
+const SKIN_DEFAULT = { color: '#ffffff', hat: 'none', glasses: 'none', mask: 'none', beard: 'none', shirt: 'none', pants: 'none', shoes: 'none', preset: 'none', extra: 'none' };
 
 function cleanSkin(s) {
   const out = Object.assign({}, SKIN_DEFAULT);
@@ -304,7 +289,7 @@ io.on('connection', socket => {
     };
     const nm = typeof d === 'string' ? d : (d && d.name);
     addPlayer(code, socket, String(nm || 'المقدم').slice(0, 20), 'host', cleanSkin(d && d.skin));
-    reply({ ok: true, code: code, v: 11 });
+    reply({ ok: true, code: code, v: 6 });
   });
 
   socket.on('join-room', (data, reply) => {
@@ -317,7 +302,7 @@ io.on('connection', socket => {
     if (room.players.length >= MAX_PLAYERS) return reply({ ok: false, error: 'الغرفة ممتلئة' });
     const team = pickTeam(room);
     addPlayer(code, socket, String((data && data.name) || 'لاعب').slice(0, 20), team, cleanSkin(data && data.skin));
-    reply({ ok: true, code: code, v: 11 });
+    reply({ ok: true, code: code, v: 6 });
   });
 
   socket.on('move', d => {
@@ -460,136 +445,146 @@ io.on('connection', socket => {
   });
 
   // ===== الأسئلة (المقدم / صاحب الغرفة) =====
-  function control(fn, needStarted) {
+  function withGame(fn) {
     return function (d) {
       const code = socket.data.code;
       const room = rooms[code];
-      if (!isController(room, socket.id)) return;
-      if (needStarted && !room.game.started) return;
-      if (fn(room, d || {}, code) === false) return;
+      if (!isController(room, socket.id) || !room.game.started) return;
+      fn(room, d || {});
       emitGame(code);
     };
   }
-  const withGame = fn => control(fn, true);
 
-  function sendBuzz(room, code, open) {
-    room.buzz = { open: open, winner: null };
-    io.to(code).emit('buzz-state', room.buzz);
-  }
-
-  function startFresh(room, code) {
+  // سؤال عام عشوائي (الجميع يتنافس عليه بالجرس) + يفتح الجرس تلقائياً
+  // بدء اللعبة: الشاشة تعرض "تم بدء اللعبة"، وبعدها المقدم يضغط زر السؤال العام
+  socket.on('g-start', function () {
+    const code = socket.data.code;
+    const room = rooms[code];
+    if (!isController(room, socket.id)) return;
     room.game = newGame();
     room.game.started = true;
     room.game.phase = 'ready';
-    sendBuzz(room, code, false);
-  }
-
-  // بدء اللعبة: الشاشة تعرض "تم بدء اللعبة"، وبعدها المقدم يضغط زر السؤال
-  socket.on('g-start', control((room, d, code) => startFresh(room, code), false));
-
-  // تصفير اللعبة (النقاط والأسئلة المستخدمة)
-  socket.on('g-reset', withGame((room, d, code) => startFresh(room, code)));
+    room.buzz = { open: false, winner: null };
+    io.to(code).emit('buzz-state', room.buzz);
+    emitGame(code);
+  });
 
   // إنهاء اللعبة: يرجع كل شي للبداية
-  socket.on('g-end', control((room, d, code) => {
+  socket.on('g-end', function () {
+    const code = socket.data.code;
+    const room = rooms[code];
+    if (!isController(room, socket.id)) return;
     room.game = newGame();
-    sendBuzz(room, code, false);
-  }, false));
+    room.buzz = { open: false, winner: null };
+    io.to(code).emit('buzz-state', room.buzz);
+    emitGame(code);
+  });
 
-  // سؤال جديد عشوائي + يفتح الجرس تلقائياً
-  socket.on('g-faceoff', withGame((room, d, code) => {
+  socket.on('g-faceoff', function () {
+    const code = socket.data.code;
+    const room = rooms[code];
+    if (!isController(room, socket.id)) return;
     const g = room.game;
-    const q = pickQuestion(g);
-    if (!q) return false;
-    resetBoard(g);
+    if (!g.started) return;
+    const q = pickQuestion(g, null);
+    if (!q) return;
     g.round += 1;
     g.phase = 'faceoff';
-    g.qid = q.id;
-    g.used.push(q.id);
-    sendBuzz(room, code, true);
-  }));
+    g.cat = null;
+    g.chooser = null;
+    loadQuestion(g, q);
+    room.buzz = { open: true, winner: null };
+    io.to(code).emit('buzz-state', room.buzz);
+    emitGame(code);
+  });
 
-  // المربع الأحمر / الأزرق جنب الإجابة { i, team }:
-  // - يكشف الإجابة ويضيف نقاطها للفريق صاحب لون المربع
-  // - لو ضغطت نفس المربع مرة ثانية تنسحب النقاط وترجع الإجابة مخفية
-  // - لو ضغطت المربع الثاني تنتقل النقاط للفريق الثاني
-  socket.on('g-give', withGame((room, d, code) => {
+  // الفايز اختار تصنيف: سؤال من هالتصنيف
+  socket.on('g-cat', withGame((room, d) => {
+    if (!CATEGORIES.includes(d.cat)) return;
     const g = room.game;
-    const q = curQuestion(g);
-    const i = Number(d.i);
-    if (!q || !Number.isInteger(i) || i < 0 || i > 4) return false;
-    if (d.team !== 'red' && d.team !== 'blue') return false;
-    saveHistory(g);
-    const same = g.owners[i] === d.team;
-    takeBack(g, q, i);
-    if (same) {
-      g.revealed[i] = false;
-    } else {
-      g.revealed[i] = true;
-      g.owners[i] = d.team;
-      addScore(g, d.team, q.answers[i].p);
-      sendBuzz(room, code, false);
-    }
+    const q = pickQuestion(g, d.cat);
+    if (!q) return;
+    g.phase = 'round';
+    g.cat = d.cat;
+    g.chooser = null;
+    if (!g.round) g.round = 1;
+    loadQuestion(g, q);
   }));
 
-  // الضغط على الإجابة نفسها: يكشف / يخفي بدون نقاط (وإذا كانت محسوبة لفريق تنسحب)
+  // المقدم يحدد أي فريق يختار التصنيف { team }: يحسب له رصيد السؤال العام وتطلع التصنيفات على الشاشة
+  socket.on('g-pick', function (d) {
+    const code = socket.data.code;
+    const room = rooms[code];
+    if (!isController(room, socket.id) || !room.game.started || !d) return;
+    const g = room.game;
+    if (d.team !== 'red' && d.team !== 'blue') return;
+    if (g.phase !== 'faceoff' && g.phase !== 'pick') return;
+    g.scores[d.team] += g.pot;
+    g.pot = 0;
+    g.phase = 'pick';
+    g.chooser = d.team;
+    g.qid = null;
+    g.revealed = [false, false, false, false, false];
+    g.strikes = 0;
+    room.buzz = { open: false, winner: null };
+    io.to(code).emit('buzz-state', room.buzz);
+    emitGame(code);
+  });
+
+  // يكشف / يخفي إجابة { i }
   socket.on('g-reveal', withGame((room, d) => {
     const g = room.game;
-    const q = curQuestion(g);
     const i = Number(d.i);
-    if (!q || !Number.isInteger(i) || i < 0 || i > 4) return false;
-    saveHistory(g);
-    takeBack(g, q, i);
+    if (!curQuestion(g) || !Number.isInteger(i) || i < 0 || i > 4) return;
     g.revealed[i] = !g.revealed[i];
+    recalcPot(g);
   }));
 
   socket.on('g-reveal-all', withGame(room => {
     const g = room.game;
-    if (!curQuestion(g)) return false;
-    saveHistory(g);
+    if (!curQuestion(g)) return;
     g.revealed = [true, true, true, true, true];
+    recalcPot(g);
   }));
 
   // خطأ ❌ (يزيد 1 لين 3، وبعدها يرجع 0)
-  socket.on('g-strike', withGame((room, d, code) => {
+  socket.on('g-strike', withGame(room => {
     const g = room.game;
-    if (!curQuestion(g)) return false;
-    saveHistory(g);
     g.strikes = g.strikes >= 3 ? 0 : g.strikes + 1;
-    if (g.strikes) io.to(code).emit('flash', { kind: 'wrong', count: g.strikes });
   }));
 
-  // ↩️ تراجع عن آخر حركة
-  socket.on('g-undo', withGame(room => {
-    const last = room.game.history.pop();
-    if (!last) return false;
-    Object.assign(room.game, last);
-  }));
-
-  // ⏱️ مؤقت 20 ثانية
-  socket.on('g-timer', withGame(room => {
-    room.game.timerEnd = Date.now() + 20000;
-  }));
-
-  // 🏆 إعلان / إخفاء الفائز
-  socket.on('g-winner', withGame(room => {
-    room.game.winner = !room.game.winner;
+  // يعطي رصيد الجولة لفريق { team }
+  socket.on('g-award', withGame((room, d) => {
+    if (d.team !== 'red' && d.team !== 'blue') return;
+    const g = room.game;
+    g.scores[d.team] += g.pot;
+    g.pot = 0;
   }));
 
   // تعديل يدوي للنقاط { team, delta }
   socket.on('g-score', withGame((room, d) => {
-    if (d.team !== 'red' && d.team !== 'blue') return false;
-    saveHistory(room.game);
-    addScore(room.game, d.team, Math.round(num(d.delta)));
+    if (d.team !== 'red' && d.team !== 'blue') return;
+    const g = room.game;
+    g.scores[d.team] = Math.max(0, g.scores[d.team] + Math.round(num(d.delta)));
   }));
 
   // يمسح السؤال من الشاشة
-  socket.on('g-clear', withGame((room, d, code) => {
+  socket.on('g-clear', withGame(room => {
     const g = room.game;
-    resetBoard(g);
     g.phase = 'ready';
+    g.chooser = null;
     g.qid = null;
-    sendBuzz(room, code, false);
+    g.cat = null;
+    g.revealed = [false, false, false, false, false];
+    g.strikes = 0;
+    g.pot = 0;
+  }));
+
+  // يصفّر اللعبة كلها (النقاط والأسئلة المستخدمة)
+  socket.on('g-reset', withGame(room => {
+    room.game = newGame();
+    room.game.started = true;
+    room.game.phase = 'ready';
   }));
 
   socket.on('disconnect', () => leaveRoom(socket));
@@ -597,7 +592,7 @@ io.on('connection', socket => {
 
 const PORT = process.env.PORT || 3000;
 server.listen(PORT, '0.0.0.0', () => {
-  console.log('نسخة السيرفر: v11  •  عدد الأسئلة: ' + QUESTIONS.length + '  •  التصنيفات: ' + CATEGORIES.join('، '));
+  console.log('نسخة السيرفر: v6  •  عدد الأسئلة: ' + QUESTIONS.length + '  •  التصنيفات: ' + CATEGORIES.join('، '));
   console.log('Server running on http://localhost:' + PORT);
   const nets = os.networkInterfaces();
   Object.keys(nets).forEach(name => {

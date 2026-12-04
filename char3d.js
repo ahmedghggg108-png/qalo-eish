@@ -1,9 +1,10 @@
-/* char3d.js — شخصية 3D تدور 360° في الصفحة الرئيسية (تحتاج three.js قبله) */
+/* char3d.js — شخصية 3D (تحتاج three.js قبله)
+   - يعرّف SkinKit و buildAvatar دايماً (الصفحة الرئيسية + المسرح)
+   - العارض الدوّار يشتغل بس لو الصفحة فيها svg.character */
 (function () {
   if (!window.THREE) { console.warn('three.js غير محمّل'); return; }
   var T = THREE;
-  var svg = document.querySelector('svg.character');
-  if (!svg) return;
+  var svg = document.querySelector('svg.character');   // موجود بالرئيسية بس
 
   // ===== أدوات تسهّل بناء السكنات (تستخدمها ready-skins.js) =====
   var K = window.SkinKit = {
@@ -101,6 +102,32 @@
       K.cyl(A, r * 0.95, r * 0.95, r * 1.3, '#26262b', 0, by + r * 0.65, 0);
       K.cyl(A, r * 0.97, r * 0.97, r * 0.24, '#8c2f2f', 0, by + r * 0.18, 0);
     }
+    if (look.hat === 'crown') {
+      var cb = 0.62 * top;
+      var ring = K.cyl(A, r * 0.82, r * 0.86, r * 0.3, '#f2c230', 0, cb, 0, { metal: 0.7, rough: 0.3 });
+      for (var ci = 0; ci < 6; ci++) {
+        var ca = ci / 6 * Math.PI * 2;
+        var sp = new T.Mesh(new T.ConeGeometry(r * 0.16, r * 0.42, 12), K.mat('#f2c230', { metal: 0.7, rough: 0.3 }));
+        sp.position.set(Math.cos(ca) * r * 0.78, cb + r * 0.34, Math.sin(ca) * r * 0.78); A.add(sp);
+        K.ball(A, r * 0.06, ci % 2 ? '#e0574a' : '#4a7fe0', Math.cos(ca) * r * 0.78, cb + r * 0.58, Math.sin(ca) * r * 0.78, { rough: 0.2 });
+      }
+    }
+    if (look.hat === 'wizard') {
+      var wb = 0.5 * top;
+      K.cyl(A, r * 1.5, r * 1.5, r * 0.05, '#3b2f7a', 0, wb, 0, { rough: 0.8 });
+      var wc = new T.Mesh(new T.ConeGeometry(r * 0.95, r * 2.4, 28), K.mat('#4b3a9a', { rough: 0.8 }));
+      wc.position.y = wb + r * 1.2; wc.rotation.z = 0.12; A.add(wc);
+      K.cyl(A, r * 0.97, r * 0.99, r * 0.18, '#f2c230', 0, wb + r * 0.12, 0, { rough: 0.5 });
+    }
+    if (look.hat === 'party') {
+      var pc = new T.Mesh(new T.ConeGeometry(r * 0.6, r * 1.7, 24), K.mat('#ff5fa2', { rough: 0.6 }));
+      pc.position.set(0, top * 0.95 + r * 0.7, 0); A.add(pc);
+      K.ball(A, r * 0.14, '#ffe94a', 0, top * 0.95 + r * 1.58, 0, { rough: 0.5 });
+      [0.3, 0.7].forEach(function (k) {
+        var st = new T.Mesh(new T.TorusGeometry(r * 0.6 * (1 - k * 0.8) + r * 0.04, r * 0.035, 8, 24), K.mat('#4a7fe0'));
+        st.position.y = top * 0.95 + r * 0.1 + k * r * 1.4; st.rotation.x = Math.PI / 2; A.add(st);
+      });
+    }
     if (look.hat === 'beanie') {
       var bb = 0.12 * top, bh = top * 1.14 - bb;
       var bd = new T.Mesh(new T.SphereGeometry(r * 1.09, 28, 18, 0, Math.PI * 2, 0, Math.PI / 2), K.mat('#4a7fe0', { rough: 0.9 }));
@@ -117,6 +144,15 @@
       F.add(m); return m;
     }
 
+    if (look.glasses === 'square') {
+      [-1, 1].forEach(function (s) {
+        var fr = new T.Mesh(new T.BoxGeometry(r * 0.5, r * 0.36, r * 0.04), K.mat('#2a4a8a', { rough: 0.3 }));
+        fr.position.set(s * r * 0.4, 0.05 * top, r * 0.93); fr.rotation.y = s * 0.4; A.add(fr);
+        var gl = new T.Mesh(new T.BoxGeometry(r * 0.42, r * 0.28, r * 0.05), K.mat('#c8e6ff', { rough: 0.1, opacity: 0.35 }));
+        gl.position.copy(fr.position); gl.position.z += r * 0.01; gl.rotation.y = fr.rotation.y; A.add(gl);
+      });
+      patch(r * 1.04, 0, 0.19, 0.478, 0.492, '#2a4a8a');
+    }
     if (look.glasses === 'sun' || look.glasses === 'round') {
       var sun = look.glasses === 'sun', fr = sun ? '#111111' : '#2a2a2a';
       [-1, 1].forEach(function (s) {
@@ -136,12 +172,63 @@
     if (look.beard === 'beard') {
       patch(r * 1.055, 0, 1.15, 0.6, 0.9, '#3a2414', { rough: 0.95 });
     }
+    if (look.beard === 'long') {
+      // لحية طويلة: غطاء على الفك + شكل يتدلى تحت الذقن
+      patch(r * 1.055, 0, 1.2, 0.58, 0.92, '#3a2414', { rough: 0.95 });
+      var lb = new T.Mesh(new T.ConeGeometry(r * 0.78, r * 2.3, 28, 1, true), K.mat('#3a2414', { rough: 0.95, side: T.DoubleSide }));
+      lb.rotation.x = Math.PI; lb.scale.z = 0.5;
+      lb.position.set(0, -top * 0.62 - r * 1.0, r * 0.52); A.add(lb);
+      var lt = K.ball(A, r * 0.3, '#3a2414', 0, -top * 0.62 - r * 2.1, r * 0.5, { rough: 0.95 }); lt.scale.set(1, 1.2, 0.55);
+      var lm = K.ball(A, r, '#3a2414', 0, -0.27 * top, r * 0.9, { rough: 0.95 }); lm.scale.set(0.5, 0.09, 0.14);
+    }
+    if (look.beard === 'goatee') {
+      var gt = K.ball(A, r * 0.2, '#3a2414', 0, -top * 0.78, r * 0.82, { rough: 0.95 }); gt.scale.set(0.9, 1.5, 0.7);
+    }
     if (look.beard === 'mustache') {
       [-1, 1].forEach(function (s) {
         var m = K.ball(A, r, '#3a2414', s * r * 0.2, -0.27 * top, r * 0.9, { rough: 0.95 });
         m.scale.set(0.3, 0.09, 0.14); m.rotation.y = s * 0.35; m.rotation.z = -s * 0.2;
       });
     }
+  }
+
+  // ===== إضافات تلبس على الراس (سماعة، هالة، قرون، زهرة) =====
+  function addExtra(head, look, r, sy) {
+    var E = new T.Group(); head.add(E);
+    var top = r * sy;
+    if (look.extra === 'headphones') {
+      var band = new T.Mesh(new T.TorusGeometry(r * 1.08, r * 0.05, 10, 32, Math.PI), K.mat('#222222', { rough: 0.4 }));
+      band.position.y = 0; E.add(band);
+      [-1, 1].forEach(function (s) {
+        var cup = K.cyl(E, r * 0.34, r * 0.34, r * 0.22, '#e0574a', s * r * 1.08, 0, 0, { rough: 0.4 });
+        cup.rotation.z = Math.PI / 2;
+      });
+    }
+    if (look.extra === 'halo') {
+      var h = new T.Mesh(new T.TorusGeometry(r * 0.7, r * 0.045, 12, 36), K.mat('#ffe56b', { metal: 0.5, rough: 0.2 }));
+      h.position.y = top + r * 0.55; h.rotation.x = Math.PI / 2; E.add(h);
+      E.userData.halo = h;
+    }
+    if (look.extra === 'horns') {
+      [-1, 1].forEach(function (s) {
+        var hn = new T.Mesh(new T.ConeGeometry(r * 0.16, r * 0.6, 14), K.mat('#c0392b', { rough: 0.4 }));
+        hn.position.set(s * r * 0.55, top * 0.88, 0); hn.rotation.z = -s * 0.45; E.add(hn);
+      });
+    }
+    if (look.extra === 'flower') {
+      var fx = r * 0.62, fy = top * 0.82, fz = r * 0.35;
+      for (var i = 0; i < 5; i++) {
+        var a = i / 5 * Math.PI * 2;
+        var p = K.ball(E, r * 0.12, '#ff7eb6', fx + Math.cos(a) * r * 0.15, fy + Math.sin(a) * r * 0.15, fz, { rough: 0.6 });
+        p.scale.z = 0.6;
+      }
+      K.ball(E, r * 0.09, '#ffd84a', fx, fy, fz + r * 0.03, { rough: 0.6 });
+    }
+    if (look.extra === 'antenna') {
+      K.cyl(E, r * 0.02, r * 0.02, r * 0.5, '#555555', 0, top + r * 0.2, 0);
+      K.ball(E, r * 0.08, '#ff5f5f', 0, top + r * 0.5, 0, { rough: 0.2 });
+    }
+    return E;
   }
 
   // ===== بناء الشخصية (نستخدمه هنا وممكن نستخدمه بـ stage.html) =====
@@ -154,11 +241,13 @@
     if (skin) { try { g = skin.build(look); } catch (e) { console.error('خطأ في السكن الجاهز:', e); } }
     if (!g) g = mannequin(look);
     var h = g.userData.head;
-    if (h) addAcc(h.obj, look, h.r, h.sy || 1);
+    if (h) { addAcc(h.obj, look, h.r, h.sy || 1); addExtra(h.obj, look, h.r, h.sy || 1); }
     return g;
   };
 
-  // ===== العارض =====
+  // ===== من هنا وطالع: العارض الدوّار (الصفحة الرئيسية فقط) =====
+  if (!svg) return;   // المسرح: buildAvatar جاهز
+
   var box = document.createElement('div');
   box.className = 'character'; box.id = 'char3d';
   box.style.touchAction = 'none'; box.style.cursor = 'grab';
@@ -235,6 +324,7 @@
     }
     pivot.rotation.y = yaw;
     if (avatar && avatar.userData.tick) avatar.userData.tick(t);
+    if (avatar) avatar.traverse(function (o) { if (o.userData && o.userData.halo) o.userData.halo.rotation.z = t; });
     renderer.render(scene, camera);
   }
 
@@ -246,9 +336,23 @@
   SKINS.splice.apply(SKINS, [0, SKINS.length].concat(WHITES));
   DEFAULT_LOOK.color = '#ffffff'; DEFAULT_LOOK.shirt = 'none'; DEFAULT_LOOK.pants = 'none'; DEFAULT_LOOK.shoes = 'none'; DEFAULT_LOOK.preset = 'none';
 
+  function grp(k) { for (var q = 0; q < GROUPS.length; q++) if (GROUPS[q].key === k) return GROUPS[q]; }
+  function addOpts(k, arr) {
+    var gg = grp(k); if (!gg) return;
+    arr.forEach(function (o) { if (!gg.list.some(function (x) { return x[0] === o[0]; })) gg.list.push(o); });
+  }
+  addOpts('hat', [['crown', 'تاج'], ['wizard', 'ساحر'], ['party', 'حفلة']]);
+  addOpts('glasses', [['square', 'مربعة']]);
+  addOpts('beard', [['long', 'لحية طويلة'], ['goatee', 'سكسوكة']]);
+  DEFAULT_LOOK.extra = 'none';
+  if (typeof look.extra !== 'string') look.extra = 'none';
+  GROUPS.splice(GROUPS.length, 0, { key: 'extra', label: 'إضافات', ico: '✨', type: 'text',
+    list: [['none', 'بدون'], ['headphones', 'سماعة'], ['halo', 'هالة'], ['horns', 'قرون'], ['flower', 'زهرة'], ['antenna', 'هوائي']] });
+
   for (var i = GROUPS.length - 1; i >= 0; i--) if (GROUPS[i].key === 'preset') GROUPS.splice(i, 1);
   var presetList = [['none', 'أبيض (الأساسي)']];
-  (window.READY_SKINS || []).forEach(function (s) { presetList.push([s.id, s.name]); });
+  window.READY_SKINS = (window.READY_SKINS || []).filter(function (s) { return s.id !== 'bear'; });
+  window.READY_SKINS.forEach(function (s) { presetList.push([s.id, s.name]); });
   if (presetList.length === 1) { console.warn('ready-skins.js ما انحمل'); presetList.push(['__missing', '⚠ ready-skins.js ما انحمل']); }
   GROUPS.push({ key: 'preset', label: 'جاهزة', ico: '⛄', type: 'text', list: presetList });
 
@@ -259,13 +363,20 @@
     } else {
       var sv = JSON.parse(localStorage.getItem('look') || 'null');
       look.preset = (sv && typeof sv.preset === 'string') ? sv.preset : 'none';
+      look.extra = (sv && typeof sv.extra === 'string') ? sv.extra : 'none';
     }
   } catch (e) {}
   if (typeof look.preset !== 'string') look.preset = 'none';
+  if (typeof look.extra !== 'string') look.extra = 'none';
+  if (look.preset !== 'none' && !window.READY_SKINS.some(function (s) { return s.id === look.preset; })) look.preset = 'none';
 
   // زر عشوائي يرجّعك للمانيكان عشان يبان التغيير
   var rb = document.getElementById('rand-btn');
-  if (rb) rb.addEventListener('click', function () { look.preset = 'none'; }, true);
+  if (rb) rb.addEventListener('click', function () {
+    look.preset = 'none';
+    var ex = ['none', 'none', 'headphones', 'halo', 'horns', 'flower', 'antenna'];
+    look.extra = ex[Math.floor(Math.random() * ex.length)];
+  }, true);
 
   tick();
   applyLook();
