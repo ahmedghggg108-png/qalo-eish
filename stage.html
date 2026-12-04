@@ -1049,6 +1049,17 @@ body.mobile #tui { display:block; }
   // ===== لاعبك =====
   var player = makeCharacter(skin);
   scene.add(player);
+  // شريط صغير يطلع 6 ثواني يوضح أي سكن انحمل (احذفه بعد ما تتأكد)
+  (function () {
+    var sp = (skin && typeof skin === 'object') ? skin.preset : undefined;
+    var txt = player.userData.avatar ? '✔ السكن الجاهز شغّال: ' + sp
+      : (sp && sp !== 'none') ? '⚠ السكن ' + sp + ' ما انبنى — افتح الكونسول (F12) وشوف رسالة [سكن جاهز]'
+      : 'السكن المحفوظ: عادي (preset=' + sp + ') — اختر سكن من تبويب جاهزة بالصفحة الرئيسية ثم ادخل من جديد';
+    var d = document.createElement('div');
+    d.style.cssText = 'position:fixed;top:8px;left:50%;transform:translateX(-50%);z-index:99;background:rgba(0,0,0,.75);color:#fff;font:700 14px Cairo,sans-serif;padding:6px 14px;border-radius:10px;pointer-events:none;direction:rtl';
+    d.textContent = txt; document.body.appendChild(d);
+    setTimeout(function () { d.remove(); }, 6000);
+  })();
   var me = { x: 0, y: STAGE_H, vy: 0, onGround: true, z: 7, yaw: 0, pitch: 0, fp: true, coyote: 0, jumpBuf: 0, seat: -1, sitAmt: 0, tw: null };
   var R = 0.4;
   var myLabel = null;
