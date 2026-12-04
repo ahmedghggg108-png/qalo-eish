@@ -538,7 +538,7 @@ body.mobile #tui { display:block; }
 
     c.fillStyle = '#f2b66b';
     c.font = '700 34px Cairo, Tahoma, Arial';
-    c.fillText(st.round ? 'قالوا إيش؟  •  الجولة ' + st.round + (st.pot ? '  •  رصيد الجولة: ' + st.pot : '') : 'قالوا إيش؟', 640, 48);
+    c.fillText(st.round ? 'قالوا إيش؟  •  السؤال ' + st.round + (st.pot ? '  •  نقاط السؤال: ' + st.pot : '') : 'قالوا إيش؟', 640, 48);
 
     var size = 52;
     c.fillStyle = '#ffffff';
@@ -604,29 +604,7 @@ body.mobile #tui { display:block; }
       c.fillText('✅ ' + st.banner, 640, 275);
       c.fillStyle = '#f2b66b';
       c.font = '700 38px Cairo, Tahoma, Arial';
-      c.fillText('بانتظار السؤال العام...', 640, 365);
-    }
-
-    if (st.chooser && st.catList && st.catList.length) {
-      var pc = st.chooser === 'red' ? '#e0574a' : '#4a7fe0';
-      c.fillStyle = 'rgba(20,10,5,.88)';
-      c.fillRect(20, 80, 1240, 500);
-      rr(c, 160, 100, 960, 460, 32);
-      c.fillStyle = pc; c.fill();
-      c.lineWidth = 8; c.strokeStyle = '#ffffff'; c.stroke();
-      c.fillStyle = '#ffffff';
-      c.font = '700 52px Cairo, Tahoma, Arial';
-      c.fillText((st.chooser === 'red' ? 'الفريق الأحمر' : 'الفريق الأزرق') + ' يختار التصنيف' + (st.gain ? '  (+' + st.gain + ')' : ''), 640, 160);
-      var rowsN = Math.ceil(st.catList.length / 3), rowH = Math.min(120, 330 / rowsN);
-      for (var ci = 0; ci < st.catList.length; ci++) {
-        var cx = 205 + (ci % 3) * 295, cy = 215 + Math.floor(ci / 3) * rowH;
-        rr(c, cx, cy, 270, rowH - 16, 20);
-        c.fillStyle = '#2a1a10'; c.fill();
-        c.lineWidth = 5; c.strokeStyle = '#f2b66b'; c.stroke();
-        c.fillStyle = '#ffffff';
-        c.font = '700 40px Cairo, Tahoma, Arial';
-        c.fillText(st.catList[ci], cx + 135, cy + (rowH - 16) / 2 + 3);
-      }
+      c.fillText('بانتظار السؤال...', 640, 365);
     }
 
     var bz = st.buzz;
@@ -703,8 +681,6 @@ body.mobile #tui { display:block; }
     scores: { red: 0, blue: 0 },
     pot: 0,
     strikes: 0,
-    chooser: null,
-    catList: [],
     buzz: { open: false, winner: null }
   };
   drawScreen(demo);
@@ -1151,7 +1127,7 @@ body.mobile #tui { display:block; }
     }
     roomCode = res.code;
     joined = true;
-    if (res.v !== 10) { toastMsg = '⚠️ السيرفر قديم! حدّث server.js وأعد تشغيله (بدونه الجلوس والتثبيت ما يشتغلون للكل)'; toastUntil = performance.now() + 16000; }
+    if (res.v !== 11) { toastMsg = '⚠️ السيرفر قديم! حدّث server.js وأعد تشغيله (بدونه الجلوس والتثبيت ما يشتغلون للكل)'; toastUntil = performance.now() + 16000; }
     document.getElementById('roomcode').textContent = roomCode;
     var wait = Math.max(0, 1000 - (performance.now() - t0));
     if (action === 'create') {
@@ -1378,7 +1354,7 @@ body.mobile #tui { display:block; }
   // ===== حالة اللعبة على الشاشة =====
   var prevStrikes = 0, prevShown = 0, tick = null;
   socket.on('game-state', function (g) {
-    gameLive = !!g.question || g.phase === 'pick';
+    gameLive = !!g.question;
     gameStarted = !!g.started;
     clearTimeout(startTimer);
     if (pmsg.textContent.indexOf('جاري') === 0 || pmsg.textContent.indexOf('⚠️ السيرفر') === 0) pmsg.textContent = '';
@@ -1386,8 +1362,6 @@ body.mobile #tui { display:block; }
     demo.round = g.round || 0;
     demo.pot = g.pot || 0;
     demo.strikes = g.strikes || 0;
-    demo.chooser = g.chooser || null;
-    demo.gain = g.gain || 0;
     demo.owners = g.owners || [];
     demo.turn = g.turn || null;
     demo.status = turnText(g);
@@ -1398,10 +1372,9 @@ body.mobile #tui { display:block; }
       if (performance.now() >= demo.timerEnd) { clearInterval(tick); beep([300, 220, 160], 'square'); drawScreen(demo); demo.timerEnd = 0; setTimeout(function () { drawScreen(demo); }, 1500); }
       else drawScreen(demo);
     }, 250);
-    demo.catList = g.catList || [];
     demo.scores = { red: g.scores.red, blue: g.scores.blue };
     demo.answers = g.answers.map(function (a) { return a ? { t: a.t, p: a.p } : null; });
-    demo.question = g.phase === 'pick' ? 'اختيار التصنيف' : gameLive ? g.question : (gameStarted ? 'بدأت اللعبة! بانتظار المقدم...' : 'بانتظار اللاعبين • كود الغرفة ' + roomCode);
+    demo.question = gameLive ? g.question : (gameStarted ? 'بدأت اللعبة! بانتظار المقدم...' : 'بانتظار اللاعبين • كود الغرفة ' + roomCode);
     var shown = demo.answers.filter(function (a) { return a; }).length;
     try {
       if (shown > prevShown) beep([660, 880], 'sine');
@@ -1505,6 +1478,10 @@ body.mobile #tui { display:block; }
     r.appendChild(mkBtn('↩️ تراجع', g.canUndo ? '' : 'off', function () { socket.emit('g-undo'); }));
     r.appendChild(mkBtn('⏱️ 20', '', function () { socket.emit('g-timer'); }));
     hcard.appendChild(r);
+    var nx = mk('div', 'qrow');
+    if (!g.turn && !g.over) nx.appendChild(mkBtn('🔄 فتح الجرس', '', function () { socket.emit('buzz-open'); }));
+    nx.appendChild(mkBtn('⏭️ السؤال التالي', '', function () { socket.emit('g-faceoff'); }));
+    hcard.appendChild(nx);
     hcard.appendChild(mk('div', 'hk', 'G يحرر الماوس عشان تضغط • 1-5 كشف • Shift+رقم للأحمر • Alt+رقم للأزرق • X خطأ'));
   }
   addEventListener('keydown', function (e) {
@@ -1534,7 +1511,7 @@ body.mobile #tui { display:block; }
     if (!g.started) {
       var st0 = mk('div', 'qsec');
       st0.appendChild(mk('div', 'qq', 'اللعبة ما بدأت'));
-      st0.appendChild(mk('div', 'qnote', 'بعد بدء اللعبة تطلع رسالة على الشاشة، ثم تضغط زر السؤال العشوائي.'));
+      st0.appendChild(mk('div', 'qnote', 'بعد بدء اللعبة تطلع رسالة على الشاشة، ثم تضغط زر السؤال.'));
       st0.appendChild(mkBtn('▶ بدء اللعبة', 'big', startGame));
       pgame.appendChild(st0);
       return;
@@ -1542,7 +1519,7 @@ body.mobile #tui { display:block; }
 
     // --- النقاط ---
     var sc = mk('div', 'qsec');
-    sc.appendChild(mk('div', 'qlbl', '🏆 النقاط • الجولة ' + (g.round || 0) + (g.cat ? ' • ' + g.cat : '')));
+    sc.appendChild(mk('div', 'qlbl', '🏆 النقاط • السؤال ' + (g.round || 0)));
     [['red', '🔴 الأحمر'], ['blue', '🔵 الأزرق']].forEach(function (t) {
       var r = mk('div', 'qsc');
       r.appendChild(mk('span', 'nm', t[1]));
@@ -1555,7 +1532,7 @@ body.mobile #tui { display:block; }
 
     // --- السؤال الحالي ---
     var qs = mk('div', 'qsec');
-    qs.appendChild(mk('div', 'qlbl', g.phase === 'faceoff' ? '🔔 السؤال العام' : g.phase === 'round' ? '❓ سؤال التصنيف' : 'ما في سؤال على الشاشة'));
+    qs.appendChild(mk('div', 'qlbl', g.question ? '❓ السؤال' : 'ما في سؤال على الشاشة'));
     if (g.question) {
       qs.appendChild(mk('div', 'qq', g.question));
       if (turnText(g)) qs.appendChild(mk('div', 'qq', turnText(g)));
@@ -1577,66 +1554,29 @@ body.mobile #tui { display:block; }
         });
         qs.appendChild(line);
       });
-      qs.appendChild(mk('div', 'qnote', '🟥 🟦 المربع يكشف الإجابة ويحسبها للفريق (ضغطة ثانية تلغيها)'));
+      qs.appendChild(mk('div', 'qnote', '🟥 🟦 المربع يحسب الإجابة للفريق • الضغط على الإجابة نفسها يكشفها بدون نقاط'));
       var r1 = mk('div', 'qrow');
       r1.appendChild(mkBtn('❌ خطأ (' + g.strikes + '/3)', '', function () { socket.emit('g-strike'); }));
       r1.appendChild(mkBtn('↩️ تراجع', g.canUndo ? '' : 'off', function () { socket.emit('g-undo'); }));
       r1.appendChild(mkBtn('👁️ كشف الكل', '', function () { socket.emit('g-reveal-all'); }));
       qs.appendChild(r1);
-      if (g.phase === 'round' && g.pot && !g.over) {
-        qs.appendChild(mk('div', 'qlbl', 'رصيد ما انحسب لأحد: ' + g.pot + ' نقطة — لمن يروح؟'));        var r2 = mk('div', 'qrow');
-        r2.appendChild(mkBtn('✅ للأحمر', 'red', function () { socket.emit('g-award', { team: 'red' }); }));
-        r2.appendChild(mkBtn('✅ للأزرق', 'blue', function () { socket.emit('g-award', { team: 'blue' }); }));
-        qs.appendChild(r2);
-      }
     }
     pgame.appendChild(qs);
 
     // --- الخطوة الجاية ---
     var nq = mk('div', 'qsec');
-    function pickRow() {
-      var pr = mk('div', 'qrow');
-      pr.appendChild(mkBtn('🔴 الأحمر يختار', 'red', function () { socket.emit('g-pick', { team: 'red' }); }));
-      pr.appendChild(mkBtn('🔵 الأزرق يختار', 'blue', function () { socket.emit('g-pick', { team: 'blue' }); }));
-      return pr;
-    }
-    if (g.phase === 'ready') {
-      nq.appendChild(mk('div', 'qlbl', 'اعرض السؤال العام على الشاشة:'));
-      nq.appendChild(mkBtn('🎲 ابدأ سؤال عشوائي', 'big', function () { socket.emit('g-faceoff'); }));
-    } else if (g.phase === 'faceoff') {
+    var waiting = g.question && !g.turn && !g.over;   // لسا ما أحد جاوب
+    if (waiting) {
       var w = buzz.winner;
-      var tn = function (t) { return t === 'red' ? 'الأحمر' : t === 'blue' ? 'الأزرق' : 'المقدم'; };
-      var status = g.turn ? '➡️ السؤال انتقل للفريق ' + tn(g.turn)
-        : w ? '🔔 ' + tn(w.team) + ' دق أول: ' + w.name
-        : (buzz.open ? '⏳ الجرس مفتوح، بانتظار أول فريق...' : '🔕 الجرس مقفل');
-      nq.appendChild(mk('div', 'qq', status));
-      if (g.turn) {
-        nq.appendChild(mkBtn('🗂️ الفريق ' + tn(g.turn) + ' يختار التصنيف', 'big ' + g.turn, function () { socket.emit('g-pick', { team: g.turn }); }));
-      } else {
-        nq.appendChild(mk('div', 'qlbl', 'جاوب؟ اضغط مربع فريقه جنب الإجابة تحت. أو أعط النقطة مباشرة:'));
-        var fr = mk('div', 'qrow');
-        [['red', '✅ للأحمر'], ['blue', '✅ للأزرق']].forEach(function (t) {
-          fr.appendChild(mkBtn(t[1], t[0], function () { socket.emit('g-pick', { team: t[0] }); }));
-        });
-        nq.appendChild(fr);
-      }
+      nq.appendChild(mk('div', 'qq', w ? '🔔 ' + (w.team === 'host' ? 'المقدم' : 'الفريق ' + teamName(w.team)) + ' دق أول: ' + w.name
+        : (buzz.open ? '⏳ الجرس مفتوح، بانتظار أول فريق...' : '🔕 الجرس مقفل')));
+      nq.appendChild(mk('div', 'qlbl', 'جاوب صح؟ اضغط مربع فريقه جنب الإجابة'));
       var br = mk('div', 'qrow');
       br.appendChild(mkBtn('🔄 إجابة غلط؟ أعد فتح الجرس', '', function () { socket.emit('buzz-open'); }));
       nq.appendChild(br);
-    } else if (g.phase === 'pick') {
-      nq.appendChild(mk('div', 'qlbl', (g.chooser === 'red' ? '🔴 الأحمر' : '🔵 الأزرق') + ' يختار التصنيف — انقر اللي اختاره:'));
-      var cats = mk('div', 'qcats');
-      g.cats.forEach(function (c) {
-        cats.appendChild(mkBtn(c.name + ' (' + c.left + ')', 'crowd' + (c.left ? '' : ' off'), function () { socket.emit('g-cat', { cat: c.name }); }));
-      });
-      nq.appendChild(cats);
-      nq.appendChild(mk('div', 'qlbl', 'غلطت؟ غيّر الفريق (تنتقل النقطة معه):'));
-      nq.appendChild(pickRow());
-    } else {
-      nq.appendChild(mk('div', 'qlbl', 'للجولة الجاية:'));
-      nq.appendChild(mkBtn('🎲 سؤال عشوائي جديد', 'big', function () { socket.emit('g-faceoff'); }));
     }
-    if (g.phase === 'faceoff') pgame.insertBefore(nq, qs);   // أزرار النقطة فوق عشان تبان
+    nq.appendChild(mkBtn(g.question ? '⏭️ السؤال التالي' : '🎲 ابدأ السؤال', 'big', function () { socket.emit('g-faceoff'); }));
+    if (g.question) pgame.insertBefore(nq, qs);
     else pgame.appendChild(nq);
 
     // --- أدوات ---
