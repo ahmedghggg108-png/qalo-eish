@@ -2,14 +2,14 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>قالوا إيش؟</title>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700&family=Lalezar&display=swap" rel="stylesheet">
 <style>
 :root { --ink:#4a2c1a; --wall:#fbeedd; --skin:#ffffff; }
-* { box-sizing:border-box; margin:0; padding:0; }
-html, body { height:100%; overflow:hidden; }
-body { font-family:"Cairo", Tahoma, Arial, sans-serif; color:var(--ink); background:#24170e; }
+* { box-sizing:border-box; margin:0; padding:0; -webkit-tap-highlight-color:transparent; }
+html, body { height:100%; overflow:hidden; overscroll-behavior:none; }
+body { position:fixed; inset:0; width:100%; font-family:"Cairo", Tahoma, Arial, sans-serif; color:var(--ink); background:#24170e; }
 
 #stage { position:absolute; left:0; top:0; width:1600px; height:900px; transform-origin:top left; overflow:hidden; background:var(--wall); }
 .scene { position:absolute; inset:0; background:var(--wall); }
@@ -53,7 +53,7 @@ body { font-family:"Cairo", Tahoma, Arial, sans-serif; color:var(--ink); backgro
 .screen-title { font-family:"Lalezar","Cairo",Tahoma,sans-serif; font-size:42px; color:#fff; text-shadow:2px 2px 0 #6b3a1e; margin-bottom:10px; }
 .note { margin-bottom:18px; line-height:1.7; font-weight:600; font-size:20px; color:#3d2010; }
 
-/* ===== تعديل السكن (مرتب) ===== */
+/* تعديل السكن */
 .tabs { display:grid; grid-template-columns:repeat(4, 1fr); gap:8px; width:100%; margin-bottom:12px; }
 .tab { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:0; padding:6px 4px;
   font:700 17px "Cairo", Tahoma, Arial, sans-serif; color:#fff; background:#8c5230; border:3px solid #6e3d20; border-radius:14px; cursor:pointer;
@@ -84,9 +84,89 @@ body { font-family:"Cairo", Tahoma, Arial, sans-serif; color:var(--ink); backgro
 .field.code { direction:ltr; letter-spacing:8px; text-transform:uppercase; }
 .divider { font-weight:700; font-size:20px; color:#3d2010; margin:10px 0; }
 .error { min-height:28px; font-weight:700; font-size:20px; color:#fff; text-shadow:1px 1px 0 #6b3a1e; margin-top:6px; }
-#rotate { display:none; position:fixed; inset:0; z-index:999; background:#24170e; color:#f2b66b; align-items:center; justify-content:center;
-  text-align:center; font:700 28px "Cairo", Tahoma, Arial, sans-serif; padding:30px; }
-@media (pointer:coarse) and (orientation:portrait) { #rotate { display:flex; } }
+#rotate { display:none; }
+
+/* ===== الجوال (لمس) ===== */
+body.touch .menu-btn, body.touch .tab, body.touch .chip, body.touch .swatch { touch-action:manipulation; }
+
+/* الجوال بالعرض: الستيج منطقي 640 ارتفاع، القائمة فوق يسار والشخصية يمين */
+body.tland .shelf-wrap { display:none; }
+body.tland .table { height:120px; }
+body.tland .table-top { height:70px; }
+body.tland .table-edge { height:16px; }
+body.tland .character { right:70px; bottom:62px; width:260px; height:455px; }
+body.tland .board { left:30px; top:10px; bottom:auto; width:620px; min-height:0; max-height:620px; overflow-y:auto; padding:22px 34px; touch-action:pan-y; }
+body.tland .screen-title { font-size:44px; margin-bottom:6px; }
+body.tland .menu { gap:14px; }
+body.tland .menu-btn { height:84px; font-size:32px; }
+body.tland .menu-btn.back { padding:8px 22px; margin-top:6px; font-size:28px; }
+body.tland .tabs { gap:6px; margin-bottom:8px; }
+body.tland .tab { font-size:20px; padding:4px 2px; }
+body.tland .tab .ico { font-size:28px; }
+body.tland .opts { min-height:110px; padding:12px; gap:10px; margin-bottom:8px; }
+body.tland .swatch { width:60px; height:60px; }
+body.tland .chip { font-size:26px; padding:8px 22px; }
+body.tland .field { font-size:30px; padding:8px 14px; margin-bottom:8px; }
+body.tland .divider { font-size:24px; margin:6px 0; }
+body.tland .note { font-size:26px; }
+body.tland .error { font-size:24px; min-height:30px; margin-top:2px; }
+body.tland .skin-actions .menu-btn { font-size:26px; }
+
+/* الجوال بالطول: ستيج طويل والقائمة فوق */
+body.portrait .scene { background:linear-gradient(#fbeedd 0 72%, #e3a56a 72%); }
+body.portrait .shelf-wrap, body.portrait .table, body.portrait .character { display:none; }
+body.portrait .board { left:50%; top:40px; bottom:auto; transform:translateX(-50%); width:790px; min-height:0; padding:42px 48px;
+  max-height:1520px; overflow-y:auto; touch-action:pan-y; }
+body.portrait .screen-title { font-size:48px; }
+body.portrait .menu { gap:24px; }
+body.portrait .menu-btn { height:112px; font-size:34px; }
+body.portrait .tabs { grid-template-columns:repeat(4,1fr); }
+body.portrait .tab { font-size:21px; padding:10px 4px; }
+body.portrait .opts { min-height:170px; }
+body.portrait .swatch { width:58px; height:58px; }
+body.portrait .note, body.portrait .divider { font-size:24px; }
+body.portrait .field { font-size:30px; padding:14px; }
+
+/* ===== صفحة الأطوار ===== */
+#modes { display:none; position:absolute; inset:0; z-index:20; background:#dca7a3; flex-direction:column; align-items:center; justify-content:center; gap:34px; }
+#modes.open { display:flex; }
+.modes-title { font-family:"Lalezar","Cairo",Tahoma,sans-serif; font-size:110px; line-height:1.2; color:#0d0705; }
+.modes-back { position:absolute; top:28px; right:32px; font:700 28px "Cairo",Tahoma,sans-serif; color:#fff; background:#8c5230; border:4px solid #6e3d20; border-radius:18px; padding:6px 30px; cursor:pointer; }
+.track { direction:rtl; display:flex; gap:56px; width:100%; padding:12px 80px; overflow-x:auto; scrollbar-width:none; scroll-behavior:smooth; touch-action:pan-x; }
+.track::-webkit-scrollbar { display:none; }
+.mode { flex:none; width:410px; display:flex; flex-direction:column; gap:18px; padding:22px; background:#d9c9a8; border:0; border-radius:24px; cursor:pointer; transition:transform .15s, box-shadow .15s; }
+.mode:first-child { margin-inline-start:auto; }
+.mode:last-child { margin-inline-end:auto; }
+.mode:hover { transform:translateY(-8px); box-shadow:0 14px 0 rgba(90,40,30,.2); }
+.mode:focus-visible, .modes-back:focus-visible, .arrow:focus-visible { outline:5px solid #fff; outline-offset:2px; }
+.mode .pic { display:flex; align-items:center; justify-content:center; height:300px; background:#dca7a3; border-radius:8px; }
+.mode .pic svg { width:270px; height:270px; }
+.mode .name { display:flex; align-items:center; justify-content:center; height:104px; background:#dca7a3; border-radius:8px; font:400 56px "Lalezar","Cairo",Tahoma,sans-serif; color:#0d0705; }
+.bar { direction:ltr; display:flex; align-items:center; gap:18px; width:100%; padding:0 32px; }
+.arrow { flex:none; width:76px; height:76px; border-radius:50%; background:#d9c9a8; border:5px solid #0d0705; font:700 34px/1 Tahoma,sans-serif; color:#0d0705; cursor:pointer; }
+.arrow:disabled { opacity:.4; cursor:default; }
+.rail { position:relative; flex:1; height:30px; background:#d9c9a8; border:5px solid #0d0705; border-radius:16px; cursor:pointer; touch-action:none; }
+.thumb { position:absolute; top:-2px; bottom:-2px; background:#0d0705; border-radius:14px; }
+#toast { position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); z-index:40; display:none; width:max-content; max-width:80%; padding:34px 56px; text-align:center; font:700 40px "Cairo",Tahoma,sans-serif; color:#fff; background:#8c5230; border:6px solid #f2b66b; border-radius:28px; box-shadow:0 16px 0 rgba(0,0,0,.25); }
+#toast.show { display:block; }
+body.tland .modes-title { font-size:68px; }
+body.tland #modes { gap:10px; }
+body.tland .mode { width:290px; gap:10px; padding:14px; }
+body.tland .mode .pic { height:210px; }
+body.tland .mode .pic svg { width:190px; height:190px; }
+body.tland .mode .name { height:76px; font-size:42px; }
+body.tland .modes-back { top:14px; right:18px; }
+body.portrait .modes-title { font-size:130px; }
+body.portrait .mode { width:560px; }
+body.portrait .mode .pic { height:440px; }
+body.portrait .mode .pic svg { width:400px; height:400px; }
+body.portrait .mode .name { height:140px; font-size:72px; }
+
+/* ===== الصوت ===== */
+.vol-row { direction:ltr; display:flex; align-items:center; gap:16px; width:100%; margin-bottom:16px; padding:18px; background:rgba(60,30,12,.28); border:3px solid #6e3d20; border-radius:18px; }
+.vol-row input { flex:1; min-width:0; height:36px; accent-color:#fff8ee; cursor:pointer; }
+.vol-num { width:86px; font-weight:700; font-size:26px; color:#fff; }
+.mute { flex:none; width:64px; height:64px; font-size:30px; background:#8c5230; border:3px solid #6e3d20; border-radius:16px; cursor:pointer; }
 </style>
 </head>
 <body>
@@ -134,7 +214,7 @@ body { font-family:"Cairo", Tahoma, Arial, sans-serif; color:var(--ink); backgro
   <main class="board">
     <section class="screen active" id="screen-home">
       <nav class="menu">
-        <button class="menu-btn" data-go="play">
+        <button class="menu-btn" id="play-btn">
           <svg width="46" height="46" viewBox="0 0 24 24"><path d="M7 4 L20 12 L7 20 Z" fill="#fff" stroke="#fff" stroke-width="2" stroke-linejoin="round"/></svg>
           <span>العب</span>
         </button>
@@ -149,16 +229,15 @@ body { font-family:"Cairo", Tahoma, Arial, sans-serif; color:var(--ink); backgro
       </nav>
     </section>
 
-    <!-- شاشة العب: إنشاء أو دخول غرفة -->
     <section class="screen" id="screen-play">
-      <h2 class="screen-title">العب</h2>
+      <h2 class="screen-title">فاميلي فيود</h2>
       <input class="field" id="name-input" maxlength="20" placeholder="اسمك" autocomplete="off">
       <button class="menu-btn back" id="create-btn"><span>إنشاء غرفة</span></button>
       <p class="divider">أو ادخل بكود</p>
-      <input class="field code" id="code-input" maxlength="4" placeholder="ABCD" autocomplete="off">
+      <input class="field code" id="code-input" maxlength="4" placeholder="ABCD" autocomplete="off" autocapitalize="characters">
       <button class="menu-btn back" id="join-btn"><span>دخول الغرفة</span></button>
       <p class="error" id="play-error"></p>
-      <button class="menu-btn back" data-go="home"><span>رجوع</span></button>
+      <button class="menu-btn back" id="to-modes"><span>رجوع للأطوار</span></button>
     </section>
 
     <section class="screen" id="screen-skin">
@@ -174,65 +253,172 @@ body { font-family:"Cairo", Tahoma, Arial, sans-serif; color:var(--ink); backgro
 
     <section class="screen" id="screen-settings">
       <h2 class="screen-title">الإعدادات</h2>
-      <p class="note">هنا بنضيف الصوت والخيارات لاحقاً.</p>
+      <p class="note">🔊 الصوت</p>
+      <div class="vol-row">
+        <button class="mute" id="mute-btn" aria-label="كتم الصوت">🔊</button>
+        <input type="range" id="vol" min="0" max="100" step="5" aria-label="مستوى الصوت">
+        <span class="vol-num" id="vol-num"></span>
+      </div>
+      <button class="menu-btn back" id="test-btn"><span>🔔 جرّب الصوت</span></button>
       <button class="menu-btn back" data-go="home"><span>رجوع</span></button>
     </section>
   </main>
 
+  <section id="modes">
+    <button class="modes-back" id="modes-back">رجوع</button>
+    <h2 class="modes-title">الأطوار</h2>
+    <div class="track" id="track">
+<!-- لإضافة طور جديد: انسخ زر وحطه تحت آخر واحد، ويطلع على اليسار -->
+<button class="mode" data-mode="feud"><span class="pic"><svg viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true"><rect x="3" y="10" width="1.04" height="1.04" fill="#0d0705"/><rect x="8" y="0" width="1.04" height="1.04" fill="#0d0705"/><rect x="5" y="13" width="1.04" height="1.04" fill="#0d0705"/><rect x="9" y="5" width="1.04" height="1.04" fill="#0d0705"/><rect x="10" y="0" width="1.04" height="1.04" fill="#0d0705"/><rect x="10" y="6" width="1.04" height="1.04" fill="#0d0705"/><rect x="8" y="6" width="1.04" height="1.04" fill="#0d0705"/><rect x="11" y="5" width="1.04" height="1.04" fill="#0d0705"/><rect x="15" y="2" width="1.04" height="1.04" fill="#0d0705"/><rect x="2" y="14" width="1.04" height="1.04" fill="#0d0705"/><rect x="15" y="5" width="1.04" height="1.04" fill="#0d0705"/><rect x="7" y="1" width="1.04" height="1.04" fill="#0d0705"/><rect x="7" y="7" width="1.04" height="1.04" fill="#0d0705"/><rect x="6" y="8" width="1.04" height="1.04" fill="#0d0705"/><rect x="12" y="0" width="1.04" height="1.04" fill="#0d0705"/><rect x="14" y="0" width="1.04" height="1.04" fill="#0d0705"/><rect x="12" y="6" width="1.04" height="1.04" fill="#0d0705"/><rect x="4" y="14" width="1.04" height="1.04" fill="#0d0705"/><rect x="5" y="9" width="1.04" height="1.04" fill="#0d0705"/><rect x="8" y="2" width="1.04" height="1.04" fill="#0d0705"/><rect x="9" y="7" width="1.04" height="1.04" fill="#0d0705"/><rect x="5" y="12" width="1.04" height="1.04" fill="#0d0705"/><rect x="3" y="15" width="1.04" height="1.04" fill="#0d0705"/><rect x="8" y="8" width="1.04" height="1.04" fill="#0d0705"/><rect x="13" y="7" width="1.04" height="1.04" fill="#0d0705"/><rect x="15" y="4" width="1.04" height="1.04" fill="#0d0705"/><rect x="1" y="11" width="1.04" height="1.04" fill="#0d0705"/><rect x="2" y="10" width="1.04" height="1.04" fill="#0d0705"/><rect x="15" y="1" width="1.04" height="1.04" fill="#0d0705"/><rect x="15" y="7" width="1.04" height="1.04" fill="#0d0705"/><rect x="7" y="9" width="1.04" height="1.04" fill="#0d0705"/><rect x="6" y="10" width="1.04" height="1.04" fill="#0d0705"/><rect x="4" y="10" width="1.04" height="1.04" fill="#0d0705"/><rect x="9" y="0" width="1.04" height="1.04" fill="#0d0705"/><rect x="14" y="8" width="1.04" height="1.04" fill="#0d0705"/><rect x="5" y="11" width="1.04" height="1.04" fill="#0d0705"/><rect x="9" y="3" width="1.04" height="1.04" fill="#0d0705"/><rect x="11" y="0" width="1.04" height="1.04" fill="#0d0705"/><rect x="10" y="4" width="1.04" height="1.04" fill="#0d0705"/><rect x="13" y="0" width="1.04" height="1.04" fill="#0d0705"/><rect x="0" y="12" width="1.04" height="1.04" fill="#0d0705"/><rect x="15" y="6" width="1.04" height="1.04" fill="#0d0705"/><rect x="1" y="13" width="1.04" height="1.04" fill="#0d0705"/><rect x="13" y="6" width="1.04" height="1.04" fill="#0d0705"/><rect x="15" y="3" width="1.04" height="1.04" fill="#0d0705"/><rect x="4" y="11" width="1.04" height="1.04" fill="#9a5a2c"/><rect x="5" y="10" width="1.04" height="1.04" fill="#9a5a2c"/><rect x="6" y="9" width="1.04" height="1.04" fill="#9a5a2c"/><rect x="7" y="8" width="1.04" height="1.04" fill="#9a5a2c"/><rect x="8" y="7" width="1.04" height="1.04" fill="#9a5a2c"/><rect x="9" y="6" width="1.04" height="1.04" fill="#9a5a2c"/><rect x="10" y="5" width="1.04" height="1.04" fill="#9a5a2c"/><rect x="11" y="4" width="1.04" height="1.04" fill="#9a5a2c"/><rect x="8" y="1" width="1.04" height="1.04" fill="#cfd6dc"/><rect x="9" y="1" width="1.04" height="1.04" fill="#cfd6dc"/><rect x="10" y="1" width="1.04" height="1.04" fill="#cfd6dc"/><rect x="11" y="1" width="1.04" height="1.04" fill="#cfd6dc"/><rect x="12" y="1" width="1.04" height="1.04" fill="#cfd6dc"/><rect x="13" y="1" width="1.04" height="1.04" fill="#cfd6dc"/><rect x="14" y="1" width="1.04" height="1.04" fill="#cfd6dc"/><rect x="9" y="2" width="1.04" height="1.04" fill="#cfd6dc"/><rect x="10" y="2" width="1.04" height="1.04" fill="#cfd6dc"/><rect x="11" y="2" width="1.04" height="1.04" fill="#cfd6dc"/><rect x="12" y="2" width="1.04" height="1.04" fill="#cfd6dc"/><rect x="13" y="2" width="1.04" height="1.04" fill="#ffffff"/><rect x="14" y="2" width="1.04" height="1.04" fill="#cfd6dc"/><rect x="10" y="3" width="1.04" height="1.04" fill="#cfd6dc"/><rect x="11" y="3" width="1.04" height="1.04" fill="#cfd6dc"/><rect x="12" y="3" width="1.04" height="1.04" fill="#9a5a2c"/><rect x="13" y="3" width="1.04" height="1.04" fill="#cfd6dc"/><rect x="14" y="3" width="1.04" height="1.04" fill="#cfd6dc"/><rect x="12" y="4" width="1.04" height="1.04" fill="#cfd6dc"/><rect x="13" y="4" width="1.04" height="1.04" fill="#cfd6dc"/><rect x="14" y="4" width="1.04" height="1.04" fill="#cfd6dc"/><rect x="12" y="5" width="1.04" height="1.04" fill="#cfd6dc"/><rect x="13" y="5" width="1.04" height="1.04" fill="#cfd6dc"/><rect x="14" y="5" width="1.04" height="1.04" fill="#cfd6dc"/><rect x="14" y="6" width="1.04" height="1.04" fill="#cfd6dc"/><rect x="14" y="7" width="1.04" height="1.04" fill="#cfd6dc"/><rect x="2" y="11" width="1.04" height="1.04" fill="#e0574a"/><rect x="3" y="11" width="1.04" height="1.04" fill="#e0574a"/><rect x="4" y="12" width="1.04" height="1.04" fill="#e0574a"/><rect x="4" y="13" width="1.04" height="1.04" fill="#e0574a"/><rect x="1" y="12" width="1.04" height="1.04" fill="#e0574a"/><rect x="2" y="12" width="1.04" height="1.04" fill="#e0574a"/><rect x="3" y="13" width="1.04" height="1.04" fill="#e0574a"/><rect x="3" y="14" width="1.04" height="1.04" fill="#e0574a"/><rect x="3" y="12" width="1.04" height="1.04" fill="#9a5a2c"/><rect x="2" y="13" width="1.04" height="1.04" fill="#9a5a2c"/></svg></span><span class="name">فاميلي فيود</span></button>
+<button class="mode" data-mode="peck"><span class="pic"><svg viewBox="0 0 200 200" aria-hidden="true"><g stroke="#0d0705" stroke-width="6" stroke-linejoin="round" stroke-linecap="round">
+<path d="M18 168 H182 M122 168 L140 182" fill="none"/>
+<path d="M62 166 Q58 128 78 110 Q66 96 66 70 Q68 30 104 30 Q136 32 138 62 Q138 88 112 96 Q112 108 128 122 Q150 150 128 166 Z" fill="#ffc226"/>
+<path d="M134 54 Q170 56 184 84 Q158 76 134 78 Z" fill="#e8772e"/>
+<path d="M82 126 Q112 128 114 156 Q90 156 82 126 Z" fill="#f0a818"/></g>
+<circle cx="108" cy="58" r="11" fill="#fff" stroke="#0d0705" stroke-width="5"/><circle cx="111" cy="58" r="4.5" fill="#0d0705"/></svg></span><span class="name">منقرة</span></button>
+<button class="mode" data-mode="top10"><span class="pic"><svg viewBox="0 0 200 200" aria-hidden="true"><text x="100" y="152" text-anchor="middle" font-family="Lalezar, Impact, sans-serif" font-size="150" fill="#fff" stroke="#0d0705" stroke-width="12" paint-order="stroke">10</text></svg></span><span class="name">توب 10</span></button>
+    </div>
+    <div class="bar">
+      <button class="arrow" id="go-left" aria-label="يسار">◀</button>
+      <div class="rail" id="rail"><div class="thumb" id="thumb"></div></div>
+      <button class="arrow" id="go-right" aria-label="يمين">▶</button>
+    </div>
+  </section>
+  <div id="toast" role="status"></div>
+
 </div>
 
 <script>
-// تحجيم الإطار 16:9
 var stage = document.getElementById('stage');
+
+// ===== كشف الجوال / اللمس (أقوى من قبل) =====
+var qs = new URLSearchParams(location.search);
+var isTouch = qs.get('mobile') === '1' ||
+  /Android|iPhone|iPad|iPod|Mobile|Silk/i.test(navigator.userAgent) ||
+  (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1) ||
+  (window.matchMedia && matchMedia('(pointer:coarse)').matches) ||
+  ((navigator.maxTouchPoints || 0) > 0 && window.matchMedia && !matchMedia('(hover:hover)').matches);
+if (qs.get('mobile') === '0') isTouch = false;
+if (isTouch) document.body.classList.add('touch');
+
+// لو انفتح الكيبورد: لا نعيد حجم الستيج، بس نرفعه عشان الحقل يبان
+var typing = false, kbShift = 0, curScale = 1, baseLeft = 0, baseTop = 0;
+
 function fitStage() {
-  var s = Math.min(window.innerWidth / 1600, window.innerHeight / 900);
+  if (typing) return;
+  var portrait = isTouch && window.innerHeight > window.innerWidth;
+  var tland = isTouch && !portrait;
+  document.body.classList.toggle('portrait', portrait);
+  document.body.classList.toggle('tland', tland);
+  var baseW, baseH;
+  if (portrait) { baseW = 900; baseH = 1600; }
+  else if (tland) { baseH = 640; baseW = Math.max(900, Math.round(640 * window.innerWidth / window.innerHeight)); }
+  else { baseW = 1600; baseH = 900; }
+  var s = Math.min(window.innerWidth / baseW, window.innerHeight / baseH);
+  curScale = s;
+  baseLeft = (window.innerWidth - baseW * s) / 2;
+  baseTop = (window.innerHeight - baseH * s) / 2;
+
+  stage.style.width = baseW + 'px';
+  stage.style.height = baseH + 'px';
   stage.style.transform = 'scale(' + s + ')';
-  stage.style.left = (window.innerWidth - 1600 * s) / 2 + 'px';
-  stage.style.top  = (window.innerHeight - 900 * s) / 2 + 'px';
+  stage.style.left = baseLeft + 'px';
+  stage.style.top = baseTop + 'px';
 }
+
 window.addEventListener('resize', fitStage);
+window.addEventListener('orientationchange', function () { setTimeout(fitStage, 250); });
 fitStage();
 
-// التنقل بين الشاشات
-function showScreen(name) {
-  document.querySelectorAll('.screen').forEach(function (s) { s.classList.remove('active'); });
-  document.getElementById('screen-' + name).classList.add('active');
-}
-document.addEventListener('click', function (e) {
-  var btn = e.target.closest('[data-go]');
-  if (btn) showScreen(btn.dataset.go);
+function applyShift() { stage.style.top = (baseTop - kbShift) + 'px'; }
+
+document.addEventListener('focusin', function (e) {
+  if (!isTouch || !e.target || e.target.tagName !== 'INPUT') return;
+  typing = true;
+  var el = e.target;
+  setTimeout(function () {
+    window.scrollTo(0, 0);
+    var vv = window.visualViewport;
+    var visBottom = vv ? vv.offsetTop + vv.height : window.innerHeight;
+    var r = el.getBoundingClientRect();
+    var over = r.bottom + 14 - visBottom;
+    if (over > 0) { kbShift += over; applyShift(); }
+  }, 350);
+});
+document.addEventListener('focusout', function (e) {
+  if (!isTouch || !e.target || e.target.tagName !== 'INPUT') return;
+  setTimeout(function () {
+    var a = document.activeElement;
+    if (a && a.tagName === 'INPUT') return;
+    typing = false;
+    kbShift = 0;
+    window.scrollTo(0, 0);
+    fitStage();
+  }, 200);
 });
 
-// ===== تعديل السكن =====
-var SKINS  = ['#ffffff', '#ffe08a', '#ffb3a7', '#a8e0b5', '#a9d3ff', '#d9b8ff'];
+function showScreen(name) {
+  document.querySelectorAll('.screen').forEach(function (s) {
+    s.classList.remove('active');
+  });
+
+  document.getElementById('screen-' + name).classList.add('active');
+  var b = document.querySelector('.board');
+  if (b) b.scrollTop = 0;
+}
+
+document.addEventListener('click', function (e) {
+  var btn = e.target.closest('[data-go]');
+  if (btn) {
+    if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+    showScreen(btn.dataset.go);
+  }
+});
+
+// تعديل السكن
+var SKINS = ['#ffffff', '#ffe08a', '#ffb3a7', '#a8e0b5', '#a9d3ff', '#d9b8ff'];
 var SHIRTS = ['#e0574a', '#4a7fe0', '#2f9e6b', '#f2c230', '#7b4fd6', '#222222', '#f4f4f4', '#ff8fb1'];
-var PANTS  = ['#2b3a67', '#3b3b3b', '#8b5a2b', '#1f6f5c', '#a33b3b', '#d8d2c4', '#5b6b7a', '#000000'];
-var SHOES  = ['#222222', '#f4f4f4', '#e0574a', '#4a7fe0', '#8b5a2b', '#f2c230'];
+var PANTS = ['#2b3a67', '#3b3b3b', '#8b5a2b', '#1f6f5c', '#a33b3b', '#d8d2c4', '#5b6b7a', '#000000'];
+var SHOES = ['#222222', '#f4f4f4', '#e0574a', '#4a7fe0', '#8b5a2b', '#f2c230'];
+
 var GROUPS = [
-  { key: 'color',   label: 'اللون',   ico: '🎨', type: 'color', list: SKINS },
-  { key: 'hat',     label: 'قبعة',    ico: '🧢', type: 'text',  list: [['none','بدون'],['cap','كاب'],['top','طويلة'],['beanie','طاقية']] },
-  { key: 'glasses', label: 'نظارة',   ico: '🕶️', type: 'text',  list: [['none','بدون'],['sun','شمسية'],['round','دائرية']] },
-  { key: 'mask',    label: 'كمامة',   ico: '😷', type: 'text',  list: [['none','بدون'],['on','كمامة']] },
-  { key: 'beard',   label: 'الوجه',   ico: '🧔', type: 'text',  list: [['none','بدون'],['beard','لحية'],['mustache','شنب']] },
-  { key: 'shirt',   label: 'تيشيرت',  ico: '👕', type: 'color', list: ['none'].concat(SHIRTS) },
-  { key: 'pants',   label: 'سروال',   ico: '👖', type: 'color', list: ['none'].concat(PANTS) },
-  { key: 'shoes',   label: 'حذاء',    ico: '👟', type: 'color', list: ['none'].concat(SHOES) }
+  { key:'color', label:'اللون', ico:'🎨', type:'color', list:SKINS },
+  { key:'hat', label:'قبعة', ico:'🧢', type:'text', list:[['none','بدون'],['cap','كاب'],['top','طويلة'],['beanie','طاقية']] },
+  { key:'glasses', label:'نظارة', ico:'🕶️', type:'text', list:[['none','بدون'],['sun','شمسية'],['round','دائرية']] },
+  { key:'mask', label:'كمامة', ico:'😷', type:'text', list:[['none','بدون'],['on','كمامة']] },
+  { key:'beard', label:'الوجه', ico:'🧔', type:'text', list:[['none','بدون'],['beard','لحية'],['mustache','شنب']] },
+  { key:'shirt', label:'تيشيرت', ico:'👕', type:'color', list:['none'].concat(SHIRTS) },
+  { key:'pants', label:'سروال', ico:'👖', type:'color', list:['none'].concat(PANTS) },
+  { key:'shoes', label:'حذاء', ico:'👟', type:'color', list:['none'].concat(SHOES) }
 ];
-var DEFAULT_LOOK = { color: '#ffffff', hat: 'none', glasses: 'none', mask: 'none', beard: 'none', shirt: 'none', pants: 'none', shoes: 'none' };
+
+var DEFAULT_LOOK = {
+  color:'#ffffff', hat:'none', glasses:'none', mask:'none',
+  beard:'none', shirt:'none', pants:'none', shoes:'none'
+};
+
 var look = Object.assign({}, DEFAULT_LOOK);
+
 try {
   var sv = JSON.parse(localStorage.getItem('look') || 'null');
-  if (sv) Object.keys(look).forEach(function (k) { if (typeof sv[k] === 'string') look[k] = sv[k]; });
-  else look.color = localStorage.getItem('skin') || '#ffffff';
+  if (sv) {
+    Object.keys(look).forEach(function (k) {
+      if (typeof sv[k] === 'string') look[k] = sv[k];
+    });
+  } else {
+    look.color = localStorage.getItem('skin') || '#ffffff';
+  }
 } catch (e) {}
-var curTab = 'color';
 
+var curTab = 'color';
 var swatchBox = document.getElementById('swatches');
 var tabsBox = document.getElementById('tabs');
 var charSvg = document.querySelector('svg.character');
 var NS = 'http://www.w3.org/2000/svg';
+
 var clothG = document.createElementNS(NS, 'g');
-charSvg.insertBefore(clothG, charSvg.querySelector('circle.skin')); // قبل الراس عشان ما يغطي عليه
+charSvg.insertBefore(clothG, charSvg.querySelector('circle.skin'));
+
 var faceG = document.createElementNS(NS, 'g');
 charSvg.appendChild(faceG);
 
@@ -245,7 +431,6 @@ function renderChar() {
   var c = '<clipPath id="torsoClip"><path d="' + BODY + '"/></clipPath>' +
           '<clipPath id="armsClip"><path d="' + ARML + '"/><path d="' + ARMR + '"/></clipPath>';
 
-  // تيشيرت: جسم + أكمام قصيرة + ياقة + خط تحت
   if (look.shirt !== 'none') {
     c += '<g clip-path="url(#torsoClip)"><rect x="0" y="138" width="200" height="94" fill="' + look.shirt + '"/>' +
          '<rect x="0" y="226" width="200" height="6" fill="rgba(0,0,0,.14)"/></g>';
@@ -254,24 +439,26 @@ function renderChar() {
     c += '<path d="M84 140 Q100 168 116 140" fill="none" stroke="' + INK + '" stroke-width="4" stroke-linecap="round"/>';
     c += '<path d="M57 232 H143" stroke="' + INK + '" stroke-width="3" opacity=".55"/>';
   }
-  // سروال: حزام + طيّة
+
   if (look.pants !== 'none') {
     c += '<g clip-path="url(#torsoClip)"><rect x="0" y="232" width="200" height="110" fill="' + look.pants + '"/>' +
          '<rect x="0" y="232" width="200" height="9" fill="rgba(0,0,0,.25)"/></g>';
     c += '<path d="M57 232 H143" stroke="' + INK + '" stroke-width="3" opacity=".55"/>';
   }
-  // حذاء
+
   if (look.shoes !== 'none') {
     c += '<g clip-path="url(#torsoClip)"><rect x="0" y="313" width="200" height="30" fill="' + look.shoes + '"/>' +
          '<rect x="0" y="313" width="200" height="4" fill="rgba(0,0,0,.2)"/></g>';
     c += '<path d="M60 313 H98 M102 313 H140" stroke="' + INK + '" stroke-width="3" opacity=".6"/>';
   }
-  // نعيد رسم حدود الجسم فوق الملابس عشان ما تضيع الخطوط
+
   c += '<g fill="none" stroke="' + INK + '" stroke-width="5" stroke-linejoin="round">' +
        '<path d="' + ARML + '"/><path d="' + ARMR + '"/><path d="' + BODY + '"/></g>';
+
   clothG.innerHTML = c;
 
   var f = '';
+
   if (look.beard === 'beard') f += '<path d="M48 105 Q60 160 100 160 Q140 160 152 105 Q130 135 100 135 Q70 135 48 105Z" fill="#3a2414"/>';
   if (look.beard === 'mustache') f += '<path d="M70 112 Q100 98 130 112 Q100 122 70 112Z" fill="#3a2414"/>';
   if (look.mask === 'on') f += '<path d="M48 98 Q100 85 152 98 Q152 142 100 152 Q48 142 48 98Z" fill="#cfe8f5" stroke="' + INK + '" stroke-width="4" stroke-linejoin="round"/>';
@@ -280,47 +467,76 @@ function renderChar() {
   if (look.hat === 'cap') f += '<path d="M34 52 Q40 6 100 6 Q160 6 166 52 Z" fill="#c0392b" stroke="' + INK + '" stroke-width="4" stroke-linejoin="round"/><path d="M100 46 H168 Q176 46 176 54 H100 Z" fill="#c0392b" stroke="' + INK + '" stroke-width="4" stroke-linejoin="round"/>';
   if (look.hat === 'top') f += '<rect x="66" y="-20" width="68" height="58" rx="4" fill="#222" stroke="' + INK + '" stroke-width="4"/><rect x="42" y="34" width="116" height="12" rx="6" fill="#222" stroke="' + INK + '" stroke-width="4"/>';
   if (look.hat === 'beanie') f += '<path d="M36 50 Q40 4 100 4 Q160 4 164 50 Z" fill="#4a7fe0" stroke="' + INK + '" stroke-width="4"/><rect x="34" y="42" width="132" height="16" rx="8" fill="#3a66c0" stroke="' + INK + '" stroke-width="4"/>';
+
   faceG.innerHTML = f;
 }
 
 function renderTabs() {
   tabsBox.innerHTML = '';
+
   GROUPS.forEach(function (g) {
     var b = document.createElement('button');
     b.className = 'tab' + (g.key === curTab ? ' active' : '');
     b.innerHTML = '<span class="ico">' + g.ico + '</span><span>' + g.label + '</span>';
-    b.addEventListener('click', function () { curTab = g.key; renderTabs(); renderOpts(); });
+
+    b.addEventListener('click', function () {
+      curTab = g.key;
+      renderTabs();
+      renderOpts();
+    });
+
     tabsBox.appendChild(b);
   });
 }
 
 function renderOpts() {
   swatchBox.innerHTML = '';
-  var g = GROUPS.filter(function (x) { return x.key === curTab; })[0];
+
+  var g = GROUPS.filter(function (x) {
+    return x.key === curTab;
+  })[0];
+
   g.list.forEach(function (item) {
     var b = document.createElement('button');
     var val = Array.isArray(item) ? item[0] : item;
+
     if (g.type === 'color') {
       b.className = 'swatch' + (val === 'none' ? ' none' : '');
-      if (val === 'none') b.textContent = '✕'; else b.style.background = val;
+      if (val === 'none') b.textContent = '✕';
+      else b.style.background = val;
       b.setAttribute('aria-label', val);
     } else {
       b.className = 'chip';
       b.textContent = item[1];
     }
+
     if (look[g.key] === val) b.classList.add('selected');
-    b.addEventListener('click', function () { look[g.key] = val; applyLook(); });
+
+    b.addEventListener('click', function () {
+      look[g.key] = val;
+      applyLook();
+    });
+
     swatchBox.appendChild(b);
   });
 }
 
 function applyLook() {
   document.documentElement.style.setProperty('--skin', look.color);
-  renderTabs(); renderOpts(); renderChar();
-  try { localStorage.setItem('look', JSON.stringify(look)); localStorage.setItem('skin', look.color); } catch (e) {}
+  renderTabs();
+  renderOpts();
+  renderChar();
+
+  try {
+    localStorage.setItem('look', JSON.stringify(look));
+    localStorage.setItem('skin', look.color);
+  } catch (e) {}
 }
 
-function pick(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+function pick(arr) {
+  return arr[Math.floor(Math.random() * arr.length)];
+}
+
 document.getElementById('rand-btn').addEventListener('click', function () {
   look.color = pick(SKINS);
   look.hat = pick(['none','cap','top','beanie']);
@@ -332,29 +548,44 @@ document.getElementById('rand-btn').addEventListener('click', function () {
   look.shoes = pick(SHOES);
   applyLook();
 });
+
 document.getElementById('reset-btn').addEventListener('click', function () {
   look = Object.assign({}, DEFAULT_LOOK);
   applyLook();
 });
+
 applyLook();
 
-// ===== الغرف =====
+// الغرف
 var nameInput = document.getElementById('name-input');
 var codeInput = document.getElementById('code-input');
 var playError = document.getElementById('play-error');
 
-try { nameInput.value = localStorage.getItem('playerName') || ''; } catch (e) {}
+try {
+  nameInput.value = localStorage.getItem('playerName') || '';
+} catch (e) {}
 
 function getName() {
   var n = nameInput.value.trim();
-  if (!n) { playError.textContent = 'اكتب اسمك أول'; nameInput.focus(); return null; }
-  try { localStorage.setItem('playerName', n); localStorage.setItem('look', JSON.stringify(look)); } catch (e) {}
+
+  if (!n) {
+    playError.textContent = 'اكتب اسمك أول';
+    nameInput.focus();
+    return null;
+  }
+
+  try {
+    localStorage.setItem('playerName', n);
+    localStorage.setItem('look', JSON.stringify(look));
+  } catch (e) {}
+
   return n;
 }
 
 function goStage(action, name, code) {
   var url = '/stage.html?action=' + action + '&name=' + encodeURIComponent(name);
   if (code) url += '&code=' + encodeURIComponent(code);
+  if (qs.get('mobile') === '1') url += '&mobile=1';
   location.href = url;
 }
 
@@ -367,10 +598,120 @@ document.getElementById('create-btn').addEventListener('click', function () {
 document.getElementById('join-btn').addEventListener('click', function () {
   var n = getName();
   if (!n) return;
+
   var code = codeInput.value.trim().toUpperCase();
-  if (code.length !== 4) { playError.textContent = 'الكود 4 حروف'; codeInput.focus(); return; }
+
+  if (code.length !== 4) {
+    playError.textContent = 'الكود 4 حروف';
+    codeInput.focus();
+    return;
+  }
+
   goStage('join', n, code);
 });
+
+// ===== الأطوار =====
+var modes = document.getElementById('modes');
+var track = document.getElementById('track');
+var rail = document.getElementById('rail');
+var thumb = document.getElementById('thumb');
+var toastEl = document.getElementById('toast'), toastTimer = null;
+
+function toast(text) {
+  toastEl.textContent = text;
+  toastEl.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function () { toastEl.classList.remove('show'); }, 2200);
+}
+
+// في اتجاه rtl: البداية يمين (0) والتمرير لليسار بالسالب
+function maxScroll() { return Math.max(0, track.scrollWidth - track.clientWidth); }
+
+function updateBar() {
+  var max = maxScroll();
+  var size = max > 1 ? Math.max(0.2, track.clientWidth / track.scrollWidth) : 0.2;
+  var pos = max > 1 ? Math.min(1, Math.abs(track.scrollLeft) / max) : 0.5;
+  thumb.style.width = (size * 100) + '%';
+  thumb.style.right = (pos * (1 - size) * 100) + '%';
+  document.getElementById('go-left').disabled = max <= 1 || pos > 0.99;
+  document.getElementById('go-right').disabled = max <= 1 || pos < 0.01;
+}
+
+function openModes() {
+  modes.classList.add('open');
+  track.scrollLeft = 0;
+  updateBar();
+}
+function closeModes() {
+  modes.classList.remove('open');
+  toastEl.classList.remove('show');
+}
+
+document.getElementById('play-btn').addEventListener('click', openModes);
+document.getElementById('modes-back').addEventListener('click', function () { closeModes(); showScreen('home'); });
+document.getElementById('to-modes').addEventListener('click', function () { showScreen('home'); openModes(); });
+
+track.addEventListener('click', function (e) {
+  var b = e.target.closest('.mode');
+  if (!b) return;
+  if (b.dataset.mode === 'feud') { closeModes(); showScreen('play'); }
+  else toast(b.dataset.mode === 'peck' ? '🐤 منقرة: بنرجع عليها بعدين' : '🔟 توب 10: بنرجع عليها بعدين');
+});
+
+document.getElementById('go-left').addEventListener('click', function () { track.scrollBy({ left: -track.clientWidth * 0.6 }); });
+document.getElementById('go-right').addEventListener('click', function () { track.scrollBy({ left: track.clientWidth * 0.6 }); });
+track.addEventListener('scroll', updateBar);
+window.addEventListener('resize', function () { setTimeout(updateBar, 50); });
+
+// سحب الشريط
+function dragTo(e) {
+  var r = rail.getBoundingClientRect();
+  var p = Math.max(0, Math.min(1, (r.right - e.clientX) / r.width));
+  track.scrollTo({ left: -p * maxScroll(), behavior: 'auto' });
+}
+rail.addEventListener('pointerdown', function (e) { rail.setPointerCapture(e.pointerId); dragTo(e); });
+rail.addEventListener('pointermove', function (e) { if (rail.hasPointerCapture(e.pointerId)) dragTo(e); });
+
+// ===== الصوت (نفس الإعداد اللي يستخدمه المسرح) =====
+var volume = 0.7, lastVolume = 0.7, audioCtx = null;
+try {
+  var savedVol = localStorage.getItem('volume');
+  if (savedVol !== null && savedVol !== '') volume = Math.max(0, Math.min(1, Number(savedVol) || 0));
+} catch (e) {}
+if (volume > 0) lastVolume = volume;
+
+var volInput = document.getElementById('vol');
+
+function setVolume(v) {
+  volume = v;
+  if (v > 0) lastVolume = v;
+  volInput.value = Math.round(v * 100);
+  document.getElementById('vol-num').textContent = Math.round(v * 100) + '%';
+  document.getElementById('mute-btn').textContent = v > 0 ? '🔊' : '🔇';
+  try { localStorage.setItem('volume', String(v)); } catch (e) {}
+}
+
+function testSound() {
+  var AC = window.AudioContext || window.webkitAudioContext;
+  if (!AC || !volume) return;
+  audioCtx = audioCtx || new AC();
+  audioCtx.resume();
+  [660, 880].forEach(function (f, i) {
+    var o = audioCtx.createOscillator(), g = audioCtx.createGain(), t = audioCtx.currentTime + i * 0.16;
+    o.frequency.value = f;
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(0.4 * volume, t + 0.02);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.3);
+    o.connect(g); g.connect(audioCtx.destination);
+    o.start(t); o.stop(t + 0.32);
+  });
+}
+
+volInput.addEventListener('input', function () { setVolume(volInput.value / 100); });
+volInput.addEventListener('change', testSound);
+document.getElementById('mute-btn').addEventListener('click', function () { setVolume(volume > 0 ? 0 : lastVolume); testSound(); });
+document.getElementById('test-btn').addEventListener('click', testSound);
+setVolume(volume);
 </script>
 </body>
 </html>
