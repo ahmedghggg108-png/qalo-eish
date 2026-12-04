@@ -734,6 +734,46 @@ body.mobile #chathint { display:none; }
   screenMesh.position.set(0, STAGE_H + 5.2, -9.15);
   scene.add(screenMesh);
 
+  // ===== سهم الجدار الكبير (ديكور فقط، ما يؤشر لشيء) =====
+  (function () {
+    function arrowShape() {
+      var sh = new THREE.Shape();
+      // سهم عريض بزوايا مدورة شوي، يتجه لليمين
+      sh.moveTo(-2.6, -0.75);
+      sh.lineTo(0.7, -0.75);
+      sh.lineTo(0.7, -1.7);
+      sh.lineTo(2.9, 0);
+      sh.lineTo(0.7, 1.7);
+      sh.lineTo(0.7, 0.75);
+      sh.lineTo(-2.6, 0.75);
+      sh.closePath();
+      return sh;
+    }
+    var geo = new THREE.ExtrudeGeometry(arrowShape(), { depth: 0.25, bevelEnabled: true, bevelThickness: 0.06, bevelSize: 0.06, bevelSegments: 2 });
+    function makeArrow(x, y, rotZ, flip) {
+      var g = new THREE.Group();
+      var body = new THREE.Mesh(geo, new THREE.MeshLambertMaterial({ color: 0x9a5d33 }));
+      var line = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color: INK, side: THREE.BackSide }));
+      line.scale.set(1.05, 1.07, 1.2);
+      line.position.z = -0.02;
+      g.add(line); g.add(body);
+      // خطوط خشب خفيفة على السهم
+      for (var i = -1; i <= 1; i++) {
+        var st = new THREE.Mesh(new THREE.BoxGeometry(2.4, 0.06, 0.02), new THREE.MeshBasicMaterial({ color: 0xb9743f }));
+        st.position.set(-1.35, i * 0.34, 0.36);
+        g.add(st);
+      }
+      g.position.set(x, y, -9.55);
+      g.rotation.z = rotZ;
+      if (flip) g.scale.x = -1;
+      scene.add(g);
+      return g;
+    }
+    // يمين ويسار الشاشة، بزاوية خفيفة عشان يبان ديكور
+    makeArrow(-14.2, STAGE_H + 6.3, 0.18, true);
+    makeArrow(14.2, STAGE_H + 6.3, -0.18, false);
+  })();
+
   // ===== الشخصية =====
   function part(parent, geo, color, x, y, z) {
     var m = new THREE.Mesh(geo, new THREE.MeshLambertMaterial({ color: color }));
@@ -1264,6 +1304,7 @@ body.mobile #chathint { display:none; }
   }
 
   // ===== الاتصال بالسيرفر =====
+  var myAcct = ''; try { myAcct = localStorage.getItem('accountId') || ''; } catch (e) {}
   var socket = io();
   var started = false;
   var joined = false;
@@ -1306,8 +1347,8 @@ body.mobile #chathint { display:none; }
   socket.on('connect', function () {
     if (started) return;
     started = true;
-    if (action === 'create') socket.emit('create-room', { name: myName, skin: skin }, finish);
-    else socket.emit('join-room', { name: myName, code: roomCode, skin: skin }, finish);
+    if (action === 'create') socket.emit('create-room', { name: myName, skin: skin, acct: myAcct }, finish);
+    else socket.emit('join-room', { name: myName, code: roomCode, skin: skin, acct: myAcct }, finish);
   });
   socket.on('connect_error', function () { showLoadError('ما قدرت أتصل بالسيرفر'); });
   socket.on('disconnect', function () { showLoadError('انقطع الاتصال بالسيرفر'); });
