@@ -103,6 +103,14 @@ canvas { display:block; }
 #hcard .hk { font-size:12px; font-weight:600; color:#e8d3bd; margin-top:6px; line-height:1.6; }
 body.mobile #hcard { top:84px; left:8px; width:270px; max-height:calc(100vh - 100px); font-size:13px; }
 body.mobile #hcard .hk { display:none; }
+#flash { position:fixed; inset:0; z-index:15; display:flex; flex-direction:column; align-items:center; justify-content:center; pointer-events:none;
+  background:rgba(60,0,0,.72); color:#fff; text-align:center; font-family:"Lalezar","Cairo",Tahoma,sans-serif; animation:pop .25s ease-out; }
+#flash.good { background:rgba(10,60,20,.75); }
+#flash .x { font-size:min(26vw, 36vh); line-height:1.1; color:#ff3b30; direction:ltr; text-shadow:0 0 30px #000; }
+#flash.good .x { color:#ffd27a; }
+#flash .w { font-size:min(13vw, 17vh); line-height:1.3; }
+#flash .s { font-size:min(5vw, 7vh); padding:0 16px; }
+@keyframes pop { from { transform:scale(1.25); opacity:0; } }
 #pgame { text-align:right; }
 #pgame .qsec { background:rgba(0,0,0,.18); border-radius:12px; padding:8px 10px; margin:8px 0; }
 #pgame .qlbl { font-weight:700; font-size:16px; color:#3d2010; margin-bottom:4px; }
@@ -249,6 +257,7 @@ body.mobile #tui { display:block; }
 </div>
 <div id="buzzBanner" class="hide"></div>
 <div id="hcard" class="hide"></div>
+<div id="flash" class="hide"></div>
 <div id="hint">اضغط في أي مكان عشان تتحكم</div>
 <div id="hint2" class="hide"></div>
 
@@ -633,13 +642,13 @@ body.mobile #tui { display:block; }
       c.fillStyle = '#ffffff';
       c.font = '700 38px Cairo, Tahoma, Arial';
       c.fillText('🔔 ' + (wt === 'red' ? 'الفريق الأحمر دق أول' : wt === 'blue' ? 'الفريق الأزرق دق أول' : 'المقدم دق الجرس') + ': ' + bz.winner.name, 640, 51, 1180);
-    } else if (st.turn) {
+    } else if (st.status) {
       rr(c, 30, 16, 1220, 66, 18);
-      c.fillStyle = st.turn === 'red' ? '#e0574a' : '#4a7fe0'; c.fill();
+      c.fillStyle = st.turn === 'red' ? '#e0574a' : st.turn === 'blue' ? '#4a7fe0' : '#3f8f4f'; c.fill();
       c.lineWidth = 4; c.strokeStyle = '#ffffff'; c.stroke();
       c.fillStyle = '#ffffff';
       c.font = '700 38px Cairo, Tahoma, Arial';
-      c.fillText('➡️ السؤال مع الفريق ' + (st.turn === 'red' ? 'الأحمر' : 'الأزرق'), 640, 51);
+      c.fillText(st.status, 640, 51, 1180);
     }
     if (bz && bz.open && !bz.winner) {
       rr(c, 360, 553, 560, 34, 12);
@@ -669,6 +678,19 @@ body.mobile #tui { display:block; }
       c.fillText(rs > bs ? 'فاز الفريق الأحمر!' : bs > rs ? 'فاز الفريق الأزرق!' : 'تعادل!', 640, 330);
       c.font = '700 48px Cairo, Tahoma, Arial';
       c.fillText('الأحمر ' + rs + '   •   الأزرق ' + bs, 640, 460);
+    }
+
+    if (st.flash) {
+      c.fillStyle = st.flash.good ? '#1f6b35' : '#7a0f0f';
+      rr(c, 20, 20, 1240, 560, 28); c.fill();
+      c.fillStyle = st.flash.good ? '#ffd27a' : '#ff3b30';
+      c.font = '700 170px Cairo, Tahoma, Arial';
+      c.fillText(st.flash.big, 640, 170);
+      c.fillStyle = '#ffffff';
+      c.font = '700 150px Cairo, Tahoma, Arial';
+      c.fillText(st.flash.word, 640, 360);
+      c.font = '700 46px Cairo, Tahoma, Arial';
+      c.fillText(st.flash.sub, 640, 500, 1180);
     }
 
     screenTex.needsUpdate = true;
@@ -1129,7 +1151,7 @@ body.mobile #tui { display:block; }
     }
     roomCode = res.code;
     joined = true;
-    if (res.v !== 9) { toastMsg = '⚠️ السيرفر قديم! حدّث server.js وأعد تشغيله (بدونه الجلوس والتثبيت ما يشتغلون للكل)'; toastUntil = performance.now() + 16000; }
+    if (res.v !== 10) { toastMsg = '⚠️ السيرفر قديم! حدّث server.js وأعد تشغيله (بدونه الجلوس والتثبيت ما يشتغلون للكل)'; toastUntil = performance.now() + 16000; }
     document.getElementById('roomcode').textContent = roomCode;
     var wait = Math.max(0, 1000 - (performance.now() - t0));
     if (action === 'create') {
@@ -1368,6 +1390,7 @@ body.mobile #tui { display:block; }
     demo.gain = g.gain || 0;
     demo.owners = g.owners || [];
     demo.turn = g.turn || null;
+    demo.status = turnText(g);
     demo.winner = !!g.winner;
     demo.timerEnd = g.timerLeft ? performance.now() + g.timerLeft : 0;
     clearInterval(tick);
@@ -1382,7 +1405,6 @@ body.mobile #tui { display:block; }
     var shown = demo.answers.filter(function (a) { return a; }).length;
     try {
       if (shown > prevShown) beep([660, 880], 'sine');
-      if (demo.strikes > prevStrikes) beep([180, 140], 'sawtooth');
     } catch (e) {}
     prevShown = shown; prevStrikes = demo.strikes;
     drawScreen(demo);
@@ -1415,6 +1437,35 @@ body.mobile #tui { display:block; }
     return b;
   }
 
+  function teamName(t) { return t === 'red' ? 'الأحمر' : 'الأزرق'; }
+  function turnText(g) {
+    if (g.over) return '✅ انتهى السؤال';
+    if (!g.turn) return '';
+    return (g.steal ? '🚨 فرصة سرقة: ' : '➡️ الدور: ') + 'الفريق ' + teamName(g.turn) + (g.player ? ' • ' + g.player : '');
+  }
+
+  // ===== شاشة الخطأ الكبيرة =====
+  var flashEl = document.getElementById('flash'), flashTimer = null, wrongTimer = null;
+  socket.on('flash', function (f) {
+    var good = f.kind === 'steal';
+    var n = good ? 0 : f.count || 1;
+    var big = good ? '🏆' : new Array(n + 1).join('✖');
+    var word = good ? 'سرقوها!' : 'خطأ';
+    var sub = good ? 'الفريق ' + teamName(f.team) + ' أخذ كل النقاط'
+      : f.kind === 'fail' ? 'السرقة فشلت'
+      : f.stealTeam ? '3 أخطاء! الفريق ' + teamName(f.stealTeam) + ' يقدر يسرق النقاط' : '';
+    flashEl.textContent = '';
+    [['x', big], ['w', word], ['s', sub]].forEach(function (p) {
+      var d = document.createElement('div'); d.className = p[0]; d.textContent = p[1]; flashEl.appendChild(d);
+    });
+    flashEl.className = good ? 'good' : '';
+    demo.flash = { good: good, big: big, word: word, sub: sub };
+    drawScreen(demo);
+    beep(good ? [523, 659, 784, 1047] : [180, 140], good ? 'sine' : 'sawtooth');
+    clearTimeout(flashTimer);
+    flashTimer = setTimeout(function () { flashEl.className = 'hide'; demo.flash = null; drawScreen(demo); }, f.stealTeam || good ? 3200 : 2000);
+  });
+
   // ===== ورقة إجابات المقدم: تطلع له وهو يلعب بدون ما يفتح اللوحة =====
   var hcard = document.getElementById('hcard');
   var cardMin = false, freeMouse = false;
@@ -1432,6 +1483,7 @@ body.mobile #tui { display:block; }
     hcard.appendChild(hh);
     if (cardMin) return;
     hcard.appendChild(mk('div', 'hq', g.question));
+    if (turnText(g)) hcard.appendChild(mk('div', 'hh', turnText(g)));
     g.all.forEach(function (a, i) {
       var line = mk('div', 'qline');
       var b = mk('button', 'qa' + (g.revealed[i] ? ' on ' + (own[i] || '') : ''));
@@ -1450,7 +1502,8 @@ body.mobile #tui { display:block; }
     });
     var r = mk('div', 'qrow');
     r.appendChild(mkBtn('❌ خطأ (' + g.strikes + '/3)', '', function () { socket.emit('g-strike'); }));
-    r.appendChild(mkBtn('⏱️ مؤقت 20', '', function () { socket.emit('g-timer'); }));
+    r.appendChild(mkBtn('↩️ تراجع', g.canUndo ? '' : 'off', function () { socket.emit('g-undo'); }));
+    r.appendChild(mkBtn('⏱️ 20', '', function () { socket.emit('g-timer'); }));
     hcard.appendChild(r);
     hcard.appendChild(mk('div', 'hk', 'G يحرر الماوس عشان تضغط • 1-5 كشف • Shift+رقم للأحمر • Alt+رقم للأزرق • X خطأ'));
   }
@@ -1505,6 +1558,7 @@ body.mobile #tui { display:block; }
     qs.appendChild(mk('div', 'qlbl', g.phase === 'faceoff' ? '🔔 السؤال العام' : g.phase === 'round' ? '❓ سؤال التصنيف' : 'ما في سؤال على الشاشة'));
     if (g.question) {
       qs.appendChild(mk('div', 'qq', g.question));
+      if (turnText(g)) qs.appendChild(mk('div', 'qq', turnText(g)));
       g.all.forEach(function (a, i) {
         var b = mk('button', 'qa' + (g.revealed[i] ? ' on ' + ((g.owners || [])[i] || '') : ''));
         b.appendChild(mk('span', 'n', String(i + 1)));
@@ -1526,9 +1580,10 @@ body.mobile #tui { display:block; }
       qs.appendChild(mk('div', 'qnote', '🟥 🟦 المربع يكشف الإجابة ويحسبها للفريق (ضغطة ثانية تلغيها)'));
       var r1 = mk('div', 'qrow');
       r1.appendChild(mkBtn('❌ خطأ (' + g.strikes + '/3)', '', function () { socket.emit('g-strike'); }));
+      r1.appendChild(mkBtn('↩️ تراجع', g.canUndo ? '' : 'off', function () { socket.emit('g-undo'); }));
       r1.appendChild(mkBtn('👁️ كشف الكل', '', function () { socket.emit('g-reveal-all'); }));
       qs.appendChild(r1);
-      if (g.phase === 'round') {
+      if (g.phase === 'round' && g.pot && !g.over) {
         qs.appendChild(mk('div', 'qlbl', 'رصيد ما انحسب لأحد: ' + g.pot + ' نقطة — لمن يروح؟'));        var r2 = mk('div', 'qrow');
         r2.appendChild(mkBtn('✅ للأحمر', 'red', function () { socket.emit('g-award', { team: 'red' }); }));
         r2.appendChild(mkBtn('✅ للأزرق', 'blue', function () { socket.emit('g-award', { team: 'blue' }); }));
