@@ -211,6 +211,11 @@ body.mobile #tui { display:block; }
 #tbuzz.ready { animation:pulse .7s infinite alternate; box-shadow:0 0 20px #ffd27a; }
 @keyframes pulse { to { transform:scale(1.1); } }
 
+#setbox { margin-top:10px; padding:4px 14px 12px; background:rgba(60,30,12,.28); border:3px solid #6e3d20; border-radius:16px; }
+#roomBox #boxclose { display:none; position:absolute; top:-8px; right:-8px; width:26px; height:26px; padding:0; border-radius:50%; pointer-events:auto;
+  font:700 14px/1 Tahoma,sans-serif; color:#fff; background:#8c5230; border:2px solid #f2b66b; cursor:pointer; touch-action:manipulation; }
+body.mobile #roomBox #boxclose { display:block; }
+
 /* ===== الشات ===== */
 #chat { position:fixed; left:calc(12px + env(safe-area-inset-left)); bottom:calc(12px + env(safe-area-inset-bottom)); width:min(400px, 62vw);
   z-index:7; display:flex; flex-direction:column; justify-content:flex-end; gap:6px; pointer-events:none; direction:rtl;
@@ -243,6 +248,7 @@ body.mobile #chathint { display:none; }
 </div>
 
 <div id="roomBox">
+  <button id="boxclose" aria-label="إخفاء">✕</button>
   <div class="lbl">كود الغرفة</div>
   <div id="roomcode">----</div>
   <div class="teams"><span id="hostLine"></span></div>
@@ -262,7 +268,8 @@ body.mobile #chathint { display:none; }
   W A S D مشي • Shift جري • Space نقز<br>
   🔔 E دق الجرس (فرق + مقدم فقط) • الجرس على منبر المقدم<br>
   🪑 U جلوس/قيام (أو Space) على مقاعد الجمهور<br>
-  🔍 M زوم على الشاشة • 📌 T تثبيت مكانك (للفرق)<br>
+  🔍 M زوم على الشاشة • 📌 K تثبيت مكانك (للفرق)<br>
+  💬 T للكتابة بالشات (Enter إرسال)<br>
   🎤 المقدم / صاحب الغرفة: Enter يفتح/يقفل الجرس<br>
   🎛️ صاحب الغرفة: P لوحة التحكم<br>
   Esc القائمة (فيها الصوت) • Tab إخفاء/إظهار هذي الرسالة
@@ -284,7 +291,7 @@ body.mobile #chathint { display:none; }
 <div id="chat">
   <div id="chatlog"></div>
   <input id="chatin" maxlength="120" placeholder="اكتب رسالة ثم Enter" autocomplete="off">
-  <div id="chathint">اضغط / للكتابة</div>
+  <div id="chathint">اضغط T للكتابة</div>
 </div>
 
 <div id="pause" class="hide">
@@ -292,8 +299,12 @@ body.mobile #chathint { display:none; }
     <h2>القائمة</h2>
     <div class="lbl">كود الغرفة</div>
     <div id="pausecode">----</div>
-    <div class="vol">🔊 الصوت <input type="range" id="vol" min="0" max="100" step="5" value="70"><span id="volval">70%</span></div>
-    <button class="btn" id="chatsetbtn">💬 الشات: شغّال</button>
+    <button class="btn" id="setbtn">⚙️ الإعدادات ▾</button>
+    <div id="setbox" class="hide">
+      <div class="vol">🔊 الصوت <input type="range" id="vol" min="0" max="100" step="5" value="70"><span id="volval">70%</span></div>
+      <button class="btn" id="chatsetbtn">💬 الشات: شغّال</button>
+      <button class="btn" id="boxsetbtn">📋 معلومات الغرفة: ظاهرة</button>
+    </div>
     <button class="btn" id="howbtn">🎮 طريقة اللعب</button>
     <button class="btn" id="copybtn">نسخ الكود</button>
     <button class="btn" id="resumebtn">كمل اللعب</button>
@@ -1242,7 +1253,7 @@ body.mobile #chathint { display:none; }
     if (now < toastUntil) txt = toastMsg;
     else if (joined && !paused) {
       if (me.seat >= 0 && !isPinned()) txt = isMobile ? '🪑 اضغط زر القيام' : '🪑 اضغط U أو Space للقيام';
-      else if (isPinned()) txt = '📌 مثبّت في مكانك' + (myPin ? (isMobile ? ' (زر 📌 لفك التثبيت)' : ' (T لفك التثبيت)') : '');
+      else if (isPinned()) txt = '📌 مثبّت في مكانك' + (myPin ? (isMobile ? ' (زر 📌 لفك التثبيت)' : ' (K لفك التثبيت)') : '');
       else if (!me.tw && me.y < 0.7 && nearestFreeSeat() >= 0) txt = isMobile ? '🪑 اضغط زر الجلوس' : '🪑 اضغط U للجلوس';
     }
     if (txt !== hint2Txt) {
@@ -1791,9 +1802,9 @@ body.mobile #chathint { display:none; }
       if ((e.code === 'Enter' || e.code === 'NumpadEnter') && (myTeam === 'host' || amOwner)) socket.emit(buzz.open && !buzz.winner ? 'buzz-close' : 'buzz-open');
       if (e.code === 'KeyU') { if (me.seat >= 0) standUp(); else trySit(); }
       if (e.code === 'KeyM') { zoomOn = !zoomOn; toast(zoomOn ? '🔍 زوم (M لإلغاء الزوم)' : '🔍 رجع الزوم عادي'); }
-      if (e.code === 'KeyT' && (myTeam === 'red' || myTeam === 'blue')) {
+      if (e.code === 'KeyK' && (myTeam === 'red' || myTeam === 'blue')) {
         myPin = !myPin;
-        if (myPin) { forceStand(); goToMySlot(); toast('📌 تم تثبيتك في مكانك (T لفك التثبيت)'); }
+        if (myPin) { forceStand(); goToMySlot(); toast('📌 تم تثبيتك في مكانك (K لفك التثبيت)'); }
         else if (teamLock[myTeam]) toast('📌 التثبيت مفعّل من صاحب الغرفة');
         else toast('🔓 تم فك التثبيت');
       }
@@ -2164,7 +2175,7 @@ body.mobile #chathint { display:none; }
     inEl.addEventListener('blur', function () { if (typing) { typing = false; chatEl.classList.remove('open'); } });
 
     addEventListener('keydown', function (e) {
-      if (e.code === 'Slash' && joined && !paused && !typing && !e.repeat) { e.preventDefault(); openChat(); }
+      if ((e.code === 'KeyT' || e.code === 'Slash') && joined && !paused && !typing && !e.repeat) { e.preventDefault(); openChat(); }
     });
     bindBtn('tchat', function () { if (typing) closeChat(false); else openChat(); });
 
@@ -2192,6 +2203,27 @@ body.mobile #chathint { display:none; }
       prev = cur;
     });
     paint();
+
+    // ===== الإعدادات (قائمة منسدلة داخل القائمة) + إظهار/إخفاء معلومات الغرفة =====
+    var setBox = document.getElementById('setbox'), setToggle = document.getElementById('setbtn');
+    setToggle.addEventListener('click', function () {
+      var open = setBox.classList.toggle('hide') === false;
+      setToggle.textContent = open ? '⚙️ الإعدادات ▴' : '⚙️ الإعدادات ▾';
+    });
+    var rbox = document.getElementById('roomBox'), rbBtn = document.getElementById('boxsetbtn'), boxOn = true;
+    try { boxOn = localStorage.getItem('roomBoxOn') !== '0'; } catch (e) {}
+    function paintBox() {
+      rbox.classList.toggle('hide', !boxOn);
+      rbBtn.textContent = boxOn ? '📋 معلومات الغرفة: ظاهرة' : '📋 معلومات الغرفة: مخفية';
+    }
+    function setBoxOn(v) {
+      boxOn = v;
+      try { localStorage.setItem('roomBoxOn', v ? '1' : '0'); } catch (e) {}
+      paintBox();
+    }
+    rbBtn.addEventListener('click', function () { setBoxOn(!boxOn); });
+    document.getElementById('boxclose').addEventListener('click', function () { setBoxOn(false); toast('📋 تقدر ترجعها من القائمة ← الإعدادات'); });
+    paintBox();
   })();
 
   // العصا: لو بدأت اللمسة قريب من الحلقة تثبت عليها، وإلا العصا تطلع مكان إصبعك (يسار الشاشة)
