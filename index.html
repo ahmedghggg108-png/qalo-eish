@@ -374,8 +374,7 @@ document.addEventListener('click', function (e) {
   }
 });
 
-// تعديل السكن
-var SKINS = ['#f6d3b8', '#e8b996', '#d29c73', '#ad7650', '#865536', '#5a3825', '#ffffff', '#a9d3ff'];
+var SKINS = ['#ffffff', '#f3e6d3', '#ffd6e0', '#cfe8ff', '#d9f2d9', '#e6d9ff', '#ffe9a8', '#cfcfcf'];
 var SHIRTS = ['#e0574a', '#4a7fe0', '#2f9e6b', '#f2c230', '#7b4fd6', '#222222', '#f4f4f4', '#ff8fb1'];
 var PANTS = ['#2b3a67', '#3b3b3b', '#8b5a2b', '#1f6f5c', '#a33b3b', '#d8d2c4', '#5b6b7a', '#000000'];
 var SHOES = ['#222222', '#f4f4f4', '#e0574a', '#4a7fe0', '#8b5a2b', '#f2c230'];
@@ -388,12 +387,14 @@ var GROUPS = [
   { key:'beard', label:'الوجه', ico:'🧔', type:'text', list:[['none','بدون'],['beard','لحية'],['mustache','شنب']] },
   { key:'shirt', label:'تيشيرت', ico:'👕', type:'color', list:['none'].concat(SHIRTS) },
   { key:'pants', label:'سروال', ico:'👖', type:'color', list:['none'].concat(PANTS) },
-  { key:'shoes', label:'حذاء', ico:'👟', type:'color', list:['none'].concat(SHOES) }
+  { key:'shoes', label:'حذاء', ico:'👟', type:'color', list:['none'].concat(SHOES) },
+  { key:'preset', label:'جاهزة', ico:'⛄', type:'text', list:[['none','دمية'],['snowman','رجل ثلجي']] }
 ];
 
+// الدمية الافتراضية: بيضاء سادة بدون ملابس
 var DEFAULT_LOOK = {
-  color:'#e8b996', hat:'none', glasses:'none', mask:'none',
-  beard:'none', shirt:'#f4f4f4', pants:'#2b3a67', shoes:'#222222'
+  color:'#ffffff', hat:'none', glasses:'none', mask:'none',
+  beard:'none', shirt:'none', pants:'none', shoes:'none', preset:'none'
 };
 
 var look = Object.assign({}, DEFAULT_LOOK);
@@ -414,12 +415,20 @@ var swatchBox = document.getElementById('swatches');
 var tabsBox = document.getElementById('tabs');
 var charSvg = document.querySelector('svg.character');
 
-var TORSO = 'M90 108 C86 118 70 117 62 126 C57 134 60 150 66 162 C71 180 73 196 70 216 L130 216 C127 196 129 180 134 162 C140 150 143 134 138 126 C130 117 114 118 110 108 Z';
-var HIPS = 'M70 214 L130 214 C134 226 134 236 132 246 L103 250 L100 242 L97 250 L68 246 C66 236 66 226 70 214 Z';
-var LEGL = 'M68 232 C67 258 73 272 76 282 C74 295 78 308 80 322 L93 322 C94 308 97 295 95 282 C97 268 99 252 100 236 Z';
-var LEGR = 'M132 232 C133 258 127 272 124 282 C126 295 122 308 120 322 L107 322 C106 308 103 295 105 282 C103 268 101 252 100 236 Z';
-var ARML = 'M70 123 C55 124 52 140 50 156 C48 172 45 180 43 192 C40 207 38 216 37 229 L49 231 C53 217 57 207 59 194 C63 182 65 170 66 158 C70 148 74 134 70 123 Z';
-var HANDL = 'M37 227 C32 235 31 246 35 255 C37 260 41 260 42 255 L43 250 C45 256 49 254 49 248 L48 241 L52 246 C56 247 55 241 50 233 L49 229 Z';
+// ===== أشكال الدمية (دبدوب) =====
+var HEAD = 'M58 62 A42 40 0 1 1 142 62 A42 40 0 1 1 58 62 Z';
+var EAR = 'M48 34 A16 16 0 1 1 80 34 A16 16 0 1 1 48 34 Z';
+var EAR_IN = 'M56 34 A8 8 0 1 1 72 34 A8 8 0 1 1 56 34 Z';
+var BODY = 'M100 94 C134 94 151 126 149 168 C147 214 140 258 100 262 C60 258 53 214 51 168 C49 126 66 94 100 94 Z';
+var PATCH = 'M70 188 A30 38 0 1 1 130 188 A30 38 0 1 1 70 188 Z';
+var ARM = 'M60 116 C42 120 30 140 31 164 C32 182 46 188 54 178 C62 164 66 140 66 122 Z';
+var SLEEVE = 'M60 116 C44 120 34 132 32 148 C42 156 54 158 62 154 C66 144 67 132 66 122 Z';
+var LEG = 'M56 246 C52 270 54 304 60 316 C66 326 92 326 96 316 C100 300 98 268 94 246 Z';
+var PLEG = 'M55 252 C53 272 55 296 58 306 L97 306 C99 292 98 270 94 252 Z';
+var SHOE = 'M57 304 C54 318 58 328 76 328 C94 328 100 320 96 304 Z';
+var PAD = 'M66 316 A10 6 0 1 1 86 316 A10 6 0 1 1 66 316 Z';
+var SHIRT = 'M64 118 C80 110 120 110 136 118 C146 134 149 156 149 186 C149 206 146 218 143 226 C120 232 80 232 57 226 C54 218 51 206 51 186 C51 156 54 134 64 118 Z';
+var HIPS = 'M52 232 C54 250 70 262 100 262 C130 262 146 250 148 232 C124 240 76 240 52 232 Z';
 var MIRROR = 'translate(200 0) scale(-1 1)';
 
 function darker(hex, k) {
@@ -435,63 +444,103 @@ function piece(d, fill, tf) {
 }
 function line(d, col, w) { return '<path d="' + d + '" fill="none" stroke="' + col + '" stroke-width="' + (w || 1.4) + '" stroke-linecap="round"/>'; }
 
+// ===== سكن جاهز: رجل ثلجي =====
+function drawSnowman(skin, hasShirt, shirt) {
+  var s = '', COAL = '#2b2b2b', WOOD = '#7a4b27', CARROT = '#ee8a2b';
+  var HEADC = 'M62 62 A38 38 0 1 1 138 62 A38 38 0 1 1 62 62 Z';
+  var MIDC = 'M50 148 A50 50 0 1 1 150 148 A50 50 0 1 1 50 148 Z';
+  var BASEC = 'M38 256 A62 62 0 1 1 162 256 A62 62 0 1 1 38 256 Z';
+
+  // الأيدي (عصاتين)
+  s += line('M56 150 L14 116 M32 132 L26 112 M30 130 L10 134', WOOD, 4);
+  s += line('M144 150 L186 116 M168 132 L174 112 M170 130 L190 134', WOOD, 4);
+
+  // الكور التلاتة
+  s += piece(BASEC, skin) + piece(MIDC, skin) + piece(HEADC, skin);
+
+  // الأزرار
+  [124, 148, 172].forEach(function (y) {
+    s += '<circle cx="100" cy="' + y + '" r="4.5" fill="' + COAL + '"/>';
+  });
+
+  // الشال (يتلون بلون التيشيرت)
+  if (hasShirt) {
+    s += piece('M62 94 Q100 116 138 94 L140 106 Q100 128 60 106 Z', shirt);
+    s += piece('M112 112 L129 110 L132 150 L115 152 Z', shirt);
+  }
+
+  // الوجه
+  s += '<circle cx="86" cy="62" r="3.8" fill="' + COAL + '"/><circle cx="114" cy="62" r="3.8" fill="' + COAL + '"/>';
+  s += piece('M98 66 L130 71 L98 76 Z', CARROT);
+  for (var i = -2; i <= 2; i++) {
+    s += '<circle cx="' + (100 + i * 8) + '" cy="' + (82 + i * i * 0.9) + '" r="2" fill="' + COAL + '"/>';
+  }
+  return s;
+}
+
 function renderChar() {
   var skin = look.color;
   var hasShirt = look.shirt !== 'none', hasPants = look.pants !== 'none', hasShoes = look.shoes !== 'none';
-  var shirt = hasShirt ? look.shirt : '#d9d4cc';   // بدون = ملابس أساسية سادة
-  var pants = hasPants ? look.pants : '#8a8580';
-  var shoes = hasShoes ? look.shoes : skin;
+  var shirt = look.shirt, pants = look.pants, shoes = look.shoes;
+  var PINK = '#f3b9c4', DARK = '#3a2a2a';
 
   var c = '<defs>' +
     '<linearGradient id="vol3d" x1="0" y1="0" x2="1" y2="0.25">' +
       '<stop offset="0" stop-color="#000" stop-opacity=".22"/><stop offset=".28" stop-color="#fff" stop-opacity=".14"/>' +
       '<stop offset=".55" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".3"/></linearGradient>' +
-    '<radialGradient id="floor"><stop offset="0" stop-color="#5a2d0c" stop-opacity=".45"/><stop offset="1" stop-color="#5a2d0c" stop-opacity="0"/></radialGradient>' +
-    '<clipPath id="armClip"><path d="' + ARML + '"/></clipPath></defs>';
+    '<radialGradient id="floor"><stop offset="0" stop-color="#5a2d0c" stop-opacity=".45"/><stop offset="1" stop-color="#5a2d0c" stop-opacity="0"/></radialGradient></defs>';
 
+  // ظل الأرض
   c += '<ellipse cx="100" cy="334" rx="70" ry="11" fill="url(#floor)"/>';
-  c += piece(LEGL, pants) + piece(LEGR, pants);
-  if (hasPants) c += line('M84 252 C87 268 86 276 85 284 M116 252 C113 268 114 276 115 284 M79 281 q7 4 14 0 M107 281 q7 4 14 0', darker(pants, 0.65));
 
-  var SHOE = 'M79 316 C78 322 68 324 66 329 C65 334 70 335 80 335 L94 335 C97 334 96 324 94 316 Z';
+  if (look.preset === 'snowman') {
+    c += drawSnowman(skin, hasShirt, shirt);
+  } else {
+  // الأذنين (ورا الراس)
   [null, MIRROR].forEach(function (tf) {
-    c += piece(SHOE, shoes, tf);
-    if (hasShoes) c += '<g' + (tf ? ' transform="' + tf + '"' : '') + '><path d="M66 331 C68 336 72 336 80 336 L94 336 L95 332 Z" fill="' + darker(shoes, 0.45) + '"/>' +
-      line('M80 322 l9 2 M78 325 l9 2', darker(shoes, 0.5), 1.2) + '</g>';
+    c += piece(EAR, skin, tf);
+    c += '<path d="' + EAR_IN + '" fill="' + PINK + '" opacity=".85"' + (tf ? ' transform="' + tf + '"' : '') + '/>';
   });
 
+  // الرجلين
+  [null, MIRROR].forEach(function (tf) {
+    c += piece(LEG, skin, tf);
+    if (hasPants) c += piece(PLEG, pants, tf);
+    if (hasShoes) c += piece(SHOE, shoes, tf) + line('M62 312 q14 5 30 0', darker(shoes, 0.5), 1.2).replace('<path', '<path' + (tf ? ' transform="' + tf + '"' : ''));
+    else c += '<path d="' + PAD + '" fill="' + PINK + '" opacity=".8"' + (tf ? ' transform="' + tf + '"' : '') + '/>';
+  });
+
+  // الجسم + البطن + الخياطة
+  c += piece(BODY, skin);
+  c += '<path d="' + PATCH + '" fill="' + darker(skin, 0.94) + '"/>';
+  c += '<path d="' + PATCH + '" fill="none" stroke="' + darker(skin, 0.6) + '" stroke-width="1.3" stroke-dasharray="3 3"/>';
+
+  // سروال + تيشيرت
   if (hasPants) {
     c += piece(HIPS, pants);
-    c += '<path d="M70 214 H130 L131 221 H69 Z" fill="' + darker(pants, 0.5) + '"/><rect x="95" y="214" width="10" height="7" rx="1.5" fill="#c9b27a"/>';
-    c += line('M100 221 V240 M74 224 q8 9 17 6 M126 224 q-8 9 -17 6', darker(pants, 0.6));
-  } else c += piece(HIPS, pants);
-
-
-  // الرقبة
-  c += piece('M89 92 L89 114 Q100 124 111 114 L111 92 Z', skin);
-  c += '<path d="M89 96 Q100 112 111 96 L111 104 Q100 118 89 104 Z" fill="#000" opacity=".14"/>';
-
-  c += piece(TORSO, shirt);
+    c += line('M52 236 C76 244 124 244 148 236', darker(pants, 0.55), 1.6);
+  }
   if (hasShirt) {
-    c += '<path d="M88 112 Q100 130 112 112" fill="none" stroke="' + darker(shirt, 0.72) + '" stroke-width="4" stroke-linecap="round"/>';
-    c += line('M70 150 q4 12 6 18 M130 150 q-4 12 -6 18 M76 204 q14 5 26 1 M108 196 q9 3 18 -1', darker(shirt, 0.72));
+    c += piece(SHIRT, shirt);
+    c += line('M84 114 Q100 128 116 114', darker(shirt, 0.65), 3);
+    c += line('M60 224 C84 230 116 230 140 224', darker(shirt, 0.65), 1.6);
   }
 
+  // الذراعين + الأكمام
   [null, MIRROR].forEach(function (tf) {
-    var g = '<g' + (tf ? ' transform="' + tf + '"' : '') + '>' + piece(ARML, skin) + piece(HANDL, skin) +
-      line('M38 245 l-1 9 M43 244 v8', darker(skin, 0.72), 1);
-    if (hasShirt) g += '<g clip-path="url(#armClip)"><rect x="30" y="115" width="60" height="54" fill="' + shirt + '"/>' +
-      '<rect x="30" y="115" width="60" height="54" fill="url(#vol3d)"/><rect x="30" y="164" width="60" height="5" fill="' + darker(shirt, 0.7) + '"/></g>' +
-      line('M70 123 C55 124 52 140 50 156 L48 168', darker(shirt, 0.55), 1.2);
-    c += g + '</g>';
+    c += piece(ARM, skin, tf);
+    if (hasShirt) c += piece(SLEEVE, shirt, tf);
   });
 
-  // الراس
-  var HEAD = 'M100 20 C124 20 138 37 137 61 C136 84 120 104 100 104 C80 104 64 84 63 61 C62 37 76 20 100 20 Z';
-  var EAR = 'M65 56 C57 53 56 62 59 69 C61 75 65 76 68 73 Z';
-  c += piece(EAR, skin) + piece(EAR, skin, MIRROR) + piece(HEAD, skin);
-  c += '<ellipse cx="86" cy="62" rx="3.6" ry="2.8" fill="#24170e"/><ellipse cx="114" cy="62" rx="3.6" ry="2.8" fill="#24170e"/>';
-  c += line('M101 64 Q104 74 99 77', darker(skin, 0.68), 1.6) + line('M92 87 Q100 90 108 87', darker(skin, 0.62), 1.8);
+  // الراس + الوجه
+  c += piece(HEAD, skin);
+  c += '<path d="M80 80 C80 70 120 70 120 80 C120 92 110 98 100 98 C90 98 80 92 80 80 Z" fill="' + darker(skin, 0.94) + '" stroke="' + darker(skin, 0.7) + '" stroke-width="1"/>';
+  c += '<ellipse cx="72" cy="78" rx="7" ry="4.5" fill="' + PINK + '" opacity=".6"/><ellipse cx="128" cy="78" rx="7" ry="4.5" fill="' + PINK + '" opacity=".6"/>';
+  c += '<ellipse cx="86" cy="62" rx="4.2" ry="5" fill="#24170e"/><ellipse cx="114" cy="62" rx="4.2" ry="5" fill="#24170e"/>';
+  c += '<circle cx="87.6" cy="60" r="1.6" fill="#fff"/><circle cx="115.6" cy="60" r="1.6" fill="#fff"/>';
+  c += '<path d="M94 76 Q100 71 106 76 Q104 82 100 83 Q96 82 94 76 Z" fill="' + DARK + '"/>';
+  c += line('M100 83 V88 M100 88 Q95 93 91 90 M100 88 Q105 93 109 90', DARK, 1.6);
+  }
 
   // الإكسسوارات (مرسومة على مقاس الراس)
   var f = '';
@@ -506,7 +555,6 @@ function renderChar() {
 
   charSvg.innerHTML = c + f;
 }
-
 function renderTabs() {
   tabsBox.innerHTML = '';
 
