@@ -834,6 +834,7 @@ body.mobile #tui { display:block; }
     if (u.avatar) {   // سكن جاهز: له أنميشن خاص فيه
       var av = u.avatar.userData;
       if (av.pose) av.pose(sw, s, performance.now() / 1000);
+if (av.tick) av.tick(performance.now() / 1000);
       return;
     }
     var h = Math.PI / 2;
