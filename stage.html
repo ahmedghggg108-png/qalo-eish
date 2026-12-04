@@ -331,6 +331,8 @@ body.mobile #tui { display:block; }
 
 <script src="/socket.io/socket.io.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="/ready-skins.js"></script>
+<script src="/char3d.js"></script>
 <script>
 (function () {
   // ===== بيانات الدخول من القائمة =====
@@ -713,7 +715,7 @@ body.mobile #tui { display:block; }
   }
 
   function normLook(l) {
-    var d = { color: '#e8b996', hat: 'none', glasses: 'none', mask: 'none', beard: 'none', shirt: 'none', pants: 'none', shoes: 'none' };
+    var d = { color: '#e8b996', hat: 'none', glasses: 'none', mask: 'none', beard: 'none', shirt: 'none', pants: 'none', shoes: 'none', preset: 'none', extra: 'none' };
     if (typeof l === 'string') l = { color: l };
     l = l || {};
     Object.keys(d).forEach(function (k) { if (typeof l[k] === 'string' && l[k].length <= 12) d[k] = l[k]; });
@@ -721,6 +723,15 @@ body.mobile #tui { display:block; }
   }
 
   function addLook(head, L) {
+    // الاكسسوارات الجديدة (تاج، ساحر، لحية طويلة، سماعة...) تجي من char3d.js
+    // الشخصية هنا تواجه -z فنلفّ الاكسسوارات 180° ونطابق شكل الراس (0.94, 1.1, 0.96)
+    if (window.addHeadLook) {
+      var rot = new THREE.Group();
+      rot.rotation.y = Math.PI;
+      rot.scale.set(0.94, 1, 0.96);
+      head.add(rot);
+      try { window.addHeadLook(rot, L, 0.26, 1.1); return; } catch (e) { head.remove(rot); }
+    }
     function m(geo, col, x, y, z, rx) {
       var o = new THREE.Mesh(geo, new THREE.MeshLambertMaterial({ color: col }));
       o.position.set(x, y, z);
@@ -820,6 +831,11 @@ body.mobile #tui { display:block; }
 
   // sw = تأرجح المشي، s = نسبة الجلوس (0 واقف .. 1 جالس)
   function pose(u, sw, s) {
+    if (u.avatar) {   // سكن جاهز: له أنميشن خاص فيه
+      var av = u.avatar.userData;
+      if (av.pose) av.pose(sw, s, performance.now() / 1000);
+      return;
+    }
     var h = Math.PI / 2;
     u.legL.rotation.x = sw * (1 - s) + h * s;
     u.legR.rotation.x = -sw * (1 - s) + h * s;
@@ -831,6 +847,17 @@ body.mobile #tui { display:block; }
 
   function makeCharacter(look) {
     var L = normLook(look);
+    if (L.preset !== 'none' && window.buildAvatar && window.READY_SKINS &&
+        window.READY_SKINS.some(function (k) { return k.id === L.preset; })) {
+      try {
+        var av = window.buildAvatar(L);
+        var wrap = new THREE.Group();
+        av.rotation.y = Math.PI;       // سكنات char3d تواجه +z والمسرح يواجه -z
+        wrap.add(av);
+        wrap.userData.avatar = av;
+        return wrap;
+      } catch (e) { console.error('السكن الجاهز فشل، نرجع للدمية:', e); }
+    }
     var color = L.color;
     var hasShirt = L.shirt !== 'none', hasPants = L.pants !== 'none', hasShoes = L.shoes !== 'none';
     var shirt = hasShirt ? L.shirt : '#d9d4cc';   // بدون = ملابس أساسية سادة
