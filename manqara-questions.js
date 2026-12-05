@@ -1,7 +1,7 @@
 // manqara-questions.js — فئات لعبة منقرة
 // الشكل: كاتيجوري رئيسي [ id, الاسم, [ [مفتاح, اسم الفئة الفرعية, اسم الرسمة], ... ] ]
-// كل فئة فرعية لها 6 أسئلة: اثنين 200، اثنين 400، اثنين 600. نضيفها بعدين في questions بالشكل:
-//   { v: 200, q: 'نص السؤال', a: 'الجواب' }
+// أسئلة كل فئة (5 قوائم × 6 أسئلة) موجودة في manqara-bank.js بمفتاح الفئة: group_key مثل general_space
+const BANK = require('./manqara-bank');
 const G = [
   ['general', 'أسئلة عامة', [
     ['history', 'تاريخ', 'column'], ['science', 'علوم', 'flask'], ['space', 'الفضاء والكواكب', 'planet'],
@@ -49,4 +49,4 @@ const G = [
   ]]
 ];
 module.exports = G.flatMap(([g, gname, subs]) =>
-  subs.map(([k, name, icon]) => ({ id: g + '_' + k, group: gname, name, icon, questions: [] })));
+  subs.map(([k, name, icon]) => ({ id: g + '_' + k, group: gname, name, icon, lists: (BANK[g + '_' + k] || []).map(l => l.map(([v, q, a, img]) => ({ v, q, a, img }))) })));
