@@ -9,7 +9,7 @@ const G = [
     ['tech', 'تقنية', 'laptop'], ['food', 'أكل ومطاعم', 'burger'], ['cars', 'سيارات', 'car'], ['riddles', 'ألغاز وذكاء', 'bulb']
   ]],
   ['din', 'الدين', [
-    ['quran', 'آيات من القرآن', 'quran'], ['hadith', 'أحاديث', 'pen'], ['general', 'أسئلة دينية عامة', 'crescent']
+    ['quran', 'آيات من القرآن', 'quran'], ['hadith', 'أحاديث', 'pen'], ['general', 'عامة', 'crescent']
   ]],
   ['football', 'كرة قدم', [
     ['players', 'لاعبين', 'person'], ['clubs', 'أندية', 'shield'], ['national', 'منتخبات', 'flag'], ['worldcup', 'كأس العالم', 'trophy'],
@@ -19,14 +19,18 @@ const G = [
     ['coaches', 'مدربين', 'whistle'], ['stadiums', 'ملاعب', 'stadium'], ['records', 'أرقام قياسية', 'target'], ['transfers', 'انتقالات', 'arrows']
   ]],
   ['movies', 'أفلام ومسلسلات', [
-    ['foreign', 'أفلام أجنبية', 'clap'], ['arab', 'أفلام عربية', 'camera'], ['gulf', 'مسلسلات خليجية', 'tv'],
-    ['series', 'مسلسلات أجنبية', 'tv'], ['anime', 'أنمي', 'face'], ['cartoon', 'كرتون', 'face'],
+    ['foreign', 'أفلام أجنبية', 'clap'], ['arab', 'أفلام عربية', 'camera'], ['anime', 'أنمي', 'face'], ['cartoon', 'كرتون', 'face'],
     ['actors', 'ممثلين', 'person'], ['comedy', 'كوميديا', 'mask'], ['horror', 'رعب', 'ghost'], ['songs', 'أغاني وفنانين', 'mic']
   ]],
+  ['series', 'مسلسلات', [
+    ['general', 'عامة', 'tv'], ['brba', 'بريكنغ باد', 'brba'], ['got', 'لعبة العروش', 'throne'], ['friends', 'فريندز', 'couch'],
+    ['stranger', 'ستراينجر ثينجز', 'lights'], ['heist', 'بيت الورق', 'dali'], ['squid', 'لعبة الحبار', 'squid'],
+    ['peaky', 'بيكي بلايندرز', 'cap'], ['taash', 'طاش ما طاش', 'ghutra']
+  ]],
   ['games', 'ألعاب فيديو', [
-    ['fortnite', 'فورتنايت', 'umbrella'], ['rocket', 'روكت ليج', 'rocketcar'], ['pubg', 'ببجي', 'helmet'],
-    ['minecraft', 'ماينكرافت', 'cube'], ['gta', 'جي تي أي', 'star'], ['cod', 'كول أوف ديوتي', 'target'],
-    ['fc', 'إي إيه إف سي (فيفا)', 'ball'], ['story', 'ألعاب تختيم', 'medal'], ['nintendo', 'ماريو ونينتندو', 'mushroom'], ['mobile', 'ألعاب الجوال', 'phone']
+    ['fortnite', 'فورتنايت', 'umbrella'], ['rocket', 'روكت ليج', 'rocketcar'], ['pubg', 'ببجي', 'pan'],
+    ['minecraft', 'ماينكرافت', 'cube'], ['gta', 'جي تي أي', 'gta'], ['cod', 'كول أوف ديوتي', 'tags'],
+    ['fc', 'إي إيه إف سي (فيفا)', 'futcard'], ['story', 'ألعاب تختيم', 'hundred'], ['nintendo', 'ماريو ونينتندو', 'mushroom'], ['mobile', 'ألعاب الجوال', 'phone']
   ]],
   ['geo', 'جغرافيا', [
     ['flags', 'أعلام الدول', 'flag'], ['landmarks', 'معالم وأماكن', 'pyramid'], ['map', 'دول على الخريطة', 'map'],
