@@ -243,6 +243,17 @@ body.portrait .mode .name { height:140px; font-size:72px; }
       <button class="menu-btn back" id="to-modes"><span>رجوع للأطوار</span></button>
     </section>
 
+    <section class="screen" id="screen-manqara">
+      <h2 class="screen-title">منقرة</h2>
+      <input class="field" id="mq-name" maxlength="20" placeholder="اسمك" autocomplete="off">
+      <button class="menu-btn back" id="mq-create"><span>إنشاء غرفة</span></button>
+      <p class="divider">أو ادخل بكود</p>
+      <input class="field code" id="mq-code" maxlength="4" placeholder="ABCD" autocomplete="off" autocapitalize="characters">
+      <button class="menu-btn back" id="mq-join"><span>دخول الغرفة</span></button>
+      <p class="error" id="mq-error"></p>
+      <button class="menu-btn back" id="mq-back"><span>رجوع للأطوار</span></button>
+    </section>
+
     <section class="screen" id="screen-skin">
       <h2 class="screen-title">تعديل السكن</h2>
       <div class="tabs" id="tabs"></div>
@@ -729,7 +740,27 @@ track.addEventListener('click', function (e) {
   var b = e.target.closest('.mode');
   if (!b) return;
   if (b.dataset.mode === 'feud') { closeModes(); showScreen('play'); }
-  else toast(b.dataset.mode === 'peck' ? '🐤 منقرة: بنرجع عليها بعدين' : '🔟 توب 10: بنرجع عليها بعدين');
+  else if (b.dataset.mode === 'peck') { closeModes(); showScreen('manqara'); }
+  else toast('🔟 توب 10: بنرجع عليها بعدين');
+});
+
+// ===== منقرة =====
+var mqName = document.getElementById('mq-name'), mqCode = document.getElementById('mq-code'), mqError = document.getElementById('mq-error');
+try { mqName.value = localStorage.getItem('playerName') || ''; } catch (e) {}
+document.getElementById('mq-back').addEventListener('click', function () { showScreen('home'); openModes(); });
+function mqGo(action, code) {
+  var n = mqName.value.trim();
+  if (!n) { mqError.textContent = 'اكتب اسمك أول'; mqName.focus(); return; }
+  try { localStorage.setItem('playerName', n); } catch (e) {}
+  var url = '/manqara-stage.html?action=' + action + '&name=' + encodeURIComponent(n);
+  if (code) url += '&code=' + encodeURIComponent(code);
+  location.href = url;
+}
+document.getElementById('mq-create').addEventListener('click', function () { mqGo('create'); });
+document.getElementById('mq-join').addEventListener('click', function () {
+  var code = mqCode.value.trim().toUpperCase();
+  if (code.length !== 4) { mqError.textContent = 'الكود 4 حروف'; mqCode.focus(); return; }
+  mqGo('join', code);
 });
 
 document.getElementById('go-left').addEventListener('click', function () { track.scrollBy({ left: -track.clientWidth * 0.6 }); });
