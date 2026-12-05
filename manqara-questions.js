@@ -4,13 +4,18 @@
 //   { v: 200, q: 'نص السؤال', a: 'الجواب' }
 const G = [
   ['general', 'أسئلة عامة', [
-    ['history', 'تاريخ', 'column'], ['geo', 'جغرافيا', 'globe'], ['science', 'علوم', 'flask'],
-    ['islamic', 'ثقافة إسلامية', 'crescent'], ['arabic', 'لغة عربية', 'book'], ['proverbs', 'أمثال وحكم', 'scroll'],
+    ['history', 'تاريخ', 'column'], ['science', 'علوم', 'flask'], ['space', 'الفضاء والكواكب', 'planet'],
+    ['animals', 'حيوانات', 'paw'], ['arabic', 'لغة عربية', 'book'], ['proverbs', 'أمثال وحكم', 'scroll'],
     ['tech', 'تقنية', 'laptop'], ['food', 'أكل ومطاعم', 'burger'], ['cars', 'سيارات', 'car'], ['riddles', 'ألغاز وذكاء', 'bulb']
   ]],
+  ['din', 'الدين', [
+    ['quran', 'آيات من القرآن', 'quran'], ['hadith', 'أحاديث', 'pen'], ['general', 'أسئلة دينية عامة', 'crescent']
+  ]],
   ['football', 'كرة قدم', [
-    ['players', 'لاعبين', 'person'], ['clubs', 'أندية', 'shield'], ['national', 'منتخبات', 'flag'],
-    ['worldcup', 'كأس العالم', 'trophy'], ['saudi', 'الدوري السعودي', 'ball'], ['europe', 'الدوريات الأوروبية', 'star'],
+    ['players', 'لاعبين', 'person'], ['clubs', 'أندية', 'shield'], ['national', 'منتخبات', 'flag'], ['worldcup', 'كأس العالم', 'trophy'],
+    ['saudi', 'الدوري السعودي', 'ball'], ['epl', 'الدوري الإنجليزي', 'bigben'], ['laliga', 'الدوري الإسباني', 'sun'],
+    ['madrid', 'ريال مدريد', 'jerseyWhite'], ['barca', 'برشلونة', 'jerseyBarca'],
+    ['messi', 'مسيرة ميسي', 'jersey10'], ['ronaldo', 'مسيرة كريستيانو', 'jersey7'],
     ['coaches', 'مدربين', 'whistle'], ['stadiums', 'ملاعب', 'stadium'], ['records', 'أرقام قياسية', 'target'], ['transfers', 'انتقالات', 'arrows']
   ]],
   ['movies', 'أفلام ومسلسلات', [
@@ -19,14 +24,21 @@ const G = [
     ['actors', 'ممثلين', 'person'], ['comedy', 'كوميديا', 'mask'], ['horror', 'رعب', 'ghost'], ['songs', 'أغاني وفنانين', 'mic']
   ]],
   ['games', 'ألعاب فيديو', [
-    ['shooter', 'ألعاب تصويب', 'target'], ['racing', 'سباقات', 'wheel'], ['fifa', 'ألعاب رياضية', 'ball'],
-    ['open', 'عالم مفتوح', 'globe'], ['nintendo', 'نينتندو', 'pad'], ['retro', 'ألعاب قديمة', 'pad'],
-    ['mobile', 'ألعاب جوال', 'phone'], ['chars', 'شخصيات ألعاب', 'person'], ['esports', 'رياضات إلكترونية', 'trophy'], ['consoles', 'أجهزة ألعاب', 'pad']
+    ['fortnite', 'فورتنايت', 'umbrella'], ['rocket', 'روكت ليج', 'rocketcar'], ['pubg', 'ببجي', 'helmet'],
+    ['minecraft', 'ماينكرافت', 'cube'], ['gta', 'جي تي أي', 'star'], ['cod', 'كول أوف ديوتي', 'target'],
+    ['fc', 'إي إيه إف سي (فيفا)', 'ball'], ['story', 'ألعاب تختيم', 'medal'], ['nintendo', 'ماريو ونينتندو', 'mushroom'], ['mobile', 'ألعاب الجوال', 'phone']
+  ]],
+  ['geo', 'جغرافيا', [
+    ['flags', 'أعلام الدول', 'flag'], ['landmarks', 'معالم وأماكن', 'pyramid'], ['map', 'دول على الخريطة', 'map'],
+    ['capitals', 'عواصم', 'pin'], ['nature', 'جبال وأنهار وبحار', 'mountain']
   ]],
   ['saudi', 'السعودية والخليج', [
     ['cities', 'مدن ومناطق', 'pin'], ['past', 'تاريخ المملكة', 'scroll'], ['gulf', 'دول الخليج', 'flag'],
     ['food', 'أكلات شعبية', 'cup'], ['dialect', 'لهجات وكلمات', 'book'], ['places', 'أماكن سياحية', 'palm'],
     ['customs', 'عادات وتقاليد', 'tent'], ['famous', 'مشاهير', 'star'], ['brands', 'شركات ومحلات', 'bag'], ['events', 'مناسبات ومهرجانات', 'trophy']
+  ]],
+  ['sports', 'رياضة', [
+    ['nba', 'كرة السلة (إن بي إيه)', 'basketball'], ['f1', 'فورمولا 1', 'wheel'], ['ufc', 'يو إف سي والملاكمة', 'glove'], ['olympics', 'الأولمبياد', 'trophy']
   ]]
 ];
 module.exports = G.flatMap(([g, gname, subs]) =>
