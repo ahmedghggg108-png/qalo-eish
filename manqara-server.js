@@ -10,7 +10,7 @@ module.exports = function (io) {
   const nsp = io.of('/manqara');
   const rooms = {};
   const catIds = new Set(CATS.map(c => c.id));
-  const catList = CATS.map(c => ({ id: c.id, name: c.name }));
+  const catList = CATS.map(c => ({ id: c.id, name: c.name, group: c.group, icon: c.icon }));
 
   function makeCode() {
     const letters = 'ABCDEFGHJKLMNPQRSTUVWXYZ';
@@ -23,12 +23,12 @@ module.exports = function (io) {
 
   // ما يتفرج على اللاعبين ويتغير حسب كل واحد (you)
   function view(room, sid) {
-    const mk = t => room.players.filter(p => p.team === t).map(p => ({ id: p.id, name: p.name, you: p.id === sid }));
+    const mk = t => room.players.filter(p => p.team === t).map(p => ({ id: p.id, name: p.name, you: p.id === sid, captain: !!p.captain }));
     const me = room.players.find(p => p.id === sid);
     return {
       code: room.code,
       phase: room.phase,
-      host: { name: room.hostName, you: room.hostId === sid },
+      host: { name: room.hostName, you: room.hostId === sid, playing: room.players.some(p => p.id === room.hostId) },
       you: { host: room.hostId === sid, team: me ? me.team : null },
       teams: { blue: mk('blue'), red: mk('red') },
       picks: { blue: room.picks.blue.slice(), red: room.picks.red.slice() },
@@ -38,12 +38,18 @@ module.exports = function (io) {
     };
   }
   function push(room) {
-    [room.hostId].concat(room.players.map(p => p.id)).forEach(id => {
+    Array.from(new Set([room.hostId].concat(room.players.map(p => p.id)))).forEach(id => {
       const s = nsp.sockets.get(id);
       if (s) s.emit('state', view(room, id));
     });
   }
   function teamCount(room, t) { return room.players.filter(p => p.team === t).length; }
+  // أقل فريق عدد، أو null إذا الفريقين ممتلئين
+  function autoTeam(room) {
+    const b = teamCount(room, 'blue'), r = teamCount(room, 'red');
+    if (b >= TEAM_SIZE && r >= TEAM_SIZE) return null;
+    return b <= r ? (b < TEAM_SIZE ? 'blue' : 'red') : (r < TEAM_SIZE ? 'red' : 'blue');
+  }
 
   nsp.on('connection', socket => {
     const ctx = () => rooms[socket.data.code];
@@ -69,10 +75,8 @@ module.exports = function (io) {
       const room = rooms[code];
       if (!room) return fail(cb, 'الغرفة غير موجودة');
       if (room.phase !== 'lobby') return fail(cb, 'اللعبة بدأت');
-      // نحطه بالفريق الأقل عدد، وإذا الفريقين ممتلئين نرفض
-      const b = teamCount(room, 'blue'), r = teamCount(room, 'red');
-      if (b >= TEAM_SIZE && r >= TEAM_SIZE) return fail(cb, 'الغرفة ممتلئة (4 ضد 4)');
-      const team = b <= r ? (b < TEAM_SIZE ? 'blue' : 'red') : (r < TEAM_SIZE ? 'red' : 'blue');
+      const team = autoTeam(room);
+      if (!team) return fail(cb, 'الغرفة ممتلئة (4 ضد 4)');
       room.players.push({ id: socket.id, name: cleanName(data && data.name, 'لاعب'), team });
       socket.data.code = code;
       socket.join(code);
@@ -100,9 +104,8 @@ module.exports = function (io) {
       if (room.phase !== 'lobby') return fail(cb, 'اللعبة بدأت');
       const id = data && data.catId;
       if (!catIds.has(id)) return fail(cb, 'فئة غير موجودة');
-      let team;
-      if (socket.id === room.hostId) team = data && data.team;
-      else { const me = room.players.find(p => p.id === socket.id); team = me && me.team; }
+      if (socket.id !== room.hostId) return fail(cb, 'الكابتن بس يختار الفئات');
+      const team = data && data.team;
       if (TEAMS.indexOf(team) < 0) return fail(cb, 'اختر فريقك أول');
       const mine = room.picks[team], other = room.picks[team === 'blue' ? 'red' : 'blue'];
       const i = mine.indexOf(id);
@@ -112,6 +115,22 @@ module.exports = function (io) {
         if (mine.length >= PICKS_PER_TEAM) return fail(cb, 'فريقكم اختار ' + PICKS_PER_TEAM + ' فئات، شيل وحدة أول');
         mine.push(id);
       }
+      ok(cb); push(room);
+    });
+
+    // المقدم يصير كابتن (يلعب بفريق ويظل هو المتحكم) أو يرجع مقدم بس
+    socket.on('host-play', (data, cb) => {
+      const room = ctx(); if (!room) return fail(cb, 'ما أنت بغرفة');
+      if (socket.id !== room.hostId) return fail(cb, 'المقدم بس');
+      if (room.phase !== 'lobby') return fail(cb, 'اللعبة بدأت');
+      const i = room.players.findIndex(p => p.id === socket.id);
+      if (data && data.play) {
+        if (i < 0) {
+          const team = autoTeam(room);
+          if (!team) return fail(cb, 'الفريقين ممتلئين');
+          room.players.push({ id: socket.id, name: room.hostName, team, captain: true });
+        }
+      } else if (i >= 0) room.players.splice(i, 1);
       ok(cb); push(room);
     });
 
