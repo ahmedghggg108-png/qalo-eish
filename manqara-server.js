@@ -140,13 +140,18 @@ module.exports = function (io) {
       if (room.phase !== 'lobby') return fail(cb, 'اللعبة بدأت');
       if (room.picks.blue.length !== PICKS_PER_TEAM || room.picks.red.length !== PICKS_PER_TEAM)
         return fail(cb, 'لازم كل فريق يختار ' + PICKS_PER_TEAM + ' فئات');
-      room.phase = 'playing';
+      room.phase = 'countdown';   // عد تنازلي 3 2 1 عند الجميع، بعدها تبدأ اللعبة
       ok(cb); push(room);
+      room.timer = setTimeout(() => {
+        if (rooms[room.code] !== room) return;
+        room.phase = 'playing'; push(room);
+      }, 3600);
     });
 
     socket.on('disconnect', () => {
       const room = ctx(); if (!room) return;
       if (socket.id === room.hostId) {          // المقدم طلع = تنقفل الغرفة
+        clearTimeout(room.timer);
         nsp.to(room.code).emit('closed');
         delete rooms[room.code];
         return;
