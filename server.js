@@ -222,7 +222,7 @@ function broadcast(code) {
 }
 
 // ===== السكن (الشكل) =====
-const SKIN_DEFAULT = { color: '#ffffff', hat: 'none', glasses: 'none', mask: 'none', beard: 'none', shirt: 'none', pants: 'none', shoes: 'none', preset: 'none', extra: 'none' };
+const SKIN_DEFAULT = { color: '#ffffff', hat: 'none', glasses: 'none', mask: 'none', beard: 'none', shirt: 'none', jacket: 'none', tie: 'none', neck: 'none', extra: 'none' };
 
 function cleanSkin(s) {
   const out = Object.assign({}, SKIN_DEFAULT);
