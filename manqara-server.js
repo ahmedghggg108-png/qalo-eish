@@ -1,16 +1,63 @@
 // manqara-server.js — سيرفر لعبة منقرة (يشتغل جوّا server.js على مسار socket.io منفصل: /manqara)
 // الاستدعاء من server.js:  require('./manqara-server')(io);
+const fs = require('fs');
+const path = require('path');
 const CATS = require('./manqara-questions');
 
 const TEAM_SIZE = 4;       // أقصى عدد لاعبين بكل فريق
 const PICKS_PER_TEAM = 3;  // كل فريق يختار 3 فئات
 const TEAMS = ['blue', 'red'];   // blue = الفريق 1، red = الفريق 2
 
+const VALUES = [200, 200, 400, 400, 600, 600];
+const DUR = { think: 60000, steal: 10000 };   // دقيقة للفريق صاحب النوبة، ثم 10 ثواني للفريق الثاني
+const HIST_FILE = path.join(__dirname, 'manqara-history.json');   // القوائم اللي لعبها كل منشئ (ما تتكرر له)
+let hist = {};
+try { hist = JSON.parse(fs.readFileSync(HIST_FILE, 'utf8')) || {}; } catch (e) { hist = {}; }
+function saveHist() { try { fs.writeFileSync(HIST_FILE, JSON.stringify(hist)); } catch (e) {} }
+
 module.exports = function (io) {
   const nsp = io.of('/manqara');
   const rooms = {};
   const catIds = new Set(CATS.map(c => c.id));
+  const catById = {}; CATS.forEach(c => { catById[c.id] = c; });
   const catList = CATS.map(c => ({ id: c.id, name: c.name, group: c.group, icon: c.icon }));
+
+  // اختيار قائمة لم يلعبها هذا المنشئ من قبل (وإذا لعب الكل نبدأ الدورة من جديد)
+  function pickList(uid, catId) {
+    const lists = (catById[catId] && catById[catId].lists) || [];
+    if (!lists.length) return null;
+    let used = uid ? ((hist[uid] = hist[uid] || {})[catId] = hist[uid][catId] || []) : [];
+    let avail = lists.map((l, i) => i).filter(i => used.indexOf(i) < 0);
+    if (!avail.length) { used.length = 0; avail = lists.map((l, i) => i); }
+    const idx = avail[Math.floor(Math.random() * avail.length)];
+    used.push(idx);
+    if (uid) saveHist();
+    return lists[idx];
+  }
+  const colCat = (room, c) => c < PICKS_PER_TEAM ? room.picks.blue[c] : room.picks.red[c - PICKS_PER_TEAM];
+  function item(room, c, r) {
+    const list = room.game.lists[colCat(room, c)];
+    return (list && list[r]) || { v: VALUES[r], q: 'لم تُضف أسئلة لهذه الفئة بعد', a: '—' };
+  }
+  function arm(room, q) {   // يشغّل مؤقت المرحلة الحالية
+    clearTimeout(room.qtimer);
+    if (!DUR[q.stage]) { q.endsAt = null; return; }
+    q.endsAt = Date.now() + DUR[q.stage];
+    room.qtimer = setTimeout(() => {
+      if (rooms[room.code] !== room || room.game.q !== q) return;
+      q.stage = q.stage === 'think' ? 'steal' : 'timeup';
+      arm(room, q); push(room);
+    }, DUR[q.stage]);
+  }
+  function gameView(room, sid) {
+    const g = room.game, q = g.q; let qv = null;
+    if (q) {
+      const it = item(room, q.c, q.r);
+      qv = { c: q.c, r: q.r, stage: q.stage, endsAt: q.endsAt, team: q.team, value: VALUES[q.r], cat: colCat(room, q.c),
+        text: it.q, img: it.img || null, answer: (q.stage === 'answer' || sid === room.hostId) ? it.a : null };
+    }
+    return { scores: g.scores, used: g.used.slice(), turn: g.turn, q: qv, now: Date.now(), finished: g.used.length >= VALUES.length * PICKS_PER_TEAM * 2 };
+  }
 
   function makeCode() {
     const letters = 'ABCDEFGHJKLMNPQRSTUVWXYZ';
@@ -34,7 +81,8 @@ module.exports = function (io) {
       picks: { blue: room.picks.blue.slice(), red: room.picks.red.slice() },
       cats: catList,
       limits: { teamSize: TEAM_SIZE, picks: PICKS_PER_TEAM },
-      canStart: room.picks.blue.length === PICKS_PER_TEAM && room.picks.red.length === PICKS_PER_TEAM
+      canStart: room.picks.blue.length === PICKS_PER_TEAM && room.picks.red.length === PICKS_PER_TEAM,
+      game: room.game ? gameView(room, sid) : null
     };
   }
   function push(room) {
@@ -60,7 +108,7 @@ module.exports = function (io) {
       if (socket.data.code) return fail(cb, 'أنت داخل غرفة بالفعل');
       const code = makeCode();
       rooms[code] = {
-        code, phase: 'lobby', hostId: socket.id, hostName: cleanName(data && data.name, 'المقدم'),
+        code, phase: 'lobby', uid: /^[a-zA-Z0-9_-]{8,64}$/.test(String(data && data.uid)) ? data.uid : '', game: null, hostId: socket.id, hostName: cleanName(data && data.name, 'المقدم'),
         players: [], picks: { blue: [], red: [] }
       };
       socket.data.code = code;
@@ -140,6 +188,9 @@ module.exports = function (io) {
       if (room.phase !== 'lobby') return fail(cb, 'اللعبة بدأت');
       if (room.picks.blue.length !== PICKS_PER_TEAM || room.picks.red.length !== PICKS_PER_TEAM)
         return fail(cb, 'لازم كل فريق يختار ' + PICKS_PER_TEAM + ' فئات');
+      const lists = {};
+      room.picks.blue.concat(room.picks.red).forEach(id => { lists[id] = pickList(room.uid, id); });
+      room.game = { lists, scores: { blue: 0, red: 0 }, used: [], turn: 'blue', q: null };
       room.phase = 'countdown';   // عد تنازلي 3 2 1 عند الجميع، بعدها تبدأ اللعبة
       ok(cb); push(room);
       room.timer = setTimeout(() => {
@@ -148,10 +199,33 @@ module.exports = function (io) {
       }, 3600);
     });
 
+    // ===== أثناء اللعبة: المقدم/الكابتن بس اللي يتحكم =====
+    const live = () => { const room = ctx(); return room && room.phase === 'playing' && socket.id === room.hostId ? room : null; };
+    socket.on('open-q', (data, cb) => {
+      const room = live(); if (!room) return fail(cb, 'غير متاح');
+      const c = (data && data.c) | 0, r = (data && data.r) | 0, g = room.game;
+      if (c < 0 || c > 5 || r < 0 || r > 5 || g.q || g.used.indexOf(c + '-' + r) >= 0) return fail(cb, 'غير متاح');
+      g.q = { c, r, stage: 'think', team: g.turn, endsAt: null };
+      arm(room, g.q); ok(cb); push(room);
+    });
+    socket.on('show-answer', (data, cb) => {
+      const room = live(); if (!room || !room.game.q) return fail(cb, 'غير متاح');
+      room.game.q.stage = 'answer'; arm(room, room.game.q); ok(cb); push(room);
+    });
+    socket.on('award', (data, cb) => {
+      const room = live(), who = data && data.who;
+      if (!room || !room.game.q || room.game.q.stage !== 'answer' || ['none', 'blue', 'red'].indexOf(who) < 0) return fail(cb, 'غير متاح');
+      const g = room.game;
+      if (who !== 'none') g.scores[who] += VALUES[g.q.r];
+      g.used.push(g.q.c + '-' + g.q.r);
+      g.q = null; g.turn = g.turn === 'blue' ? 'red' : 'blue';
+      clearTimeout(room.qtimer); ok(cb); push(room);
+    });
+
     socket.on('disconnect', () => {
       const room = ctx(); if (!room) return;
       if (socket.id === room.hostId) {          // المقدم طلع = تنقفل الغرفة
-        clearTimeout(room.timer);
+        clearTimeout(room.timer); clearTimeout(room.qtimer);
         nsp.to(room.code).emit('closed');
         delete rooms[room.code];
         return;
