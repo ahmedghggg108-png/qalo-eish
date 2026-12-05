@@ -233,6 +233,12 @@ body.mobile #chat { bottom:calc(160px + env(safe-area-inset-bottom)); width:min(
   border:3px solid #6e3d20; border-radius:12px; padding:5px 12px; direction:rtl; }
 #chat.open #chatin { display:block; }
 #chatin:focus { outline:3px solid #fff; outline-offset:1px; }
+#exzoom { position:fixed; right:calc(16px + env(safe-area-inset-right)); bottom:calc(16px + env(safe-area-inset-bottom)); z-index:9;
+  font:700 17px "Cairo", Tahoma, Arial, sans-serif; color:#fff; background:rgba(140,82,48,.85); border:3px solid #f2b66b; border-radius:14px; padding:6px 16px; touch-action:manipulation; cursor:pointer; }
+body.mobile.explaining #tui, body.mobile.explaining #hud, body.mobile.explaining #hint2, body.mobile.explaining #roomBox,
+body.mobile.explaining #chat, body.mobile.explaining #menubtn, body.mobile.explaining #buzzBanner, body.mobile.explaining #hcard { display:none !important; }
+body.mobile.explaining #panelbtn { top:8px; opacity:.55; }
+#exctl { display:flex; gap:6px; justify-content:center; flex-wrap:wrap; margin:8px 0; }
 #chathint { font-size:12px; color:#fff; text-shadow:0 1px 2px #000; opacity:.75; padding-inline-start:4px; }
 body.mobile #chathint { display:none; }
 #chat.open #chathint { display:none; }
@@ -258,6 +264,7 @@ body.mobile #chathint { display:none; }
 </div>
 
 <button id="menubtn">☰ القائمة</button>
+<button id="exzoom" class="hide">🔍 قرّب الشاشة</button>
 
 <button id="panelbtn" class="hide">🎛️ لوحة التحكم</button>
 
@@ -323,6 +330,11 @@ body.mobile #chathint { display:none; }
     <div class="prow buzzrow">
       <button class="sm on" id="pexplain">🎬 شرح اللعبة (إطفاء اللمبات + جلوس الكل)</button>
     </div>
+    <div id="exctl" class="hide">
+      <button class="sm on" id="exback">⏪ رجّع 10 ثواني</button>
+      <button class="sm on" id="expause">⏸️ إيقاف مؤقت</button>
+      <button class="sm on" id="exfwd">⏩ قدّم 10 ثواني</button>
+    </div>
     <div class="prow buzzrow">
       <button class="sm on" id="pbuzzopen">🔔 فتح / إعادة الجرس</button>
       <button class="sm on" id="pbuzzclose">🔕 إغلاق الجرس</button>
@@ -375,59 +387,20 @@ body.mobile #chathint { display:none; }
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="/ready-skins.js?v=5"></script>
 <script src="/char3d.js?v=5"></script>
-<script>/* explain-inline-v3 */
-/* explain.js — شرح الطور على الشاشة الكبيرة (فيديو + صوت المتصفح العربي)
+<script>/* explain-inline-v4 */
+/* explain.js — شرح الطور على الشاشة الكبيرة (فيديو بمؤثراته، بدون صوت قراءة)
    الفيديو: qalo-esh.mp4 (1280×600 ومعه المؤثرات الصوتية) لازم يكون بنفس مجلد هذا الملف
-   لإضافة طور جديد: أضف مدخل داخل MODES بالشكل { name, video, narration: [[الثانية, النص]] } */
+   لإضافة طور جديد: أضف مدخل داخل MODES بالشكل { name, video } */
 (function () {
   var W = 1280, H = 600;
-  var NARRATE = true;   // خلها false إذا ما تبي صوت المتصفح يقرأ الشرح
+  var MODES = { family: { name: 'قالوا إيش؟', video: '/qalo-esh.mp4?v=1' } };
 
-  var MODES = { family: { name: 'قالوا إيش؟', video: '/qalo-esh.mp4?v=1', narration: [
-    [0.8, 'أهلاً فيكم في قالوا إيش'],
-    [5.4, 'فريقين يتنافسون: الأحمر والأزرق،  والمقدّم بالنص'],
-    [13.6, 'المقدّم يطرح سؤال: وش قالوا أغلب الناس؟'],
-    [17.6, 'أشهر 5 إجابات مخفية بالشاشة،  خمّنوها!'],
-    [21.3, 'أسرع واحد يدق الجرس يجاوب أول'],
-    [24.5, 'إذا إجابته غلط، المقدم يفتح الجرس مرة ثانية'],
-    [29.0, 'الإجابة الصح تنكشف وتنحسب لفريقك'],
-    [33.8, 'والدور يصير لفريقه عشان يكمّل'],
-    [38.2, 'الفريق يخمّن باقي الإجابات'],
-    [42.8, 'كل إجابة أشهر،  نقاطها أعلى'],
-    [47.4, 'الإجابة اللي مو موجودة بالشاشة تعتبر خطأ'],
-    [54.8, 'ثلاث أخطاء،  ويجي دور السرقة!'],
-    [59.7, 'الفريق الثاني عنده محاولة وحدة'],
-    [63.2, 'إذا جاب إجابة صح يسرق كل نقاط السؤال!'],
-    [69.8, 'وإذا السرقة فشلت، ما ياخذ النقاط'],
-    [74.8, 'أسئلة جديدة،  وأكثر فريق يجمع نقاط يفوز'],
-    [82.8, 'يلا نلعب']
-  ] } };
-
-  var S = { active: false, mode: null, opts: null, timer: null, video: null, line: 0, speaking: false, speakT0: 0, waiting: false, failedAt: 0, t0: 0 };
+  var S = { active: false, mode: null, opts: null, timer: null, video: null, paused: false, failedAt: 0, t0: 0 };
 
   function volume() { var v = S.opts && S.opts.getVolume ? S.opts.getVolume() : 1; return Math.max(0, Math.min(1, v)); }
 
-  function pickVoice() {
-    if (!window.speechSynthesis) return null;
-    var v = speechSynthesis.getVoices() || [];
-    return v.filter(function (x) { return /^ar[-_]SA/i.test(x.lang); })[0] || v.filter(function (x) { return /^ar/i.test(x.lang); })[0] || null;
-  }
-
-  function speak(text) {
-    var voice = pickVoice();
-    if (!NARRATE || !voice || volume() <= 0) return;
-    try {
-      speechSynthesis.cancel();
-      var u = new SpeechSynthesisUtterance(text);
-      u.voice = voice; u.lang = voice.lang; u.rate = 1.05; u.volume = volume();
-      u.onend = u.onerror = function () { if (S.utter === u) S.speaking = false; };
-      S.utter = u; S.speaking = true; S.speakT0 = performance.now();
-      speechSynthesis.speak(u);
-    } catch (e) { S.speaking = false; }
-  }
-
   // المتصفح أحياناً يمنع الصوت قبل ما يضغط اللاعب: نشغّل صامت ونرجّع الصوت مع أول ضغطة
-  function unmute() { if (S.video) { S.video.muted = false; if (S.active && !S.waiting && !S.video.ended) play(); } removeUnmute(); }
+  function unmute() { if (S.video) { S.video.muted = false; if (S.active && !S.paused && !S.video.ended) play(); } removeUnmute(); }
   function addUnmute() { addEventListener('pointerdown', unmute); addEventListener('keydown', unmute); }
   function removeUnmute() { removeEventListener('pointerdown', unmute); removeEventListener('keydown', unmute); }
 
@@ -436,6 +409,7 @@ body.mobile #chathint { display:none; }
     if (p && p.catch) p.catch(function (err) {
       if (S.video !== v || !err || err.name !== 'NotAllowedError') return;
       v.muted = true; addUnmute();
+      if (S.paused) return;
       var q = v.play(); if (q && q.catch) q.catch(function () {});
     });
   }
@@ -444,24 +418,26 @@ body.mobile #chathint { display:none; }
 
   function tick() {
     if (!S.active) return;
-    var v = S.video, list = MODES[S.mode].narration;
+    var v = S.video;
     if (S.failedAt) {
       if (performance.now() - S.failedAt > 15000) return finish(true);
     } else {
-      // لو الصوت علق ما نوقف الفيديو للأبد
-      if (S.speaking && performance.now() - S.speakT0 > 12000) S.speaking = false;
-      v.volume = volume() * (S.speaking ? 0.35 : 1);
-      var due = S.line < list.length && v.currentTime >= list[S.line][0];
-      if (due && S.speaking) {            // الفيديو ينتظر الجملة اللي قبل تخلص
-        if (!S.waiting) { S.waiting = true; v.pause(); }
-      } else {
-        if (due) speak(list[S.line++][1]);
-        if (S.waiting) { S.waiting = false; play(); }
-      }
-      if (v.ended && !S.speaking) return finish(true);
-      if (!v.currentTime && performance.now() - S.t0 > 20000) fail();
+      v.volume = volume();
+      if (v.ended && !S.paused) return finish(true);
+      if (!S.paused && !v.currentTime && performance.now() - S.t0 > 20000) fail();
     }
     if (S.opts && S.opts.redraw) S.opts.redraw();
+  }
+
+  // إيقاف مؤقت / تكملة / تقديم وترجيع
+  function control(paused, t) {
+    if (!S.active) return;
+    var v = S.video;
+    S.paused = !!paused; S.t0 = performance.now();
+    if (typeof t === 'number' && isFinite(t) && Math.abs(v.currentTime - t) > 0.5) {
+      try { v.currentTime = Math.max(0, Math.min(t, (v.duration || 92) - 0.3)); } catch (e) {}
+    }
+    if (S.paused) v.pause(); else play();
   }
 
   function finish(done) {
@@ -479,7 +455,7 @@ body.mobile #chathint { display:none; }
     v.onerror = function () { if (S.video === v) fail(); };
     v.src = m.video;
     S.active = true; S.mode = modeId; S.opts = opts || {}; S.video = v;
-    S.line = 0; S.speaking = false; S.waiting = false; S.failedAt = 0; S.t0 = performance.now();
+    S.paused = false; S.failedAt = 0; S.t0 = performance.now();
     v.volume = volume();
     play();
     S.timer = setInterval(tick, 33);
@@ -487,11 +463,10 @@ body.mobile #chathint { display:none; }
   }
 
   function stop() {
-    S.active = false; S.speaking = false; S.utter = null;
+    S.active = false; S.paused = false;
     if (S.timer) { clearInterval(S.timer); S.timer = null; }
     removeUnmute();
     if (S.video) { var v = S.video; S.video = null; try { v.pause(); v.removeAttribute('src'); v.load(); } catch (e) {} }
-    try { if (window.speechSynthesis) speechSynthesis.cancel(); } catch (e) {}
   }
 
   function message(c, text) {
@@ -519,9 +494,8 @@ body.mobile #chathint { display:none; }
     return true;
   }
 
-  if (window.speechSynthesis) { try { speechSynthesis.getVoices(); } catch (e) {} }
-
-  window.GameExplain = { modes: MODES, start: start, stop: stop, draw: draw, isActive: function () { return S.active; } };
+  window.GameExplain = { modes: MODES, start: start, stop: stop, draw: draw, isActive: function () { return S.active; },
+    control: control, isPaused: function () { return S.paused; }, time: function () { return S.video ? S.video.currentTime : 0; } };
 })();
 </script>
 <script>
@@ -1799,8 +1773,40 @@ body.mobile #chathint { display:none; }
   // ===== شرح الطور (إطفاء اللمبات + جلوس الكل + شاشة الشرح) =====
   var explaining = false;
   var pexplainBtn = document.getElementById('pexplain');
+  var exZoom = false, exZoomAmt = 0, exAck = null;
+  var exzoomBtn = document.getElementById('exzoom'), exctlEl = document.getElementById('exctl'), expauseBtn = document.getElementById('expause');
+  function exZoomLabel() { exzoomBtn.textContent = exZoom ? '↩️ رجوع' : '🔍 قرّب الشاشة'; }
+  function exUI(on) {
+    document.body.classList.toggle('explaining', on);
+    exzoomBtn.classList.toggle('hide', !(on && isMobile));
+    exctlEl.classList.toggle('hide', !on);
+    if (!on) exZoom = false;
+    exZoomLabel();
+    expauseBtn.textContent = '⏸️ إيقاف مؤقت';
+  }
+  exzoomBtn.addEventListener('click', function () { exZoom = !exZoom; exZoomLabel(); });
+  function exApply(paused, t) {
+    if (!window.GameExplain || !GameExplain.isActive()) return;
+    GameExplain.control(paused, t);
+    expauseBtn.textContent = paused ? '▶️ تكملة' : '⏸️ إيقاف مؤقت';
+  }
+  function exSend(paused, t) {
+    if (!window.GameExplain || !GameExplain.isActive()) return;
+    t = Math.max(0, t);
+    clearTimeout(exAck);
+    exAck = setTimeout(function () {   // السيرفر ما رد: نطبقها عندك بس
+      exApply(paused, t);
+      pmsg.textContent = '⚠️ انطبق عندك بس. أضف كود الإيقاف المؤقت في server.js';
+    }, 1500);
+    socket.emit('explain-ctl', { paused: paused, t: t }, function () { clearTimeout(exAck); pmsg.textContent = ''; });
+  }
+  socket.on('explain-ctl', function (d) { if (d) exApply(!!d.paused, Number(d.t)); });
+  expauseBtn.addEventListener('click', function () { exSend(!GameExplain.isPaused(), GameExplain.time()); });
+  document.getElementById('exback').addEventListener('click', function () { exSend(GameExplain.isPaused(), GameExplain.time() - 10); });
+  document.getElementById('exfwd').addEventListener('click', function () { exSend(GameExplain.isPaused(), GameExplain.time() + 10); });
   function explainEnded() {
     explaining = false;
+    exUI(false);
     setDim(0);
     pexplainBtn.textContent = '🎬 شرح اللعبة (إطفاء اللمبات + جلوس الكل)';
     drawScreen(demo);
@@ -1812,7 +1818,8 @@ body.mobile #chathint { display:none; }
       return explainEnded();
     }
     explaining = true;
-    pexplainBtn.textContent = '⏹ إيقاف الشرح';
+    pexplainBtn.textContent = '⏹ إلغاء الشرح والرجوع للوضع الطبيعي';
+    exUI(true);
     setDim(1);
     var id = d.seats && d.seats[socket.id];
     if (typeof id === 'number' && SEATS[id]) {
@@ -2684,6 +2691,21 @@ body.mobile #chathint { display:none; }
       var camZ = clamp(me.z + Math.cos(me.yaw) * d, -9, 27.6);
       camera.position.set(camX, 2.4 + me.y - me.pitch * 2.5, camZ);
       camera.lookAt(me.x, 1.5 + me.y, me.z);
+    }
+
+    // زر الجوال: تقريب الكاميرا على شاشة الشرح (مع حافة بسيطة من المسرح حولها)
+    exZoomAmt += clamp((exZoom && explaining ? 1 : 0) - exZoomAmt, -dt * 2.5, dt * 2.5);
+    if (exZoomAmt > 0.001) {
+      var ek = exZoomAmt * exZoomAmt * (3 - 2 * exZoomAmt);
+      var half = Math.tan(camera.fov * Math.PI / 360);
+      var dist = Math.max(6.1 / (2 * half * 0.86), 13 / (2 * half * camera.aspect * 0.88));
+      var fromQ = camera.quaternion.clone();
+      var fromP = camera.position.clone();
+      camera.position.set(0, STAGE_H + 5.2, -9.15 + dist);
+      camera.rotation.set(0, 0, 0);
+      var toQ = camera.quaternion.clone();
+      camera.position.lerpVectors(fromP, camera.position.clone(), ek);
+      camera.quaternion.copy(fromQ).slerp(toQ, ek);
     }
 
     updateTableLights(now);
