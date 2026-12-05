@@ -18,70 +18,9 @@
     },
     ball: function (g, r, c, x, y, z, o) { return K.add(g, new T.SphereGeometry(r, 24, 18), c, x, y, z, o); },
     cyl: function (g, rt, rb, h, c, x, y, z, o) { return K.add(g, new T.CylinderGeometry(rt, rb, h, 24, 1), c, x, y, z, o); },
-    box: function (g, w, h, d, c, x, y, z, o) { return K.add(g, new T.BoxGeometry(w, h, d), c, x, y, z, o); }
+    box: function (g, w, h, d, c, x, y, z, o) { return K.add(g, new T.BoxGeometry(w, h, d), c, x, y, z, o); },
+    shade: function (c, k) { return '#' + new T.Color(c).multiplyScalar(k).getHexString(); }
   };
-
-  function torsoGeo(grow) {
-    var pts = [[0.001, 0], [0.16, 0.02], [0.168, 0.12], [0.145, 0.3], [0.17, 0.45], [0.19, 0.55], [0.13, 0.61], [0.06, 0.65], [0.001, 0.66]]
-      .map(function (p) { return new T.Vector2(p[0] + (p[0] > 0.01 ? grow : 0), p[1]); });
-    return new T.LatheGeometry(pts, 28);
-  }
-  function limb(parent, len, r1, r2, color) {
-    var m = new T.Mesh(new T.CylinderGeometry(r1, r2, len, 20), K.mat(color));
-    m.position.y = -len / 2; parent.add(m); return m;
-  }
-
-  // ===== الشخصية الأساسية: مانيكان أبيض بدون وجه =====
-  function mannequin(look) {
-    var skin = look.color || '#ffffff';
-    var hasShirt = look.shirt && look.shirt !== 'none';
-    var hasPants = look.pants && look.pants !== 'none';
-    var hasShoes = look.shoes && look.shoes !== 'none';
-    var legC = hasPants ? look.pants : skin;
-    var g = new T.Group();
-
-    var pel = K.ball(g, 0.17, legC, 0, 0.93, 0); pel.scale.set(1.2, 0.85, 0.78);
-    var torso = new T.Group(); torso.position.y = 0.9; torso.scale.set(1.2, 1, 0.72); g.add(torso);
-    torso.add(new T.Mesh(torsoGeo(0), K.mat(skin)));
-    if (hasShirt) torso.add(new T.Mesh(torsoGeo(0.015), K.mat(look.shirt)));
-    K.cyl(g, 0.055, 0.065, 0.14, skin, 0, 1.58, 0);
-
-    var head = new T.Group(); head.position.y = 1.77; g.add(head);
-    var hs = K.ball(head, 0.2, skin, 0, 0, 0); hs.scale.y = 1.1;
-
-    var arms = [];
-    [-1, 1].forEach(function (s) {
-      var sh = new T.Group(); sh.position.set(s * 0.265, 1.44, 0); sh.rotation.z = s * 0.07; g.add(sh);
-      K.ball(sh, 0.062, hasShirt ? look.shirt : skin, 0, 0, 0);
-      limb(sh, 0.3, 0.05, 0.042, skin);
-      if (hasShirt) limb(sh, 0.17, 0.056, 0.052, look.shirt);
-      var el = new T.Group(); el.position.y = -0.3; el.rotation.x = -0.15; sh.add(el);
-      K.ball(el, 0.043, skin, 0, 0, 0);
-      limb(el, 0.27, 0.042, 0.034, skin);
-      var hand = K.ball(el, 0.05, skin, 0, -0.3, 0); hand.scale.set(0.9, 1.25, 0.8);
-      arms.push({ sh: sh, s: s });
-    });
-    [-1, 1].forEach(function (s) {
-      var hip = new T.Group(); hip.position.set(s * 0.105, 0.92, 0); g.add(hip);
-      K.ball(hip, 0.078, legC, 0, 0, 0);
-      limb(hip, 0.45, 0.075, 0.058, legC);
-      var kn = new T.Group(); kn.position.y = -0.45; hip.add(kn);
-      K.ball(kn, 0.058, legC, 0, 0, 0);
-      limb(kn, 0.42, 0.058, 0.042, legC);
-      var an = new T.Group(); an.position.y = -0.42; kn.add(an);
-      var ft = K.ball(an, hasShoes ? 0.068 : 0.06, hasShoes ? look.shoes : skin, 0, -0.01, 0.045);
-      ft.scale.set(1.1, 0.7, 2.1);
-    });
-
-    g.userData.head = { obj: head, r: 0.2, sy: 1.1 };
-    g.userData.tick = function (t) {
-      torso.scale.y = 1 + Math.sin(t * 1.8) * 0.008;
-      head.rotation.y = Math.sin(t * 0.7) * 0.15;
-      head.rotation.x = Math.sin(t * 1.1) * 0.03;
-      arms.forEach(function (a) { a.sh.rotation.x = Math.sin(t * 1.4 + (a.s > 0 ? 0 : 1.6)) * 0.05; });
-    };
-    return g;
-  }
 
   // ===== الإكسسوارات (تركب على أي راس: القبعة، النظارة، الكمامة، اللحية) =====
   function addAcc(head, look, r, sy) {
@@ -224,6 +163,14 @@
       }
       K.ball(E, r * 0.09, '#ffd84a', fx, fy, fz + r * 0.03, { rough: 0.6 });
     }
+    if (look.extra === 'bow') {
+      var bx = r * 0.35, by = top * 0.98, bz = r * 0.1, bcol = '#ff4f8b';
+      [-1, 1].forEach(function (s) {
+        var wing = new T.Mesh(new T.ConeGeometry(r * 0.2, r * 0.38, 4), K.mat(bcol, { rough: 0.5 }));
+        wing.rotation.z = s * Math.PI / 2; wing.position.set(bx + s * r * 0.19, by + r * 0.08, bz); E.add(wing);
+      });
+      K.ball(E, r * 0.09, '#d93573', bx, by + r * 0.08, bz, { rough: 0.5 });
+    }
     if (look.extra === 'antenna') {
       K.cyl(E, r * 0.02, r * 0.02, r * 0.5, '#555555', 0, top + r * 0.2, 0);
       K.ball(E, r * 0.08, '#ff5f5f', 0, top + r * 0.5, 0, { rough: 0.2 });
@@ -233,13 +180,12 @@
 
   // ===== بناء الشخصية (نستخدمه هنا وممكن نستخدمه بـ stage.html) =====
   window.buildAvatar = function (look) {
-    var skin = null;
-    if (look.preset && look.preset !== 'none') {
-      (window.READY_SKINS || []).forEach(function (s) { if (s.id === look.preset) skin = s; });
-    }
-    var g = null;
-    if (skin) { try { g = skin.build(look); } catch (e) { console.error('خطأ في السكن الجاهز:', e); } }
-    if (!g) g = mannequin(look);
+    // الشبح هو الشخصية الوحيدة في اللعبة
+    var ghost = null;
+    (window.READY_SKINS || []).forEach(function (s) { if (s.id === 'ghost') ghost = s; });
+    var g;
+    if (!ghost) { console.error('ready-skins.js ما انحمل: الشبح غير موجود'); return new T.Group(); }
+    g = ghost.build(look);
     var h = g.userData.head;
     if (h) { addAcc(h.obj, look, h.r, h.sy || 1); addExtra(h.obj, look, h.r, h.sy || 1); }
     return g;
@@ -331,50 +277,18 @@
   // ===== ربط الصفحة =====
   window.renderChar = rebuild;
 
-  // اللون الأبيض افتراضي + تبويب السكنات الجاهزة
-  var WHITES = ['#ffffff', '#e9e4dc', '#ffd6e0', '#cfe8ff', '#d9f2d9', '#e6d9ff', '#ffe9a8', '#bdbdbd'];
-  SKINS.splice.apply(SKINS, [0, SKINS.length].concat(WHITES));
-  DEFAULT_LOOK.color = '#ffffff'; DEFAULT_LOOK.shirt = 'none'; DEFAULT_LOOK.pants = 'none'; DEFAULT_LOOK.shoes = 'none'; DEFAULT_LOOK.preset = 'none';
-
-  function grp(k) { for (var q = 0; q < GROUPS.length; q++) if (GROUPS[q].key === k) return GROUPS[q]; }
-  function addOpts(k, arr) {
-    var gg = grp(k); if (!gg) return;
-    arr.forEach(function (o) { if (!gg.list.some(function (x) { return x[0] === o[0]; })) gg.list.push(o); });
-  }
-  addOpts('hat', [['crown', 'تاج'], ['wizard', 'ساحر'], ['party', 'حفلة']]);
-  addOpts('glasses', [['square', 'مربعة']]);
-  addOpts('beard', [['long', 'لحية طويلة'], ['goatee', 'سكسوكة']]);
-  DEFAULT_LOOK.extra = 'none';
-  if (typeof look.extra !== 'string') look.extra = 'none';
-  GROUPS.splice(GROUPS.length, 0, { key: 'extra', label: 'إضافات', ico: '✨', type: 'text',
-    list: [['none', 'بدون'], ['headphones', 'سماعة'], ['halo', 'هالة'], ['horns', 'قرون'], ['flower', 'زهرة'], ['antenna', 'هوائي']] });
-
-  for (var i = GROUPS.length - 1; i >= 0; i--) if (GROUPS[i].key === 'preset') GROUPS.splice(i, 1);
-  var presetList = [['none', 'أبيض (الأساسي)']];
-  window.READY_SKINS = (window.READY_SKINS || []).filter(function (s) { return s.id !== 'bear'; });
-  window.READY_SKINS.forEach(function (s) { presetList.push([s.id, s.name]); });
-  if (presetList.length === 1) { console.warn('ready-skins.js ما انحمل'); presetList.push(['__missing', '⚠ ready-skins.js ما انحمل']); }
-  GROUPS.push({ key: 'preset', label: 'جاهزة', ico: '⛄', type: 'text', list: presetList });
+  DEFAULT_LOOK.extra = DEFAULT_LOOK.extra || 'none';
 
   try {
-    if (!localStorage.getItem('look3d_v1')) {            // أول مرة: نبدأ بالمانيكان الأبيض
-      look = Object.assign({}, DEFAULT_LOOK);
-      localStorage.setItem('look3d_v1', '1');
-    } else {
-      var sv = JSON.parse(localStorage.getItem('look') || 'null');
-      look.preset = (sv && typeof sv.preset === 'string') ? sv.preset : 'none';
-      look.extra = (sv && typeof sv.extra === 'string') ? sv.extra : 'none';
-    }
+    var sv = JSON.parse(localStorage.getItem('look') || 'null');
+    look.extra = (sv && typeof sv.extra === 'string') ? sv.extra : 'none';
   } catch (e) {}
-  if (typeof look.preset !== 'string') look.preset = 'none';
   if (typeof look.extra !== 'string') look.extra = 'none';
-  if (look.preset !== 'none' && !window.READY_SKINS.some(function (s) { return s.id === look.preset; })) look.preset = 'none';
 
-  // زر عشوائي يرجّعك للمانيكان عشان يبان التغيير
+  // زر عشوائي: يضيف إضافة عشوائية للشبح
   var rb = document.getElementById('rand-btn');
   if (rb) rb.addEventListener('click', function () {
-    look.preset = 'none';
-    var ex = ['none', 'none', 'headphones', 'halo', 'horns', 'flower', 'antenna'];
+    var ex = ['none', 'none', 'headphones', 'halo', 'horns', 'flower', 'bow', 'antenna'];
     look.extra = ex[Math.floor(Math.random() * ex.length)];
   }, true);
 
