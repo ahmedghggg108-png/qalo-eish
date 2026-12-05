@@ -5,8 +5,11 @@
 const G = [
   ['general', 'أسئلة عامة', [
     ['history', 'تاريخ', 'column'], ['science', 'علوم', 'flask'], ['space', 'الفضاء والكواكب', 'planet'],
-    ['animals', 'حيوانات', 'paw'], ['arabic', 'لغة عربية', 'book'], ['proverbs', 'أمثال وحكم', 'scroll'],
-    ['tech', 'تقنية', 'laptop'], ['food', 'أكل ومطاعم', 'burger'], ['cars', 'سيارات', 'car'], ['riddles', 'ألغاز وذكاء', 'bulb']
+    ['body', 'جسم الإنسان', 'heart'], ['inventions', 'اختراعات واكتشافات', 'gear'], ['records', 'الأكبر والأطول والأسرع', 'medal'],
+    ['economy', 'اقتصاد ومال', 'coin'], ['arabic', 'لغة عربية', 'book'], ['proverbs', 'أكمل المثل', 'scroll'],
+    ['tech', 'تقنية', 'laptop'], ['riddles', 'ألغاز وذكاء', 'bulb'],
+    ['logo_super', 'شعارات سوبرماركت', 'cart'], ['logo_clubs', 'شعارات أندية', 'shield'], ['logo_food', 'شعارات مطاعم وكافيهات', 'cup'],
+    ['logo_cars', 'شعارات سيارات', 'wheel'], ['logo_tech', 'شعارات تطبيقات وشركات', 'phone'], ['logo_brands', 'شعارات ماركات', 'bag']
   ]],
   ['din', 'الدين', [
     ['quran', 'آيات من القرآن', 'quran'], ['hadith', 'أحاديث', 'pen'], ['general', 'عامة', 'crescent']
@@ -18,9 +21,9 @@ const G = [
     ['messi', 'مسيرة ميسي', 'jersey10'], ['ronaldo', 'مسيرة كريستيانو', 'jersey7'],
     ['coaches', 'مدربين', 'whistle'], ['stadiums', 'ملاعب', 'stadium'], ['records', 'أرقام قياسية', 'target'], ['transfers', 'انتقالات', 'arrows']
   ]],
-  ['movies', 'أفلام ومسلسلات', [
-    ['foreign', 'أفلام أجنبية', 'clap'], ['arab', 'أفلام عربية', 'camera'], ['anime', 'أنمي', 'face'], ['cartoon', 'كرتون', 'face'],
-    ['actors', 'ممثلين', 'person'], ['comedy', 'كوميديا', 'mask'], ['horror', 'رعب', 'ghost'], ['songs', 'أغاني وفنانين', 'mic']
+  ['movies', 'أفلام', [
+    ['foreign', 'أفلام أجنبية', 'clap'], ['arab', 'أفلام عربية', 'camera'], ['anime', 'أنمي', 'face'], ['cartoon', 'كرتون الطفولة', 'face'],
+    ['actors', 'ممثلين', 'person'], ['emoji', 'خمّن الفيلم بالإيموجي', 'emoji'], ['quotes', 'عبارات مشهورة', 'quotes'], ['oscars', 'الأوسكار', 'oscar']
   ]],
   ['series', 'مسلسلات', [
     ['general', 'عامة', 'tv'], ['brba', 'بريكنغ باد', 'brba'], ['got', 'لعبة العروش', 'throne'], ['friends', 'فريندز', 'couch'],
@@ -34,7 +37,7 @@ const G = [
   ]],
   ['geo', 'جغرافيا', [
     ['flags', 'أعلام الدول', 'flag'], ['landmarks', 'معالم وأماكن', 'pyramid'], ['map', 'دول على الخريطة', 'map'],
-    ['capitals', 'عواصم', 'pin'], ['nature', 'جبال وأنهار وبحار', 'mountain']
+    ['capitals', 'عواصم', 'pin'], ['currency', 'عملات ولغات', 'coin']
   ]],
   ['saudi', 'السعودية والخليج', [
     ['cities', 'مدن ومناطق', 'pin'], ['past', 'تاريخ المملكة', 'scroll'], ['gulf', 'دول الخليج', 'flag'],
