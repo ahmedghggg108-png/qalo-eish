@@ -58,7 +58,11 @@ body { position:fixed; inset:0; width:100%; font-family:"Cairo", Tahoma, Arial, 
 .tab { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:0; padding:6px 4px;
   font:700 17px "Cairo", Tahoma, Arial, sans-serif; color:#fff; background:#8c5230; border:3px solid #6e3d20; border-radius:14px; cursor:pointer;
   box-shadow:inset 0 -4px 0 rgba(0,0,0,.14); transition:background .15s, transform .1s; }
-.tab .ico { font-size:26px; line-height:1.2; }
+.tab .ico { display:flex; height:34px; align-items:center; }
+.tab .ico svg { width:30px; height:30px; }
+.opts-sep { flex-basis:100%; height:0; }
+.swatch.custom { position:relative; overflow:hidden; cursor:pointer; background:conic-gradient(#f55,#fc3,#6d4,#3cf,#96f,#f5a,#f55); }
+.swatch.custom input { position:absolute; inset:-8px; width:200%; height:200%; opacity:0; cursor:pointer; }
 .tab:hover { background:#9c5e38; }
 .tab:active { transform:translateY(2px); }
 .tab.active { background:#fff8ee; color:var(--ink); border-color:#fff; }
@@ -102,7 +106,7 @@ body.tland .menu-btn { height:84px; font-size:32px; }
 body.tland .menu-btn.back { padding:8px 22px; margin-top:6px; font-size:28px; }
 body.tland .tabs { gap:6px; margin-bottom:8px; }
 body.tland .tab { font-size:20px; padding:4px 2px; }
-body.tland .tab .ico { font-size:28px; }
+body.tland .tab .ico svg { width:32px; height:32px; }
 body.tland .opts { min-height:110px; padding:12px; gap:10px; margin-bottom:8px; }
 body.tland .swatch { width:60px; height:60px; }
 body.tland .chip { font-size:26px; padding:8px 22px; }
@@ -229,7 +233,7 @@ body.portrait .mode .name { height:140px; font-size:72px; }
     </section>
 
     <section class="screen" id="screen-play">
-      <h2 class="screen-title">فاميلي فيود</h2>
+      <h2 class="screen-title">قالوا إيش؟</h2>
       <input class="field" id="name-input" maxlength="20" placeholder="اسمك" autocomplete="off">
       <button class="menu-btn back" id="create-btn"><span>إنشاء غرفة</span></button>
       <p class="divider">أو ادخل بكود</p>
@@ -244,8 +248,8 @@ body.portrait .mode .name { height:140px; font-size:72px; }
       <div class="tabs" id="tabs"></div>
       <div class="opts" id="swatches"></div>
       <div class="skin-actions">
-        <button class="menu-btn back" id="rand-btn"><span>🎲 عشوائي</span></button>
-        <button class="menu-btn back" id="reset-btn"><span>↺ إعادة</span></button>
+        <button class="menu-btn back" id="rand-btn"><span id="dice-lbl">عشوائي</span></button>
+        <button class="menu-btn back" id="reset-btn"><span id="reset-lbl">إعادة</span></button>
       </div>
       <button class="menu-btn back" data-go="home"><span>رجوع</span></button>
     </section>
@@ -268,7 +272,7 @@ body.portrait .mode .name { height:140px; font-size:72px; }
     <h2 class="modes-title">الأطوار</h2>
     <div class="track" id="track">
 <!-- لإضافة طور جديد: انسخ زر وحطه تحت آخر واحد، ويطلع على اليسار -->
-<button class="mode" data-mode="feud"><span class="pic"><svg viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true"><rect x="3" y="10" width="1.04" height="1.04" fill="#0d0705"/><rect x="8" y="0" width="1.04" height="1.04" fill="#0d0705"/><rect x="5" y="13" width="1.04" height="1.04" fill="#0d0705"/><rect x="9" y="5" width="1.04" height="1.04" fill="#0d0705"/><rect x="10" y="0" width="1.04" height="1.04" fill="#0d0705"/><rect x="10" y="6" width="1.04" height="1.04" fill="#0d0705"/><rect x="8" y="6" width="1.04" height="1.04" fill="#0d0705"/><rect x="11" y="5" width="1.04" height="1.04" fill="#0d0705"/><rect x="15" y="2" width="1.04" height="1.04" fill="#0d0705"/><rect x="2" y="14" width="1.04" height="1.04" fill="#0d0705"/><rect x="15" y="5" width="1.04" height="1.04" fill="#0d0705"/><rect x="7" y="1" width="1.04" height="1.04" fill="#0d0705"/><rect x="7" y="7" width="1.04" height="1.04" fill="#0d0705"/><rect x="6" y="8" width="1.04" height="1.04" fill="#0d0705"/><rect x="12" y="0" width="1.04" height="1.04" fill="#0d0705"/><rect x="14" y="0" width="1.04" height="1.04" fill="#0d0705"/><rect x="12" y="6" width="1.04" height="1.04" fill="#0d0705"/><rect x="4" y="14" width="1.04" height="1.04" fill="#0d0705"/><rect x="5" y="9" width="1.04" height="1.04" fill="#0d0705"/><rect x="8" y="2" width="1.04" height="1.04" fill="#0d0705"/><rect x="9" y="7" width="1.04" height="1.04" fill="#0d0705"/><rect x="5" y="12" width="1.04" height="1.04" fill="#0d0705"/><rect x="3" y="15" width="1.04" height="1.04" fill="#0d0705"/><rect x="8" y="8" width="1.04" height="1.04" fill="#0d0705"/><rect x="13" y="7" width="1.04" height="1.04" fill="#0d0705"/><rect x="15" y="4" width="1.04" height="1.04" fill="#0d0705"/><rect x="1" y="11" width="1.04" height="1.04" fill="#0d0705"/><rect x="2" y="10" width="1.04" height="1.04" fill="#0d0705"/><rect x="15" y="1" width="1.04" height="1.04" fill="#0d0705"/><rect x="15" y="7" width="1.04" height="1.04" fill="#0d0705"/><rect x="7" y="9" width="1.04" height="1.04" fill="#0d0705"/><rect x="6" y="10" width="1.04" height="1.04" fill="#0d0705"/><rect x="4" y="10" width="1.04" height="1.04" fill="#0d0705"/><rect x="9" y="0" width="1.04" height="1.04" fill="#0d0705"/><rect x="14" y="8" width="1.04" height="1.04" fill="#0d0705"/><rect x="5" y="11" width="1.04" height="1.04" fill="#0d0705"/><rect x="9" y="3" width="1.04" height="1.04" fill="#0d0705"/><rect x="11" y="0" width="1.04" height="1.04" fill="#0d0705"/><rect x="10" y="4" width="1.04" height="1.04" fill="#0d0705"/><rect x="13" y="0" width="1.04" height="1.04" fill="#0d0705"/><rect x="0" y="12" width="1.04" height="1.04" fill="#0d0705"/><rect x="15" y="6" width="1.04" height="1.04" fill="#0d0705"/><rect x="1" y="13" width="1.04" height="1.04" fill="#0d0705"/><rect x="13" y="6" width="1.04" height="1.04" fill="#0d0705"/><rect x="15" y="3" width="1.04" height="1.04" fill="#0d0705"/><rect x="4" y="11" width="1.04" height="1.04" fill="#9a5a2c"/><rect x="5" y="10" width="1.04" height="1.04" fill="#9a5a2c"/><rect x="6" y="9" width="1.04" height="1.04" fill="#9a5a2c"/><rect x="7" y="8" width="1.04" height="1.04" fill="#9a5a2c"/><rect x="8" y="7" width="1.04" height="1.04" fill="#9a5a2c"/><rect x="9" y="6" width="1.04" height="1.04" fill="#9a5a2c"/><rect x="10" y="5" width="1.04" height="1.04" fill="#9a5a2c"/><rect x="11" y="4" width="1.04" height="1.04" fill="#9a5a2c"/><rect x="8" y="1" width="1.04" height="1.04" fill="#cfd6dc"/><rect x="9" y="1" width="1.04" height="1.04" fill="#cfd6dc"/><rect x="10" y="1" width="1.04" height="1.04" fill="#cfd6dc"/><rect x="11" y="1" width="1.04" height="1.04" fill="#cfd6dc"/><rect x="12" y="1" width="1.04" height="1.04" fill="#cfd6dc"/><rect x="13" y="1" width="1.04" height="1.04" fill="#cfd6dc"/><rect x="14" y="1" width="1.04" height="1.04" fill="#cfd6dc"/><rect x="9" y="2" width="1.04" height="1.04" fill="#cfd6dc"/><rect x="10" y="2" width="1.04" height="1.04" fill="#cfd6dc"/><rect x="11" y="2" width="1.04" height="1.04" fill="#cfd6dc"/><rect x="12" y="2" width="1.04" height="1.04" fill="#cfd6dc"/><rect x="13" y="2" width="1.04" height="1.04" fill="#ffffff"/><rect x="14" y="2" width="1.04" height="1.04" fill="#cfd6dc"/><rect x="10" y="3" width="1.04" height="1.04" fill="#cfd6dc"/><rect x="11" y="3" width="1.04" height="1.04" fill="#cfd6dc"/><rect x="12" y="3" width="1.04" height="1.04" fill="#9a5a2c"/><rect x="13" y="3" width="1.04" height="1.04" fill="#cfd6dc"/><rect x="14" y="3" width="1.04" height="1.04" fill="#cfd6dc"/><rect x="12" y="4" width="1.04" height="1.04" fill="#cfd6dc"/><rect x="13" y="4" width="1.04" height="1.04" fill="#cfd6dc"/><rect x="14" y="4" width="1.04" height="1.04" fill="#cfd6dc"/><rect x="12" y="5" width="1.04" height="1.04" fill="#cfd6dc"/><rect x="13" y="5" width="1.04" height="1.04" fill="#cfd6dc"/><rect x="14" y="5" width="1.04" height="1.04" fill="#cfd6dc"/><rect x="14" y="6" width="1.04" height="1.04" fill="#cfd6dc"/><rect x="14" y="7" width="1.04" height="1.04" fill="#cfd6dc"/><rect x="2" y="11" width="1.04" height="1.04" fill="#e0574a"/><rect x="3" y="11" width="1.04" height="1.04" fill="#e0574a"/><rect x="4" y="12" width="1.04" height="1.04" fill="#e0574a"/><rect x="4" y="13" width="1.04" height="1.04" fill="#e0574a"/><rect x="1" y="12" width="1.04" height="1.04" fill="#e0574a"/><rect x="2" y="12" width="1.04" height="1.04" fill="#e0574a"/><rect x="3" y="13" width="1.04" height="1.04" fill="#e0574a"/><rect x="3" y="14" width="1.04" height="1.04" fill="#e0574a"/><rect x="3" y="12" width="1.04" height="1.04" fill="#9a5a2c"/><rect x="2" y="13" width="1.04" height="1.04" fill="#9a5a2c"/></svg></span><span class="name">فاميلي فيود</span></button>
+<button class="mode" data-mode="feud"><span class="pic"><svg viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true"><rect x="3" y="10" width="1.04" height="1.04" fill="#0d0705"/><rect x="8" y="0" width="1.04" height="1.04" fill="#0d0705"/><rect x="5" y="13" width="1.04" height="1.04" fill="#0d0705"/><rect x="9" y="5" width="1.04" height="1.04" fill="#0d0705"/><rect x="10" y="0" width="1.04" height="1.04" fill="#0d0705"/><rect x="10" y="6" width="1.04" height="1.04" fill="#0d0705"/><rect x="8" y="6" width="1.04" height="1.04" fill="#0d0705"/><rect x="11" y="5" width="1.04" height="1.04" fill="#0d0705"/><rect x="15" y="2" width="1.04" height="1.04" fill="#0d0705"/><rect x="2" y="14" width="1.04" height="1.04" fill="#0d0705"/><rect x="15" y="5" width="1.04" height="1.04" fill="#0d0705"/><rect x="7" y="1" width="1.04" height="1.04" fill="#0d0705"/><rect x="7" y="7" width="1.04" height="1.04" fill="#0d0705"/><rect x="6" y="8" width="1.04" height="1.04" fill="#0d0705"/><rect x="12" y="0" width="1.04" height="1.04" fill="#0d0705"/><rect x="14" y="0" width="1.04" height="1.04" fill="#0d0705"/><rect x="12" y="6" width="1.04" height="1.04" fill="#0d0705"/><rect x="4" y="14" width="1.04" height="1.04" fill="#0d0705"/><rect x="5" y="9" width="1.04" height="1.04" fill="#0d0705"/><rect x="8" y="2" width="1.04" height="1.04" fill="#0d0705"/><rect x="9" y="7" width="1.04" height="1.04" fill="#0d0705"/><rect x="5" y="12" width="1.04" height="1.04" fill="#0d0705"/><rect x="3" y="15" width="1.04" height="1.04" fill="#0d0705"/><rect x="8" y="8" width="1.04" height="1.04" fill="#0d0705"/><rect x="13" y="7" width="1.04" height="1.04" fill="#0d0705"/><rect x="15" y="4" width="1.04" height="1.04" fill="#0d0705"/><rect x="1" y="11" width="1.04" height="1.04" fill="#0d0705"/><rect x="2" y="10" width="1.04" height="1.04" fill="#0d0705"/><rect x="15" y="1" width="1.04" height="1.04" fill="#0d0705"/><rect x="15" y="7" width="1.04" height="1.04" fill="#0d0705"/><rect x="7" y="9" width="1.04" height="1.04" fill="#0d0705"/><rect x="6" y="10" width="1.04" height="1.04" fill="#0d0705"/><rect x="4" y="10" width="1.04" height="1.04" fill="#0d0705"/><rect x="9" y="0" width="1.04" height="1.04" fill="#0d0705"/><rect x="14" y="8" width="1.04" height="1.04" fill="#0d0705"/><rect x="5" y="11" width="1.04" height="1.04" fill="#0d0705"/><rect x="9" y="3" width="1.04" height="1.04" fill="#0d0705"/><rect x="11" y="0" width="1.04" height="1.04" fill="#0d0705"/><rect x="10" y="4" width="1.04" height="1.04" fill="#0d0705"/><rect x="13" y="0" width="1.04" height="1.04" fill="#0d0705"/><rect x="0" y="12" width="1.04" height="1.04" fill="#0d0705"/><rect x="15" y="6" width="1.04" height="1.04" fill="#0d0705"/><rect x="1" y="13" width="1.04" height="1.04" fill="#0d0705"/><rect x="13" y="6" width="1.04" height="1.04" fill="#0d0705"/><rect x="15" y="3" width="1.04" height="1.04" fill="#0d0705"/><rect x="4" y="11" width="1.04" height="1.04" fill="#9a5a2c"/><rect x="5" y="10" width="1.04" height="1.04" fill="#9a5a2c"/><rect x="6" y="9" width="1.04" height="1.04" fill="#9a5a2c"/><rect x="7" y="8" width="1.04" height="1.04" fill="#9a5a2c"/><rect x="8" y="7" width="1.04" height="1.04" fill="#9a5a2c"/><rect x="9" y="6" width="1.04" height="1.04" fill="#9a5a2c"/><rect x="10" y="5" width="1.04" height="1.04" fill="#9a5a2c"/><rect x="11" y="4" width="1.04" height="1.04" fill="#9a5a2c"/><rect x="8" y="1" width="1.04" height="1.04" fill="#cfd6dc"/><rect x="9" y="1" width="1.04" height="1.04" fill="#cfd6dc"/><rect x="10" y="1" width="1.04" height="1.04" fill="#cfd6dc"/><rect x="11" y="1" width="1.04" height="1.04" fill="#cfd6dc"/><rect x="12" y="1" width="1.04" height="1.04" fill="#cfd6dc"/><rect x="13" y="1" width="1.04" height="1.04" fill="#cfd6dc"/><rect x="14" y="1" width="1.04" height="1.04" fill="#cfd6dc"/><rect x="9" y="2" width="1.04" height="1.04" fill="#cfd6dc"/><rect x="10" y="2" width="1.04" height="1.04" fill="#cfd6dc"/><rect x="11" y="2" width="1.04" height="1.04" fill="#cfd6dc"/><rect x="12" y="2" width="1.04" height="1.04" fill="#cfd6dc"/><rect x="13" y="2" width="1.04" height="1.04" fill="#ffffff"/><rect x="14" y="2" width="1.04" height="1.04" fill="#cfd6dc"/><rect x="10" y="3" width="1.04" height="1.04" fill="#cfd6dc"/><rect x="11" y="3" width="1.04" height="1.04" fill="#cfd6dc"/><rect x="12" y="3" width="1.04" height="1.04" fill="#9a5a2c"/><rect x="13" y="3" width="1.04" height="1.04" fill="#cfd6dc"/><rect x="14" y="3" width="1.04" height="1.04" fill="#cfd6dc"/><rect x="12" y="4" width="1.04" height="1.04" fill="#cfd6dc"/><rect x="13" y="4" width="1.04" height="1.04" fill="#cfd6dc"/><rect x="14" y="4" width="1.04" height="1.04" fill="#cfd6dc"/><rect x="12" y="5" width="1.04" height="1.04" fill="#cfd6dc"/><rect x="13" y="5" width="1.04" height="1.04" fill="#cfd6dc"/><rect x="14" y="5" width="1.04" height="1.04" fill="#cfd6dc"/><rect x="14" y="6" width="1.04" height="1.04" fill="#cfd6dc"/><rect x="14" y="7" width="1.04" height="1.04" fill="#cfd6dc"/><rect x="2" y="11" width="1.04" height="1.04" fill="#e0574a"/><rect x="3" y="11" width="1.04" height="1.04" fill="#e0574a"/><rect x="4" y="12" width="1.04" height="1.04" fill="#e0574a"/><rect x="4" y="13" width="1.04" height="1.04" fill="#e0574a"/><rect x="1" y="12" width="1.04" height="1.04" fill="#e0574a"/><rect x="2" y="12" width="1.04" height="1.04" fill="#e0574a"/><rect x="3" y="13" width="1.04" height="1.04" fill="#e0574a"/><rect x="3" y="14" width="1.04" height="1.04" fill="#e0574a"/><rect x="3" y="12" width="1.04" height="1.04" fill="#9a5a2c"/><rect x="2" y="13" width="1.04" height="1.04" fill="#9a5a2c"/></svg></span><span class="name">قالوا إيش؟</span></button>
 <button class="mode" data-mode="peck"><span class="pic"><svg viewBox="0 0 200 200" aria-hidden="true"><g stroke="#0d0705" stroke-width="6" stroke-linejoin="round" stroke-linecap="round">
 <path d="M18 168 H182 M122 168 L140 182" fill="none"/>
 <path d="M62 166 Q58 128 78 110 Q66 96 66 70 Q68 30 104 30 Q136 32 138 62 Q138 88 112 96 Q112 108 128 122 Q150 150 128 166 Z" fill="#ffc226"/>
@@ -374,27 +378,33 @@ document.addEventListener('click', function (e) {
   }
 });
 
-var SKINS = ['#ffffff', '#f3e6d3', '#ffd6e0', '#cfe8ff', '#d9f2d9', '#e6d9ff', '#ffe9a8', '#cfcfcf'];
+var SKINS = ['#ffffff', '#e9e4dc', '#ffd6e0', '#cfe8ff', '#d9f2d9', '#e6d9ff', '#ffe9a8', '#bdbdbd', '#ff8fb1', '#7ec8ff', '#7ed957', '#b48cff', '#ffb347', '#444444'];
 var SHIRTS = ['#e0574a', '#4a7fe0', '#2f9e6b', '#f2c230', '#7b4fd6', '#222222', '#f4f4f4', '#ff8fb1'];
-var PANTS = ['#2b3a67', '#3b3b3b', '#8b5a2b', '#1f6f5c', '#a33b3b', '#d8d2c4', '#5b6b7a', '#000000'];
-var SHOES = ['#222222', '#f4f4f4', '#e0574a', '#4a7fe0', '#8b5a2b', '#f2c230'];
+var JACKETS = ['#222222', '#2b3a67', '#4a4a4a', '#5b3a29', '#7a1f2b', '#1f4d3a', '#d8d2c4', '#6b4fa0'];
 
+var RED_TIE = '#d63b3b';
+// الجروب اللي فيه parts = أقسام متعددة بنفس التبويب (كل قسم له مفتاحه، وتقدر تجمعها مع بعض)
 var GROUPS = [
-  { key:'color', label:'اللون', ico:'🎨', type:'color', list:SKINS },
-  { key:'hat', label:'قبعة', ico:'🧢', type:'text', list:[['none','بدون'],['cap','كاب'],['top','طويلة'],['beanie','طاقية']] },
-  { key:'glasses', label:'نظارة', ico:'🕶️', type:'text', list:[['none','بدون'],['sun','شمسية'],['round','دائرية']] },
-  { key:'mask', label:'كمامة', ico:'😷', type:'text', list:[['none','بدون'],['on','كمامة']] },
-  { key:'beard', label:'الوجه', ico:'🧔', type:'text', list:[['none','بدون'],['beard','لحية'],['mustache','شنب']] },
-  { key:'shirt', label:'تيشيرت', ico:'👕', type:'color', list:['none'].concat(SHIRTS) },
-  { key:'pants', label:'سروال', ico:'👖', type:'color', list:['none'].concat(PANTS) },
-  { key:'shoes', label:'حذاء', ico:'👟', type:'color', list:['none'].concat(SHOES) },
-  { key:'preset', label:'جاهزة', ico:'⛄', type:'text', list:[['none','دمية'],['snowman','رجل ثلجي']] }
+  { key:'color', label:'اللون', type:'color', list:SKINS },
+  { key:'hat', label:'قبعة', type:'text', list:[['none','بدون'],['cap','كاب'],['top','طويلة'],['beanie','طاقية'],['crown','تاج'],['wizard','ساحر'],['party','حفلة']] },
+  { key:'face', label:'الوجه', type:'text', parts:[
+    { key:'glasses', list:[['sun','شمسية'],['round','دائرية'],['square','مربعة']] },
+    { key:'mask', list:[['on','كمامة']] },
+    { key:'beard', list:[['beard','لحية'],['long','لحية طويلة'],['goatee','سكسوكة'],['mustache','شنب']] }
+  ] },
+  { key:'shirt', label:'تيشيرت', type:'color', list:['none'].concat(SHIRTS) },
+  { key:'jacket', label:'بدلة', type:'color', list:['none'].concat(JACKETS) },
+  { key:'extras', label:'إضافات', type:'text', parts:[
+    { key:'extra', list:[['headphones','سماعة'],['halo','هالة'],['horns','قرون'],['flower','زهرة'],['bow','فيونكة'],['antenna','هوائي']] },
+    { key:'neck', list:[['chain','قلادة ذهبية']] },
+    { key:'tie', list:[[RED_TIE,'كرافتة حمراء']] }
+  ] }
 ];
 
-// الدمية الافتراضية: بيضاء سادة بدون ملابس
+// الشبح الافتراضي: أبيض سادة بدون ملابس
 var DEFAULT_LOOK = {
   color:'#ffffff', hat:'none', glasses:'none', mask:'none',
-  beard:'none', shirt:'none', pants:'none', shoes:'none', preset:'none'
+  beard:'none', shirt:'none', jacket:'none', tie:'none', neck:'none', extra:'none'
 };
 
 var look = Object.assign({}, DEFAULT_LOOK);
@@ -415,22 +425,6 @@ var swatchBox = document.getElementById('swatches');
 var tabsBox = document.getElementById('tabs');
 var charSvg = document.querySelector('svg.character');
 
-// ===== أشكال الدمية (دبدوب) =====
-var HEAD = 'M58 62 A42 40 0 1 1 142 62 A42 40 0 1 1 58 62 Z';
-var EAR = 'M48 34 A16 16 0 1 1 80 34 A16 16 0 1 1 48 34 Z';
-var EAR_IN = 'M56 34 A8 8 0 1 1 72 34 A8 8 0 1 1 56 34 Z';
-var BODY = 'M100 94 C134 94 151 126 149 168 C147 214 140 258 100 262 C60 258 53 214 51 168 C49 126 66 94 100 94 Z';
-var PATCH = 'M70 188 A30 38 0 1 1 130 188 A30 38 0 1 1 70 188 Z';
-var ARM = 'M60 116 C42 120 30 140 31 164 C32 182 46 188 54 178 C62 164 66 140 66 122 Z';
-var SLEEVE = 'M60 116 C44 120 34 132 32 148 C42 156 54 158 62 154 C66 144 67 132 66 122 Z';
-var LEG = 'M56 246 C52 270 54 304 60 316 C66 326 92 326 96 316 C100 300 98 268 94 246 Z';
-var PLEG = 'M55 252 C53 272 55 296 58 306 L97 306 C99 292 98 270 94 252 Z';
-var SHOE = 'M57 304 C54 318 58 328 76 328 C94 328 100 320 96 304 Z';
-var PAD = 'M66 316 A10 6 0 1 1 86 316 A10 6 0 1 1 66 316 Z';
-var SHIRT = 'M64 118 C80 110 120 110 136 118 C146 134 149 156 149 186 C149 206 146 218 143 226 C120 232 80 232 57 226 C54 218 51 206 51 186 C51 156 54 134 64 118 Z';
-var HIPS = 'M52 232 C54 250 70 262 100 262 C130 262 146 250 148 232 C124 240 76 240 52 232 Z';
-var MIRROR = 'translate(200 0) scale(-1 1)';
-
 function darker(hex, k) {
   var n = parseInt(hex.slice(1), 16);
   return 'rgb(' + [n >> 16, (n >> 8) & 255, n & 255].map(function (v) { return Math.round(v * k); }).join(',') + ')';
@@ -444,124 +438,57 @@ function piece(d, fill, tf) {
 }
 function line(d, col, w) { return '<path d="' + d + '" fill="none" stroke="' + col + '" stroke-width="' + (w || 1.4) + '" stroke-linecap="round"/>'; }
 
-// ===== سكن جاهز: رجل ثلجي =====
-function drawSnowman(skin, hasShirt, shirt) {
-  var s = '', COAL = '#2b2b2b', WOOD = '#7a4b27', CARROT = '#ee8a2b';
-  var HEADC = 'M62 62 A38 38 0 1 1 138 62 A38 38 0 1 1 62 62 Z';
-  var MIDC = 'M50 148 A50 50 0 1 1 150 148 A50 50 0 1 1 50 148 Z';
-  var BASEC = 'M38 256 A62 62 0 1 1 162 256 A62 62 0 1 1 38 256 Z';
-
-  // الأيدي (عصاتين)
-  s += line('M56 150 L14 116 M32 132 L26 112 M30 130 L10 134', WOOD, 4);
-  s += line('M144 150 L186 116 M168 132 L174 112 M170 130 L190 134', WOOD, 4);
-
-  // الكور التلاتة
-  s += piece(BASEC, skin) + piece(MIDC, skin) + piece(HEADC, skin);
-
-  // الأزرار
-  [124, 148, 172].forEach(function (y) {
-    s += '<circle cx="100" cy="' + y + '" r="4.5" fill="' + COAL + '"/>';
-  });
-
-  // الشال (يتلون بلون التيشيرت)
-  if (hasShirt) {
-    s += piece('M62 94 Q100 116 138 94 L140 106 Q100 128 60 106 Z', shirt);
-    s += piece('M112 112 L129 110 L132 150 L115 152 Z', shirt);
-  }
-
-  // الوجه
-  s += '<circle cx="86" cy="62" r="3.8" fill="' + COAL + '"/><circle cx="114" cy="62" r="3.8" fill="' + COAL + '"/>';
-  s += piece('M98 66 L130 71 L98 76 Z', CARROT);
-  for (var i = -2; i <= 2; i++) {
-    s += '<circle cx="' + (100 + i * 8) + '" cy="' + (82 + i * i * 0.9) + '" r="2" fill="' + COAL + '"/>';
-  }
-  return s;
-}
-
+// رسم احتياطي للشبح (يطلع بس إذا المتصفح ما يدعم WebGL)
 function renderChar() {
   var skin = look.color;
-  var hasShirt = look.shirt !== 'none', hasPants = look.pants !== 'none', hasShoes = look.shoes !== 'none';
-  var shirt = look.shirt, pants = look.pants, shoes = look.shoes;
-  var PINK = '#f3b9c4', DARK = '#3a2a2a';
-
+  var hasShirt = look.shirt !== 'none', hasTie = look.tie !== 'none', hasJacket = look.jacket !== 'none';
+  var BODY = 'M38 300 C34 120 56 44 100 44 C144 44 166 120 162 300 L146 282 L130 304 L115 282 L100 304 L85 282 L70 304 L54 282 Z';
   var c = '<defs>' +
     '<linearGradient id="vol3d" x1="0" y1="0" x2="1" y2="0.25">' +
       '<stop offset="0" stop-color="#000" stop-opacity=".22"/><stop offset=".28" stop-color="#fff" stop-opacity=".14"/>' +
       '<stop offset=".55" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".3"/></linearGradient>' +
-    '<radialGradient id="floor"><stop offset="0" stop-color="#5a2d0c" stop-opacity=".45"/><stop offset="1" stop-color="#5a2d0c" stop-opacity="0"/></radialGradient></defs>';
-
-  // ظل الأرض
+    '<radialGradient id="floor"><stop offset="0" stop-color="#5a2d0c" stop-opacity=".45"/><stop offset="1" stop-color="#5a2d0c" stop-opacity="0"/></radialGradient>' +
+    '<clipPath id="gclip"><path d="' + BODY + '"/></clipPath></defs>';
   c += '<ellipse cx="100" cy="334" rx="70" ry="11" fill="url(#floor)"/>';
-
-  if (look.preset === 'snowman') {
-    c += drawSnowman(skin, hasShirt, shirt);
-  } else {
-  // الأذنين (ورا الراس)
-  [null, MIRROR].forEach(function (tf) {
-    c += piece(EAR, skin, tf);
-    c += '<path d="' + EAR_IN + '" fill="' + PINK + '" opacity=".85"' + (tf ? ' transform="' + tf + '"' : '') + '/>';
-  });
-
-  // الرجلين
-  [null, MIRROR].forEach(function (tf) {
-    c += piece(LEG, skin, tf);
-    if (hasPants) c += piece(PLEG, pants, tf);
-    if (hasShoes) c += piece(SHOE, shoes, tf) + line('M62 312 q14 5 30 0', darker(shoes, 0.5), 1.2).replace('<path', '<path' + (tf ? ' transform="' + tf + '"' : ''));
-    else c += '<path d="' + PAD + '" fill="' + PINK + '" opacity=".8"' + (tf ? ' transform="' + tf + '"' : '') + '/>';
-  });
-
-  // الجسم + البطن + الخياطة
   c += piece(BODY, skin);
-  c += '<path d="' + PATCH + '" fill="' + darker(skin, 0.94) + '"/>';
-  c += '<path d="' + PATCH + '" fill="none" stroke="' + darker(skin, 0.6) + '" stroke-width="1.3" stroke-dasharray="3 3"/>';
-
-  // سروال + تيشيرت
-  if (hasPants) {
-    c += piece(HIPS, pants);
-    c += line('M52 236 C76 244 124 244 148 236', darker(pants, 0.55), 1.6);
+  if (hasShirt) c += '<g clip-path="url(#gclip)">' + piece('M20 160 H180 V320 H20 Z', look.shirt) + '</g>';
+  if (hasJacket) c += '<g clip-path="url(#gclip)">' + piece('M20 150 H180 V320 H20 Z', look.jacket) + piece('M90 150 L100 236 L110 150 Z', hasShirt ? look.shirt : '#f4f4f4') + '</g>';
+  if (hasTie) {
+    c += piece('M92 150 L108 150 L104 166 L96 166 Z', look.tie);
+    c += piece('M95 166 L105 166 L111 226 L100 238 L89 226 Z', look.tie);
   }
-  if (hasShirt) {
-    c += piece(SHIRT, shirt);
-    c += line('M84 114 Q100 128 116 114', darker(shirt, 0.65), 3);
-    c += line('M60 224 C84 230 116 230 140 224', darker(shirt, 0.65), 1.6);
-  }
-
-  // الذراعين + الأكمام
-  [null, MIRROR].forEach(function (tf) {
-    c += piece(ARM, skin, tf);
-    if (hasShirt) c += piece(SLEEVE, shirt, tf);
-  });
-
-  // الراس + الوجه
-  c += piece(HEAD, skin);
-  c += '<path d="M80 80 C80 70 120 70 120 80 C120 92 110 98 100 98 C90 98 80 92 80 80 Z" fill="' + darker(skin, 0.94) + '" stroke="' + darker(skin, 0.7) + '" stroke-width="1"/>';
-  c += '<ellipse cx="72" cy="78" rx="7" ry="4.5" fill="' + PINK + '" opacity=".6"/><ellipse cx="128" cy="78" rx="7" ry="4.5" fill="' + PINK + '" opacity=".6"/>';
-  c += '<ellipse cx="86" cy="62" rx="4.2" ry="5" fill="#24170e"/><ellipse cx="114" cy="62" rx="4.2" ry="5" fill="#24170e"/>';
-  c += '<circle cx="87.6" cy="60" r="1.6" fill="#fff"/><circle cx="115.6" cy="60" r="1.6" fill="#fff"/>';
-  c += '<path d="M94 76 Q100 71 106 76 Q104 82 100 83 Q96 82 94 76 Z" fill="' + DARK + '"/>';
-  c += line('M100 83 V88 M100 88 Q95 93 91 90 M100 88 Q105 93 109 90', DARK, 1.6);
-  }
-
-  // الإكسسوارات (مرسومة على مقاس الراس)
-  var f = '';
-  if (look.beard === 'beard') f += piece('M64 68 C66 96 82 108 100 108 C118 108 134 96 136 68 C130 84 120 82 112 81 Q100 77 88 81 C80 82 70 84 64 68 Z', '#3a2414') + line('M92 88 Q100 91 108 88', '#c98a78', 2);
-  if (look.beard === 'mustache') f += piece('M84 85 Q92 76 100 80 Q108 76 116 85 Q108 83 100 84 Q92 83 84 85 Z', '#3a2414');
-  if (look.mask === 'on') f += line('M76 76 L64 62 M124 76 L136 62', '#eef6fa', 1.6) + piece('M76 74 Q100 65 124 74 Q124 96 100 102 Q76 96 76 74 Z', '#cfe8f5') + line('M80 81 Q100 75 120 81 M81 89 Q100 85 119 89', '#8fb8cc', 1.2);
-  if (look.glasses === 'sun') f += '<path d="M73 56 H97 Q97 72 85 72 Q74 71 73 56 Z M103 56 H127 Q126 71 115 72 Q103 72 103 56 Z" fill="#16181c" stroke="#000" stroke-width="1.5"/>' + line('M97 58 Q100 55 103 58 M73 57 L64 59 M127 57 L136 59', '#111', 2) + line('M78 60 l7 -1 M108 60 l7 -1', 'rgba(255,255,255,.6)', 1.6);
-  if (look.glasses === 'round') f += '<g fill="rgba(200,230,255,.18)" stroke="#2a2a2a" stroke-width="2"><circle cx="85" cy="62" r="11"/><circle cx="115" cy="62" r="11"/></g>' + line('M96 61 Q100 57 104 61 M74 60 L64 59 M126 60 L136 59', '#2a2a2a', 2);
-  if (look.hat === 'cap') f += piece('M62 50 C60 22 78 12 100 12 C122 12 140 22 138 50 Q100 38 62 50 Z', '#c0392b') + piece('M66 47 Q100 34 134 47 Q132 58 100 52 Q68 58 66 47 Z', '#a52f23') + '<circle cx="100" cy="13" r="3" fill="#8f2a20"/>';
-  if (look.hat === 'top') f += piece('M76 -2 Q100 -8 124 -2 L122 36 L78 36 Z', '#26262b') + '<path d="M78 27 L122 27 L122 35 L78 35 Z" fill="#8c2f2f"/>' + piece('M50 38 Q100 26 150 38 Q100 50 50 38 Z', '#1d1d22');
-  if (look.hat === 'beanie') f += piece('M62 48 C60 18 80 9 100 9 C120 9 140 18 138 48 Z', '#4a7fe0') + piece('M61 40 Q100 30 139 40 L139 52 Q100 42 61 52 Z', '#3a66c0') + line('M72 42 v7 M86 39 v7 M100 38 v7 M114 39 v7 M128 42 v7', '#2c4f99', 1.4);
-
-  charSvg.innerHTML = c + f;
+  c += '<ellipse cx="82" cy="100" rx="8" ry="12" fill="#111"/><ellipse cx="118" cy="100" rx="8" ry="12" fill="#111"/>';
+  c += '<ellipse cx="100" cy="128" rx="6" ry="9" fill="#111"/>';
+  charSvg.innerHTML = c;
 }
+// أيقونات مرسومة (SVG) بدل الإيموجي
+var ICONS = {
+  color: '<path d="M16 4C9 11 6 15 6 19a10 10 0 0 0 20 0c0-4-3-8-10-15z"/><path d="M11 20a5 5 0 0 0 5 5"/>',
+  hat: '<path d="M6 21a10 9 0 0 1 20 0z"/><path d="M5 21h22"/><path d="M16 12v-2"/>',
+  face: '<circle cx="16" cy="15" r="10"/><circle cx="12" cy="13" r="1.4" fill="currentColor"/><circle cx="20" cy="13" r="1.4" fill="currentColor"/><path d="M11 20c3 3 7 3 10 0"/>',
+  extras: '<path d="M16 3l3 8 8 1-6 5 2 9-7-5-7 5 2-9-6-5 8-1z"/>',
+  glasses: '<circle cx="9" cy="19" r="5"/><circle cx="23" cy="19" r="5"/><path d="M14 18c1.5-1.5 2.5-1.5 4 0"/><path d="M4 18L6 11M28 18L26 11"/>',
+  mask: '<path d="M5 12c8 3 14 3 22 0v6c0 6-5 10-11 10S5 24 5 18z"/><path d="M5 15H2M27 15h3M5 19H2M27 19h3"/>',
+  beard: '<path d="M4 17c4-4 8-4 12 0 4-4 8-4 12 0-2 5-6 7-12 3-6 4-10 2-12-3z"/>',
+  shirt: '<path d="M11 5L3 10l4 6 3-2v14h12V14l3 2 4-6-8-5c-1 3-3 4-5 4s-4-1-5-4z"/>',
+  jacket: '<path d="M10 4l-6 6 3 18h18l3-18-6-6-6 8z"/><path d="M16 12v16M10 4l6 8 6-8"/>',
+  tie: '<path d="M12 4h8l-1.5 5 3 15-5.5 5-5.5-5 3-15z"/><path d="M12 4l4 4 4-4"/>',
+  extra: '<path d="M16 3l3 8 8 1-6 5 2 9-7-5-7 5 2-9-6-5 8-1z"/>'
+};
+function icon(key) {
+  return '<svg viewBox="0 0 32 32" width="30" height="30" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (ICONS[key] || ICONS.extra) + '</svg>';
+}
+var X_ICON = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+var DICE_ICON = '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" style="vertical-align:-5px" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="8.5" cy="8.5" r="1.3" fill="currentColor"/><circle cx="15.5" cy="15.5" r="1.3" fill="currentColor"/><circle cx="15.5" cy="8.5" r="1.3" fill="currentColor"/><circle cx="8.5" cy="15.5" r="1.3" fill="currentColor"/></svg>';
+var RESET_ICON = '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-5px" aria-hidden="true"><path d="M4 12a8 8 0 1 0 3-6.2"/><path d="M4 4v5h5"/></svg>';
+
 function renderTabs() {
   tabsBox.innerHTML = '';
 
   GROUPS.forEach(function (g) {
     var b = document.createElement('button');
     b.className = 'tab' + (g.key === curTab ? ' active' : '');
-    b.innerHTML = '<span class="ico">' + g.ico + '</span><span>' + g.label + '</span>';
+    b.innerHTML = '<span class="ico">' + icon(g.key) + '</span><span>' + g.label + '</span>';
 
     b.addEventListener('click', function () {
       curTab = g.key;
@@ -580,13 +507,31 @@ function renderOpts() {
     return x.key === curTab;
   })[0];
 
+  // أقسام متعددة: كل قسم يشتغل زي زر تشغيل/إطفاء (اضغط مرة ثانية يشيله)
+  if (g.parts) {
+    g.parts.forEach(function (p, pi) {
+      if (pi > 0) { var sep = document.createElement('div'); sep.className = 'opts-sep'; swatchBox.appendChild(sep); }
+      p.list.forEach(function (item) {
+        var b = document.createElement('button');
+        b.className = 'chip' + (look[p.key] === item[0] ? ' selected' : '');
+        b.textContent = item[1];
+        b.addEventListener('click', function () {
+          look[p.key] = (look[p.key] === item[0]) ? 'none' : item[0];
+          applyLook();
+        });
+        swatchBox.appendChild(b);
+      });
+    });
+    return;
+  }
+
   g.list.forEach(function (item) {
     var b = document.createElement('button');
     var val = Array.isArray(item) ? item[0] : item;
 
     if (g.type === 'color') {
       b.className = 'swatch' + (val === 'none' ? ' none' : '');
-      if (val === 'none') b.textContent = '✕';
+      if (val === 'none') b.innerHTML = X_ICON;
       else b.style.background = val;
       b.setAttribute('aria-label', val);
     } else {
@@ -603,6 +548,19 @@ function renderOpts() {
 
     swatchBox.appendChild(b);
   });
+
+  if (g.type === 'color') {
+    var cu = document.createElement('label');
+    cu.className = 'swatch custom';
+    cu.title = 'لون مخصص';
+    var inp = document.createElement('input');
+    inp.type = 'color';
+    inp.value = /^#[0-9a-f]{6}$/i.test(look[g.key]) ? look[g.key] : '#ffffff';
+    inp.addEventListener('input', function () { look[g.key] = inp.value; renderChar(); try { localStorage.setItem('look', JSON.stringify(look)); localStorage.setItem('skin', look.color); } catch (e) {} });
+    inp.addEventListener('change', function () { look[g.key] = inp.value; applyLook(); });
+    cu.appendChild(inp);
+    swatchBox.appendChild(cu);
+  }
 }
 
 function applyLook() {
@@ -627,9 +585,11 @@ document.getElementById('rand-btn').addEventListener('click', function () {
   look.glasses = pick(['none','sun','round']);
   look.mask = 'none';
   look.beard = pick(['none','beard','mustache']);
-  look.shirt = pick(SHIRTS);
-  look.pants = pick(PANTS);
-  look.shoes = pick(SHOES);
+  look.extra = pick(['none','none','headphones','halo','horns','flower','bow','antenna']);
+  look.shirt = pick(['none'].concat(SHIRTS));
+  look.jacket = pick(['none'].concat(JACKETS));
+  look.tie = pick(['none', RED_TIE]);
+  look.neck = pick(['none', 'chain']);
   applyLook();
 });
 
@@ -828,6 +788,6 @@ document.getElementById('test-btn').addEventListener('click', testSound);
 setVolume(volume);
 </script>
 </body> <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script src="/ready-skins.js?v=4"></script>
+<script src="/ready-skins.js?v=10"></script>
 <script src="/char3d.js?v=4"></script>
 </html>
