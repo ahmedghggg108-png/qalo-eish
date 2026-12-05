@@ -53,11 +53,11 @@
     }
   }
   function answerRow(c, x, y, w, n, ans, pts, shown, ownerColor) {
-    box(c, x, y, w, 60, shown ? (ownerColor || BROWN) : '#4a2c1a', GOLD, 4);
-    c.beginPath(); c.arc(x + w - 36, y + 30, 21, 0, Math.PI * 2); c.fillStyle = GOLD; c.fill();
-    text(c, String(n), x + w - 36, y + 32, 26, DARK);
-    if (shown) { text(c, ans, x + w / 2 + 20, y + 32, 34, '#fff'); text(c, String(pts), x + 70, y + 32, 34, '#fff'); }
-    else text(c, '. . . . . . . .', x + w / 2, y + 32, 34, 'rgba(255,255,255,.55)');
+    box(c, x, y, w, 52, shown ? (ownerColor || BROWN) : '#4a2c1a', GOLD, 4);
+    c.beginPath(); c.arc(x + w - 34, y + 26, 19, 0, Math.PI * 2); c.fillStyle = GOLD; c.fill();
+    text(c, String(n), x + w - 34, y + 28, 24, DARK);
+    if (shown) { text(c, ans, x + w / 2 + 20, y + 28, 32, '#fff'); text(c, String(pts), x + 70, y + 28, 32, '#fff'); }
+    else text(c, '. . . . . . . .', x + w / 2, y + 28, 32, 'rgba(255,255,255,.55)');
   }
 
   // ---------- المشاهد: قالوا إيش؟ (فاميلي فيود) ----------
@@ -92,11 +92,11 @@
       draw: function (c, t) {
         frame(c, 'السؤال');
         var q = 'شيء تاكله في الفطور', n = Math.min(q.length, Math.floor(t * 9));
-        text(c, q.slice(0, n), W / 2, 120, 52, '#fff');
+        text(c, q.slice(0, n), W / 2, 105, 50, '#fff');
         for (var i = 0; i < 5; i++) {
           var p = seg(t, 1 + i * 0.35, 1.6 + i * 0.35);
           c.globalAlpha = p;
-          answerRow(c, 260, 175 + i * 72 + (1 - p) * 20, 760, i + 1, '', 0, false);
+          answerRow(c, 260, 150 + i * 62 + (1 - p) * 20, 760, i + 1, '', 0, false);
         }
         c.globalAlpha = 1;
       } },
@@ -117,11 +117,11 @@
     { dur: 9, text: 'لو إجابتك على اللوحة، تنكشف وتاخذ نقاطها. وكل ما كانت أشهر، كانت نقاطها أعلى.',
       draw: function (c, t) {
         frame(c, 'كشف الإجابات');
-        text(c, 'شيء تاكله في الفطور', W / 2, 110, 46, '#fff');
+        text(c, 'شيء تاكله في الفطور', W / 2, 100, 46, '#fff');
         var A = [['فول', 34], ['بيض', 26], ['جبنة', 18], ['عسل', 13], ['حليب', 9]];
         for (var i = 0; i < 5; i++) {
           var shown = t > 1.2 + i * 1.3;
-          answerRow(c, 260, 165 + i * 72, 760, i + 1, A[i][0], A[i][1], shown, shown && i === 0 ? RED : null);
+          answerRow(c, 260, 145 + i * 62, 760, i + 1, A[i][0], A[i][1], shown, shown && i === 0 ? RED : null);
         }
       } },
     { dur: 8, text: 'وإذا قلت إجابة ما هي على اللوحة، تحسب خطأ. وبعد ثلاث أخطاء ينتقل الدور للفريق الثاني.',
@@ -145,11 +145,11 @@
           text(c, k, 215 + i * 220, 172, 36, sel ? DARK : '#fff'); c.globalAlpha = 1;
         });
         var fly = seg(t, 4, 6), total = Math.round(fly * 62);
-        box(c, 140, 300, 300, 200, RED, '#fff', 5);
-        text(c, 'الأحمر', 290, 345, 38, '#fff'); text(c, String(total), 290, 430, 90, '#fff');
-        box(c, 840, 300, 300, 200, BLUE, '#fff', 5);
-        text(c, 'الأزرق', 990, 345, 38, '#fff'); text(c, '0', 990, 430, 90, '#fff');
-        if (t > 3.5 && t < 6) { c.globalAlpha = 1 - fly; text(c, '+62', 640 - fly * 350, 400, 70, GOLD); c.globalAlpha = 1; }
+        box(c, 140, 270, 300, 190, RED, '#fff', 5);
+        text(c, 'الأحمر', 290, 312, 38, '#fff'); text(c, String(total), 290, 394, 90, '#fff');
+        box(c, 840, 270, 300, 190, BLUE, '#fff', 5);
+        text(c, 'الأزرق', 990, 312, 38, '#fff'); text(c, '0', 990, 394, 90, '#fff');
+        if (t > 3.5 && t < 6) { c.globalAlpha = 1 - fly; text(c, '+62', 640 - fly * 350, 370, 70, GOLD); c.globalAlpha = 1; }
       } },
     { dur: 8, text: 'والفريق اللي يجمع أكثر نقاط هو الفايز. يلا نبدأ!',
       draw: function (c, t) {
@@ -165,7 +165,10 @@
       } }
   ];
 
-  var MODES = { family: { name: 'قالوا إيش؟', scenes: FAMILY } };
+  // مدة كل مشهد داخل الفيديو = dur + ذيل صغير (نفس الحساب يستخدمه تصيير الفيديو والمشغّل)
+  var VTAIL = 0.6;
+  var MODES = { family: { name: 'قالوا إيش؟', scenes: FAMILY, video: { mp4: '/explain-family.mp4?v=1', webm: '/explain-family.webm?v=1' } } };
+  function starts(m) { var a = [], t = 0; m.scenes.forEach(function (sc) { a.push(t); t += sc.dur + VTAIL; }); a.push(t); return a; }
 
   // ---------- المشغّل ----------
   var S = { active: false, mode: null, idx: -1, t0: 0, speechDone: true, voiceOn: false, timer: null, opts: null };
@@ -202,6 +205,13 @@
 
   function tick() {
     if (!S.active) return;
+    if (S.video) {
+      var ct = S.video.currentTime, k = 0;
+      for (var i = 0; i < S.vStarts.length - 1; i++) if (ct >= S.vStarts[i]) k = i;
+      if (S.video.readyState >= 2 && k !== S.idx) { S.idx = k; speak(MODES[S.mode].scenes[k].text); }
+      if (S.opts && S.opts.redraw) S.opts.redraw();
+      return;
+    }
     var sc = MODES[S.mode].scenes[S.idx];
     var el = (performance.now() - S.t0) / 1000;
     if (el >= sc.dur && (S.speechDone || !S.voiceOn)) next();
@@ -215,17 +225,38 @@
     if (cb) cb(!!done);
   }
 
+  function startScenes() {
+    S.video = null; S.idx = -1; S.t0 = performance.now();
+    next();
+  }
+
+  function startVideo(m) {
+    var v = document.createElement('video');
+    var can = v.canPlayType('video/mp4; codecs="avc1.42E01E, mp4a.40.2"');
+    v.src = (can || !v.canPlayType('video/webm')) ? m.video.mp4 : m.video.webm;
+    v.playsInline = true; v.preload = 'auto'; v.crossOrigin = 'anonymous';
+    v.volume = Math.min(1, S.opts.getVolume ? S.opts.getVolume() : 0.7);
+    var failed = false;
+    function fallback() { if (failed || !S.active) return; failed = true; try { v.pause(); } catch (e) {} startScenes(); }
+    v.addEventListener('error', fallback);
+    v.addEventListener('ended', function () { if (S.active && S.video === v) finish(true); });
+    S.video = v; S.vStarts = starts(m); S.idx = -1;
+    var pr = v.play();
+    if (pr && pr.catch) pr.catch(function () { v.muted = true; var p2 = v.play(); if (p2 && p2.catch) p2.catch(fallback); });
+  }
+
   function start(modeId, opts) {
     if (!MODES[modeId]) return false;
     stop();
-    S.active = true; S.mode = modeId; S.idx = -1; S.opts = opts || {};
-    next();
+    S.active = true; S.mode = modeId; S.idx = -1; S.opts = opts || {}; S.video = null;
+    if (MODES[modeId].video) startVideo(MODES[modeId]); else startScenes();
     S.timer = setInterval(tick, 33);
     return true;
   }
 
   function stop() {
     S.active = false;
+    if (S.video) { try { S.video.pause(); S.video.removeAttribute('src'); S.video.load(); } catch (e) {} S.video = null; }
     if (S.timer) { clearInterval(S.timer); S.timer = null; }
     try { if (window.speechSynthesis) speechSynthesis.cancel(); } catch (e) {}
   }
@@ -233,6 +264,11 @@
   // يُستدعى من drawScreen: يرسم المشهد الحالي
   function draw(c) {
     if (!S.active) return false;
+    if (S.video) {
+      if (S.video.readyState >= 2) c.drawImage(S.video, 0, 0, W, H);
+      else { c.fillStyle = DARK; c.fillRect(0, 0, W, H); text(c, 'جاري تحميل الشرح…', W / 2, H / 2, 40, GOLD); }
+      return true;
+    }
     var m = MODES[S.mode], sc = m.scenes[S.idx];
     if (!sc) return false;
     var t = (performance.now() - S.t0) / 1000;
@@ -246,5 +282,11 @@
 
   if (window.speechSynthesis) { try { speechSynthesis.getVoices(); speechSynthesis.onvoiceschanged = function () {}; } catch (e) {} }
 
-  window.GameExplain = { modes: MODES, start: start, stop: stop, draw: draw, isActive: function () { return S.active; } };
+  // للتصيير خارج اللعبة (يبني الفيديو): يرسم لقطة مشهد idx عند الثانية t
+  function frameAt(c, modeId, idx, t) {
+    var m = MODES[modeId], sc = m.scenes[idx];
+    sc.draw(c, t);
+    subtitle(c, sc.text); dots(c, idx, m.scenes.length);
+  }
+  window.GameExplain = { frameAt: frameAt, starts: starts, VTAIL: VTAIL, modes: MODES, start: start, stop: stop, draw: draw, isActive: function () { return S.active; } };
 })();
