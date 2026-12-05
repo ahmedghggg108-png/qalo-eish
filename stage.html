@@ -1672,7 +1672,6 @@ body.mobile #chathint { display:none; }
       me.x = SEATS[id].x; me.z = SEATS[id].z - 0.08; me.y = 0; me.vy = 0; me.onGround = true;
       me.yaw = 0; me.pitch = 0.12;
     }
-    if (!window.GameExplain) toast('⚠️ ملف explain.js ناقص في مجلد اللعبة');
     if (window.GameExplain) {
       GameExplain.start(d.mode || 'family', {
         redraw: function () { drawScreen(demo); },
