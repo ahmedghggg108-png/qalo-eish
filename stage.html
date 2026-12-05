@@ -385,7 +385,7 @@ body.mobile #chathint { display:none; }
 
 <script src="/socket.io/socket.io.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script src="/ready-skins.js?v=5"></script>
+<script src="/ready-skins.js?v=10"></script>
 <script src="/char3d.js?v=5"></script>
 <script>/* explain-inline-v4 */
 /* explain.js — شرح الطور على الشاشة الكبيرة (فيديو بمؤثراته، بدون صوت قراءة)
@@ -944,52 +944,11 @@ body.mobile #chathint { display:none; }
   }
 
   function normLook(l) {
-    var d = { color: '#e8b996', hat: 'none', glasses: 'none', mask: 'none', beard: 'none', shirt: 'none', pants: 'none', shoes: 'none', preset: 'none', extra: 'none' };
+    var d = { color: '#ffffff', hat: 'none', glasses: 'none', mask: 'none', beard: 'none', shirt: 'none', jacket: 'none', tie: 'none', neck: 'none', extra: 'none' };
     if (typeof l === 'string') l = { color: l };
     l = l || {};
     Object.keys(d).forEach(function (k) { if (typeof l[k] === 'string' && l[k].length <= 12) d[k] = l[k]; });
     return d;
-  }
-
-  function addLook(head, L) {
-    // الاكسسوارات الجديدة (تاج، ساحر، لحية طويلة، سماعة...) تجي من char3d.js
-    // الشخصية هنا تواجه -z فنلفّ الاكسسوارات 180° ونطابق شكل الراس (0.94, 1.1, 0.96)
-    if (window.addHeadLook) {
-      var rot = new THREE.Group();
-      rot.rotation.y = Math.PI;
-      rot.scale.set(0.94, 1, 0.96);
-      head.add(rot);
-      try { window.addHeadLook(rot, L, 0.26, 1.1); return; } catch (e) { head.remove(rot); }
-    }
-    function m(geo, col, x, y, z, rx) {
-      var o = new THREE.Mesh(geo, new THREE.MeshLambertMaterial({ color: col }));
-      o.position.set(x, y, z);
-      if (rx) o.rotation.x = rx;
-      head.add(o);
-      return o;
-    }
-    var Box = THREE.BoxGeometry, Cyl = THREE.CylinderGeometry;
-    if (L.glasses === 'sun') {
-      m(new Box(0.13, 0.07, 0.04), 0x111111, -0.09, 0.03, -0.235);
-      m(new Box(0.13, 0.07, 0.04), 0x111111, 0.09, 0.03, -0.235);
-      m(new Box(0.06, 0.015, 0.03), 0x111111, 0, 0.04, -0.245);
-    } else if (L.glasses === 'round') {
-      m(new Cyl(0.06, 0.06, 0.03, 16), 0x222222, -0.09, 0.03, -0.24, Math.PI / 2);
-      m(new Cyl(0.06, 0.06, 0.03, 16), 0x222222, 0.09, 0.03, -0.24, Math.PI / 2);
-    }
-    if (L.mask === 'on') m(new Box(0.3, 0.14, 0.06), 0xcfe8f5, 0, -0.09, -0.225);
-    if (L.beard === 'beard') m(new Box(0.3, 0.1, 0.06), 0x3a2414, 0, -0.15, -0.2);
-    if (L.beard === 'mustache') m(new Box(0.16, 0.035, 0.04), 0x3a2414, 0, -0.06, -0.245);
-    if (L.hat === 'cap') {
-      m(new THREE.SphereGeometry(0.28, 16, 10, 0, Math.PI * 2, 0, Math.PI / 2), 0xc0392b, 0, 0.1, 0);
-      m(new Box(0.3, 0.02, 0.2), 0xc0392b, 0, 0.1, -0.28);
-    } else if (L.hat === 'top') {
-      m(new Cyl(0.3, 0.3, 0.03, 20), 0x222222, 0, 0.24, 0);
-      m(new Cyl(0.17, 0.17, 0.3, 20), 0x222222, 0, 0.4, 0);
-    } else if (L.hat === 'beanie') {
-      m(new THREE.SphereGeometry(0.275, 16, 10, 0, Math.PI * 2, 0, Math.PI / 2), 0x4a7fe0, 0, 0.1, 0);
-      m(new THREE.SphereGeometry(0.05, 8, 8), 0xffffff, 0, 0.4, 0);
-    }
   }
 
   var SIT_DROP = 0.15;   // قد إيش ينزل الجسم وقت الجلوس
@@ -1013,135 +972,27 @@ body.mobile #chathint { display:none; }
     return put(parent, new THREE.SphereGeometry(r, 16, 12), material, x, y, z, sx, sy, sz);
   }
   // قطعة طرف: أسطوانة تضيق مع نهاية مدورة
-  function seg(parent, top, bottom, len, material, y) {
-    put(parent, new THREE.CylinderGeometry(top, bottom, len, 12, 1, true), material, 0, y - len / 2, 0);
-    ball(parent, top, material, 0, y, 0);
-    ball(parent, bottom, material, 0, y - len, 0);
-  }
-
-  function leg(parent, x, pantsColor, shoeColor, hasShoes) {
-    var hip = new THREE.Group();
-    hip.position.set(x, 0.75, 0);
-    seg(hip, 0.115, 0.082, 0.375, mat(pantsColor), 0);
-    var knee = new THREE.Group();
-    knee.position.set(0, -0.375, 0);
-    seg(knee, 0.082, 0.058, 0.31, mat(pantsColor), 0);
-    var sm = mat(shoeColor, 30);
-    ball(knee, 0.08, sm, 0, -0.32, -0.045, 1, 0.65, 1.7);
-    if (hasShoes) put(knee, new THREE.BoxGeometry(0.14, 0.025, 0.25), mat(shade(shoeColor, 0.45)), 0, -0.365, -0.045);
-    hip.add(knee);
-    hip.userData.knee = knee;
-    parent.add(hip);
-    return hip;
-  }
-
-  function arm(parent, side, sleeve, skinColor, longSleeve) {
-    var pivot = new THREE.Group();
-    pivot.position.set(side * 0.29, 1.38, 0);
-    seg(pivot, 0.082, 0.056, 0.31, mat(longSleeve ? sleeve : skinColor), 0);   // العضد
-    var fore = new THREE.Group();
-    fore.position.set(0, -0.31, 0);
-    fore.rotation.x = 0.16;                       // ثنية خفيفة بالكوع
-    seg(fore, 0.054, 0.038, 0.27, mat(skinColor, 12), 0);
-    ball(fore, 0.056, mat(skinColor, 12), 0, -0.335, 0, 0.75, 1.25, 0.95);        // الكف
-    ball(fore, 0.022, mat(skinColor, 12), -side * 0.035, -0.31, -0.035, 1, 1.5, 1); // الإبهام
-    pivot.add(fore);
-    pivot.rotation.z = side * 0.13;
-    parent.add(pivot);
-    return pivot;
-  }
-
   // الجذع: خصر أضيق وأكتاف أعرض
-  function lathe(parent, pts, material) {
-    var m = put(parent, new THREE.LatheGeometry(pts.map(function (p) { return new THREE.Vector2(p[0], p[1]); }), 20), material, 0, 0, 0);
-    m.scale.z = 0.66;
-    return m;
-  }
-
   // sw = تأرجح المشي، s = نسبة الجلوس (0 واقف .. 1 جالس)
   function pose(u, sw, s) {
-    if (u.avatar) {   // سكن جاهز: له أنميشن خاص فيه
-      var av = u.avatar.userData;
-      if (av.pose) av.pose(sw, s, performance.now() / 1000);
-      if (av.tick) av.tick(performance.now() / 1000);
-      return;
-    }
-    var h = Math.PI / 2;
-    u.legL.rotation.x = sw * (1 - s) + h * s;
-    u.legR.rotation.x = -sw * (1 - s) + h * s;
-    u.kneeL.rotation.x = -h * s - Math.max(0, -sw) * 0.7 * (1 - s);
-    u.kneeR.rotation.x = -h * s - Math.max(0, sw) * 0.7 * (1 - s);
-    u.armL.rotation.x = -sw * 0.8 * (1 - s) + 0.5 * s;
-    u.armR.rotation.x = sw * 0.8 * (1 - s) + 0.5 * s;
+    if (!u.avatar) return;
+    var av = u.avatar.userData;
+    if (av.pose) av.pose(sw, s, performance.now() / 1000);
+    if (av.tick) av.tick(performance.now() / 1000);
   }
 
+  // الشبح هو الشخصية الوحيدة
   function makeCharacter(look) {
     var L = normLook(look);
-    if (look && look.preset) console.log('[سكن] اللاعب يستخدم السكن:', look.preset);
-    if (L.preset !== 'none' && !(window.buildAvatar && window.READY_SKINS &&
-        window.READY_SKINS.some(function (k) { return k.id === L.preset; }))) {
-      console.warn('[سكن جاهز] ما انبنى:', L.preset, '| buildAvatar:', !!window.buildAvatar,
-        '| السكنات المحملة:', (window.READY_SKINS || []).map(function (k) { return k.id; }).join(',') || 'ولا واحد (ready-skins.js قديم أو ما انحمل)');
-    }
-    if (L.preset !== 'none' && window.buildAvatar && window.READY_SKINS &&
-        window.READY_SKINS.some(function (k) { return k.id === L.preset; })) {
-      try {
-        var av = window.buildAvatar(L);
-        var wrap = new THREE.Group();
-        av.rotation.y = Math.PI;       // سكنات char3d تواجه +z والمسرح يواجه -z
-        wrap.add(av);
-        wrap.userData.avatar = av;
-        return wrap;
-      } catch (e) { console.error('السكن الجاهز فشل، نرجع للدمية:', e); }
-    }
-    var color = L.color;
-    var hasShirt = L.shirt !== 'none', hasPants = L.pants !== 'none', hasShoes = L.shoes !== 'none';
-    var shirt = hasShirt ? L.shirt : '#d9d4cc';   // بدون = ملابس أساسية سادة
-    var pants = hasPants ? L.pants : '#8a8580';
-    var shoes = hasShoes ? L.shoes : color;
-    var g = new THREE.Group();
-    g.userData.legL = leg(g, -0.115, pants, shoes, hasShoes);
-    g.userData.legR = leg(g, 0.115, pants, shoes, hasShoes);
-    g.userData.kneeL = g.userData.legL.userData.knee;
-    g.userData.kneeR = g.userData.legR.userData.knee;
-
-    // الحوض ثم الجذع ثم الأكتاف
-    lathe(g, [[0.001, 0.64], [0.15, 0.66], [0.225, 0.74], [0.215, 0.84]], mat(pants));
-    lathe(g, [[0.218, 0.82], [0.2, 0.95], [0.225, 1.12], [0.268, 1.28], [0.262, 1.37], [0.19, 1.45], [0.085, 1.49], [0.001, 1.5]], mat(shirt));
-    ball(g, 0.1, mat(shirt), -0.235, 1.37, 0, 1.1, 0.9, 1);
-    ball(g, 0.1, mat(shirt), 0.235, 1.37, 0, 1.1, 0.9, 1);
-    if (hasPants) {
-      var belt = put(g, new THREE.CylinderGeometry(0.222, 0.222, 0.04, 20, 1, true), mat(shade(pants, 0.5)), 0, 0.83, 0);
-      belt.scale.z = 0.67;
-    }
-    if (hasShirt) {
-      var collar = put(g, new THREE.TorusGeometry(0.085, 0.018, 8, 20), mat(shade(shirt, 0.75)), 0, 1.49, 0);
-      collar.rotation.x = Math.PI / 2;
-    }
-
-    g.userData.armL = arm(g, -1, shirt, color, hasShirt);
-    g.userData.armR = arm(g, 1, shirt, color, hasShirt);
-    if (hasShirt) [g.userData.armL, g.userData.armR].forEach(function (a) {   // كم قصير
-      put(a, new THREE.CylinderGeometry(0.088, 0.074, 0.14, 12, 1, true), mat(shade(shirt, 0.82)), 0, -0.2, 0);
-    });
-    // الساعد دايم بلون البشرة حتى مع التيشيرت
-
-    var skinMat = mat(color, 12);
-    put(g, new THREE.CylinderGeometry(0.068, 0.078, 0.14, 14), mat(shade(color, 0.9), 12), 0, 1.53, 0);   // الرقبة
-    var head = new THREE.Group();
-    head.position.set(0, 1.72, 0);
-    g.add(head);
-    var face = new THREE.Group();
-    face.scale.setScalar(0.76);                   // راس بحجم أقرب للواقع
-    head.add(face);
-    ball(face, 0.26, skinMat, 0, 0, 0, 0.94, 1.1, 0.96);
-    ball(face, 0.055, skinMat, -0.245, -0.01, 0, 0.55, 1.15, 0.85);   // الأذن
-    ball(face, 0.055, skinMat, 0.245, -0.01, 0, 0.55, 1.15, 0.85);
-    ball(face, 0.032, skinMat, 0, -0.035, -0.248, 0.85, 1.25, 0.9);   // الأنف
-    var eyeMat = new THREE.MeshBasicMaterial({ color: 0x24170e });
-    [-0.085, 0.085].forEach(function (ex) { ball(face, 0.026, eyeMat, ex, 0.035, -0.236, 1.15, 0.85, 0.6); });
-    addLook(face, L);
-    return g;
+    L.noFace = true;               // داخل اللعبة: الشبح بدون عيون وفم
+    var wrap = new THREE.Group();
+    try {
+      var av = window.buildAvatar(L);
+      av.rotation.y = Math.PI;       // char3d يواجه +z والمسرح يواجه -z
+      wrap.add(av);
+      wrap.userData.avatar = av;
+    } catch (e) { console.error('فشل بناء الشبح (تأكد من تحميل ready-skins.js و char3d.js):', e); }
+    return wrap;
   }
 
   // اسم اللاعب فوق راسه (المقدم بلون ذهبي)
@@ -1279,17 +1130,6 @@ body.mobile #chathint { display:none; }
   // ===== لاعبك =====
   var player = makeCharacter(skin);
   scene.add(player);
-  // شريط صغير يطلع 6 ثواني يوضح أي سكن انحمل (احذفه بعد ما تتأكد)
-  (function () {
-    var sp = (skin && typeof skin === 'object') ? skin.preset : undefined;
-    var txt = player.userData.avatar ? '✔ السكن الجاهز شغّال: ' + sp
-      : (sp && sp !== 'none') ? '⚠ السكن ' + sp + ' ما انبنى — افتح الكونسول (F12) وشوف رسالة [سكن جاهز]'
-      : 'السكن المحفوظ: عادي (preset=' + sp + ') — اختر سكن من تبويب جاهزة بالصفحة الرئيسية ثم ادخل من جديد';
-    var d = document.createElement('div');
-    d.style.cssText = 'position:fixed;top:8px;left:50%;transform:translateX(-50%);z-index:99;background:rgba(0,0,0,.75);color:#fff;font:700 14px Cairo,sans-serif;padding:6px 14px;border-radius:10px;pointer-events:none;direction:rtl';
-    d.textContent = txt; document.body.appendChild(d);
-    setTimeout(function () { d.remove(); }, 6000);
-  })();
   var me = { x: 0, y: STAGE_H, vy: 0, onGround: true, z: 7, yaw: 0, pitch: 0, fp: true, coyote: 0, jumpBuf: 0, seat: -1, sitAmt: 0, tw: null };
   var R = 0.4;
   var myLabel = null;
