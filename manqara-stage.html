@@ -104,6 +104,32 @@ button.slot.empty:hover { border-color:var(--ink); color:var(--ink); }
 #strip .b { background:var(--blue); } #strip .r { background:var(--red); }
 #strip b { font:400 1.8em/1 "Lalezar", Cairo, sans-serif; }
 
+.cell.host { cursor:pointer; } .cell.host:hover { background:#ffe9b0; }
+.cell.used { background:#262626; box-shadow:none; }
+#strip div.turn { outline:5px solid #ffd23f; outline-offset:-3px; }
+#endbox { position:absolute; inset:0; display:none; align-items:center; justify-content:center; text-align:center; background:rgba(17,17,17,.88); color:#fff; font:400 clamp(34px, 7vw, 90px)/1.3 "Lalezar", Cairo, sans-serif; padding:20px; }
+#endbox.show { display:flex; }
+
+/* ===== صفحة السؤال ===== */
+#qpage { position:fixed; inset:0; z-index:45; display:none; flex-direction:column; background:var(--bg); }
+#qpage.show { display:flex; animation:pop .35s both; }
+#qtop { display:flex; justify-content:space-between; align-items:center; padding:10px 24px; color:#fff; font:400 clamp(20px, 3vw, 38px)/1.2 "Lalezar", Cairo, sans-serif; background:#555; }
+#qtop.blue { background:var(--blue); } #qtop.red { background:var(--red); }
+#qmain { flex:1; min-height:0; display:flex; align-items:center; justify-content:center; gap:4vw; padding:2vh 4vw; }
+#qimg { flex:none; width:min(38vh, 34vw); aspect-ratio:1; background:var(--card); border:6px solid var(--ink); border-radius:18px; padding:10px; } #qimg svg { width:100%; height:100%; display:block; }
+#qtext { font:700 clamp(24px, 4vw, 58px)/1.5 "Cairo", Tahoma, sans-serif; text-align:center; max-width:60vw; }
+#qans { text-align:center; font:400 clamp(28px, 5vw, 64px)/1.2 "Lalezar", Cairo, sans-serif; color:#1c7a34; min-height:1.2em; }
+#qhint { text-align:center; color:#8a6d2f; font-size:clamp(13px, 1.6vw, 20px); min-height:1.4em; }
+#qfoot { flex:none; display:flex; flex-direction:column; align-items:center; gap:8px; padding:6px 16px 18px; }
+#qwho { font:400 clamp(20px, 3vw, 36px)/1.2 "Lalezar", Cairo, sans-serif; }
+#qnum { font:400 clamp(44px, 9vw, 120px)/1 "Lalezar", Cairo, sans-serif; }
+#qwho.blue, #qnum.blue { color:var(--blue); } #qwho.red, #qnum.red { color:var(--red); }
+#qbtns { display:flex; gap:14px; flex-wrap:wrap; justify-content:center; min-height:50px; }
+.qb { font:400 clamp(20px, 2.6vw, 34px)/1.2 "Lalezar", Cairo, sans-serif; border:5px solid var(--ink); border-radius:12px; padding:8px 28px; background:#fff; }
+.qb.blue { background:var(--blue); border-color:var(--blue); color:#fff; } .qb.red { background:var(--red); border-color:var(--red); color:#fff; }
+.qwait { font-size:clamp(16px, 2vw, 24px); color:#8a6d2f; }
+@media (max-width:700px) { #qmain { flex-direction:column; } #qtext { max-width:92vw; } #qimg { width:min(30vh, 60vw); } }
+
 @media (max-width:700px) {
   #app { flex-direction:column; }
   .bh h3 { font-size:11px; }
@@ -148,7 +174,13 @@ button.slot.empty:hover { border-color:var(--ink); color:var(--ink); }
 </div>
 
 <div id="count"><div class="lbl">تبدأ اللعبة بعد</div><div id="cbox"><div id="cnum">3</div></div></div>
-<div id="board"><div id="bgrid"></div><div id="strip"></div></div>
+<div id="board"><div id="bgrid"></div><div id="strip"></div><div id="endbox"></div></div>
+<div id="qpage">
+  <div id="qtop"><span id="qcat"></span><span id="qval"></span></div>
+  <div id="qmain"><div id="qimg"></div><div id="qtext"></div></div>
+  <div id="qans"></div><div id="qhint"></div>
+  <div id="qfoot"><div id="qwho"></div><div id="qnum"></div><div id="qbtns"></div></div>
+</div>
 <div id="toast" role="status"></div>
 
 <script src="/socket.io/socket.io.js"></script>
@@ -162,6 +194,7 @@ button.slot.empty:hover { border-color:var(--ink); color:var(--ink); }
   var $ = function (id) { return document.getElementById(id); };
   function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
 
+  function accountId() { try { return localStorage.getItem('accountId') || ''; } catch (e) { return ''; } }
   var S = null;            // آخر حالة من السيرفر
   var hostTeam = 'blue';   // لما المقدم يختار فئات: لأي فريق
   var built = false, started = false, boardBuilt = false, cdTimer = null;
@@ -180,7 +213,7 @@ button.slot.empty:hover { border-color:var(--ink); color:var(--ink); }
       if (!r || !r.ok) { gate((r && r.error) || 'ما قدرنا ندخل الغرفة', true); return; }
       joined = true; $('gate').classList.add('hide');
     };
-    if (action === 'create') socket.emit('create-room', { name: myName }, cb);
+    if (action === 'create') socket.emit('create-room', { name: myName, uid: accountId() }, cb);
     else socket.emit('join-room', { name: myName, code: roomCode }, cb);
   });
   socket.on('connect_error', function () { if (!joined) gate('ما قدرنا نتصل بالسيرفر', true); });
@@ -354,7 +387,7 @@ button.slot.empty:hover { border-color:var(--ink); color:var(--ink); }
     $('hint').textContent = S.you.host && !S.canStart ? 'لازم كل فريق يختار ' + S.limits.picks + ' فئات' : '';
 
     if (S.phase === 'countdown' && !started) runCountdown();
-    if (S.phase === 'playing') { if (!started) started = true; showBoard(); }
+    if (S.phase === 'playing') { if (!started) started = true; showBoard(); renderGame(); }
   }
 
   $('hostteam').addEventListener('click', function (e) {
@@ -386,6 +419,63 @@ button.slot.empty:hover { border-color:var(--ink); color:var(--ink); }
     $('count').classList.remove('show');
     $('board').classList.add('show');
   }
+  var TN = { blue: 'الفريق 1', red: 'الفريق 2' }, qOff = 0, qInt = null;
+  function errCb(r) { if (r && !r.ok) toast(r.error); }
+  function onCell() {
+    if (!S || !S.you.host || !S.game || S.game.q) return;
+    socket.emit('open-q', { c: +this.dataset.c, r: +this.dataset.r }, errCb);
+  }
+  function qbtn(text, cls, fn) { var b = el('button', 'qb ' + cls, text); b.addEventListener('click', fn); return b; }
+
+  // يحدّث اللوحة (الخانات المنتهية، النقاط، النوبة) وصفحة السؤال
+  function renderGame() {
+    var G = S.game; if (!G) return;
+    document.querySelectorAll('.cell').forEach(function (cell) {
+      var used = G.used.indexOf(cell.dataset.c + '-' + cell.dataset.r) >= 0;
+      cell.classList.toggle('used', used);
+      cell.textContent = used ? '' : cell.dataset.v;
+      cell.classList.toggle('host', S.you.host && !used && !G.q);
+    });
+    $('sc-blue').textContent = G.scores.blue; $('sc-red').textContent = G.scores.red;
+    document.querySelectorAll('#strip div').forEach(function (d) { d.classList.toggle('turn', !G.finished && d.dataset.t === G.turn); });
+    var eb = $('endbox'), win = G.scores.blue === G.scores.red ? 'تعادل!' : (G.scores.blue > G.scores.red ? 'الفريق 1' : 'الفريق 2') + ' فاز!';
+    eb.textContent = 'انتهت اللعبة\n' + win + '\n' + G.scores.blue + ' — ' + G.scores.red;
+    eb.style.whiteSpace = 'pre-line'; eb.classList.toggle('show', G.finished && !G.q);
+    renderQ();
+  }
+  function renderQ() {
+    var G = S.game, q = G.q, page = $('qpage');
+    if (!q) { page.classList.remove('show'); clearInterval(qInt); qInt = null; return; }
+    qOff = G.now - Date.now();
+    page.classList.add('show');
+    $('qtop').className = q.team;
+    $('qcat').textContent = catName(q.cat) + ' — نوبة ' + TN[q.team];
+    $('qval').textContent = q.value;
+    $('qtext').textContent = q.text;
+    var im = $('qimg'); im.style.display = q.img ? '' : 'none'; im.innerHTML = q.img || '';
+    $('qans').textContent = q.stage === 'answer' ? 'الإجابة: ' + q.answer : '';
+    $('qhint').textContent = (S.you.host && q.stage !== 'answer' && q.answer) ? 'الإجابة (تظهر لك أنت بس): ' + q.answer : '';
+    var bt = $('qbtns'); bt.innerHTML = '';
+    if (S.you.host) {
+      if (q.stage !== 'answer') bt.appendChild(qbtn('عرض الإجابة', '', function () { socket.emit('show-answer', {}, errCb); }));
+      else [['لا أحد', 'none'], ['الفريق 1', 'blue'], ['الفريق 2', 'red']].forEach(function (x) {
+        bt.appendChild(qbtn(x[0], x[1] === 'none' ? '' : x[1], function () { socket.emit('award', { who: x[1] }, errCb); }));
+      });
+    } else if (q.stage === 'answer') bt.appendChild(el('div', 'qwait', 'بانتظار المقدم يحدد من أجاب...'));
+    tickQ(); if (!qInt) qInt = setInterval(tickQ, 200);
+  }
+  function tickQ() {
+    var q = S && S.game && S.game.q; if (!q) return;
+    var who = $('qwho'), num = $('qnum'), other = q.team === 'blue' ? 'red' : 'blue', cls = '', w = '', n = '';
+    if (q.stage === 'think' || q.stage === 'steal') {
+      var left = Math.max(0, Math.ceil((q.endsAt - (Date.now() + qOff)) / 1000));
+      cls = q.stage === 'think' ? q.team : other;
+      w = q.stage === 'think' ? 'وقت ' + TN[q.team] : 'فرصة ' + TN[other];
+      n = String(left);
+    } else if (q.stage === 'timeup') { w = 'انتهى الوقت'; }
+    who.className = cls; num.className = cls; who.textContent = w; num.textContent = n;
+  }
+
   function buildBoard() {
     var g = $('bgrid'); g.innerHTML = '';
     var cols = S.picks.blue.map(function (id) { return { id: id, t: 'blue' }; })
@@ -397,14 +487,19 @@ button.slot.empty:hover { border-color:var(--ink); color:var(--ink); }
       h.appendChild(el('h3', '', cat ? cat.name : c.id));
       g.appendChild(h);
     });
-    [200, 200, 400, 400, 600, 600].forEach(function (v) {
-      cols.forEach(function (c) { g.appendChild(el('div', 'cell ' + c.t, String(v))); });
+    [200, 200, 400, 400, 600, 600].forEach(function (v, ri) {
+      cols.forEach(function (c, ci) {
+        var cell = el('div', 'cell ' + c.t, String(v));
+        cell.dataset.c = ci; cell.dataset.r = ri; cell.dataset.v = v;
+        cell.addEventListener('click', onCell);
+        g.appendChild(cell);
+      });
     });
     var st = $('strip'); st.innerHTML = '';
     [['b', 'blue', 'الفريق 1'], ['r', 'red', 'الفريق 2']].forEach(function (x) {
       var d = el('div', x[0]);
       d.appendChild(el('span', '', x[2] + ': ' + (S.teams[x[1]].map(function (p) { return p.name; }).join('، ') || '—')));
-      d.appendChild(el('b', '', '0'));
+      var sb = el('b', '', '0'); sb.id = 'sc-' + x[1]; d.dataset.t = x[1]; d.appendChild(sb);
       st.appendChild(d);
     });
     boardBuilt = true;
