@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>توب 10</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700&family=Lalezar&display=swap" rel="stylesheet">
+<style>
+:root { --ink:#4a2c1a; --wall:#fbeedd; --wood:#d68b52; --btn:#8c5230; --edge:#6e3d20; --cream:#fff8ee; --red:#c9453a; --blue:#3565c0; }
+* { box-sizing:border-box; margin:0; padding:0; -webkit-tap-highlight-color:transparent; }
+body { min-height:100vh; min-height:100dvh; display:flex; flex-direction:column; align-items:center; padding:16px 14px 40px;
+  font-family:"Cairo",Tahoma,Arial,sans-serif; font-weight:700; color:var(--ink);
+  background:radial-gradient(ellipse at 50% 0, #fffaf0 0, transparent 60%), repeating-linear-gradient(90deg, rgba(185,116,63,.07) 0 40px, transparent 40px 80px), var(--wall); background-attachment:fixed; }
+h1 { font:400 clamp(52px,13vw,84px)/1.3 "Lalezar","Cairo",Tahoma,sans-serif; color:#fff; -webkit-text-stroke:10px var(--edge); paint-order:stroke fill; }
+.view { display:none; width:100%; max-width:620px; flex-direction:column; align-items:center; gap:14px; }
+.view.active { display:flex; }
+.card { width:100%; display:flex; flex-direction:column; gap:14px; padding:22px; background:repeating-linear-gradient(95deg, rgba(255,255,255,.07) 0 3px, transparent 3px 22px), var(--wood);
+  border:4px solid #6b3a1e; border-radius:22px; box-shadow:0 9px 0 rgba(107,58,30,.3); text-align:center; }
+button { font:700 20px "Cairo",Tahoma,sans-serif; color:#fff; background:var(--btn); border:3px solid var(--edge); border-radius:16px; padding:10px 16px; cursor:pointer; box-shadow:inset 0 -4px 0 rgba(0,0,0,.14); }
+button:active { transform:translateY(2px); }
+button:focus-visible, input:focus-visible { outline:4px solid #fff; outline-offset:2px; }
+.big { font-size:28px; padding:18px; }
+.big small { display:block; font-size:16px; opacity:.85; }
+input { width:100%; min-width:0; font:700 22px "Cairo",Tahoma,sans-serif; color:var(--ink); background:var(--cream); border:4px solid var(--edge); border-radius:16px; padding:8px 14px; text-align:center; }
+#code { direction:ltr; letter-spacing:8px; text-transform:uppercase; }
+.room-code { direction:ltr; font-size:44px; letter-spacing:10px; color:#fff; text-shadow:2px 2px 0 #6b3a1e; }
+.teams { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+.team { display:flex; flex-direction:column; gap:10px; padding:10px; border-radius:18px; color:#fff; }
+.red { background:var(--red); } .blue { background:var(--blue); }
+.seat { width:100%; min-height:58px; background:var(--cream); color:var(--ink); overflow-wrap:anywhere; }
+.seat.empty { opacity:.7; border-style:dashed; }
+.seat.mine { outline:4px solid #ffd45a; }
+.seat.picked { background:#ffd45a; }
+.hint { font-size:15px; }
+.score { display:grid; grid-template-columns:1fr 1fr; gap:10px; width:100%; }
+.score > div { padding:8px; border-radius:16px; color:#fff; text-align:center; border:4px solid transparent; }
+.score > div.turn { border-color:#ffd45a; box-shadow:0 0 16px #ffb300; }
+.score .solo { background:var(--btn); grid-column:1/-1; }
+.score b { display:block; font-size:30px; line-height:1.3; }
+.x { min-height:24px; font-size:16px; letter-spacing:4px; }
+#question { font-size:24px; text-align:center; }
+#board { width:100%; display:flex; flex-direction:column; gap:6px; }
+.row { display:flex; align-items:center; gap:10px; min-height:46px; padding:4px 10px; background:var(--btn); color:#fff; border:3px solid var(--edge); border-radius:14px; }
+.row .n { width:26px; text-align:center; font-size:20px; }
+.row .t { flex:1; overflow-wrap:anywhere; }
+.row.hidden-host .t { opacity:.6; }
+.row.red { background:var(--red); } .row.blue { background:var(--blue); } .row.solo { background:#2f8a5c; }
+.row.missed { background:var(--cream); color:var(--ink); }
+.row button { font-size:14px; padding:2px 10px; border-radius:10px; }
+.line { display:flex; gap:8px; width:100%; }
+.line > * { flex:1; }
+.line input { flex:3; }
+#controls { flex-wrap:wrap; }
+#controls > * { flex:1 1 40%; }
+#toast { position:fixed; bottom:20px; left:50%; transform:translateX(-50%); display:none; width:max-content; max-width:90%; padding:10px 22px; background:var(--ink); color:#fff; border-radius:16px; z-index:5; }
+#toast.show { display:block; }
+</style>
+</head>
+<body>
+<h1>توب 10</h1>
+
+<section class="view active" id="v-type">
+  <div class="card">
+    <input id="name" maxlength="20" placeholder="اسمك" autocomplete="off">
+    <button class="big" id="solo">لعب فردي<small>تبدأ على طول</small></button>
+    <button class="big" id="group">لعب جماعي<small>مقدم وفريقين</small></button>
+    <button id="home">رجوع</button>
+  </div>
+</section>
+
+<section class="view" id="v-code">
+  <div class="card">
+    <button class="big" id="create">إنشاء غرفة</button>
+    <p>أو ادخل بكود</p>
+    <input id="code" maxlength="4" placeholder="ABCD" autocomplete="off" autocapitalize="characters">
+    <button id="join">دخول الغرفة</button>
+    <button id="back">رجوع</button>
+  </div>
+</section>
+
+<section class="view" id="v-lobby">
+  <div class="card">
+    <p>كود الغرفة</p>
+    <div class="room-code" id="room-code"></div>
+    <div><p>المقدم</p><div id="host-seat"></div></div>
+    <div class="teams">
+      <div class="team red"><span>الفريق الأحمر</span><div id="red-seats" class="team red" style="padding:0"></div></div>
+      <div class="team blue"><span>الفريق الأزرق</span><div id="blue-seats" class="team blue" style="padding:0"></div></div>
+    </div>
+    <p class="hint" id="hint"></p>
+    <button class="big" id="start">بدء اللعبة</button>
+    <button class="leave">خروج من الغرفة</button>
+  </div>
+</section>
+
+<section class="view" id="v-game">
+  <div class="score" id="score"></div>
+  <div class="card">
+    <p class="hint" id="info"></p>
+    <h2 id="question"></h2>
+    <div id="board"></div>
+    <form class="line" id="guess-form">
+      <input id="guess" maxlength="40" placeholder="اكتب إجابتك" autocomplete="off">
+      <button>جاوب</button>
+    </form>
+    <div class="line" id="controls"></div>
+    <button class="leave">خروج</button>
+  </div>
+</section>
+
+<div id="toast" role="status"></div>
+
+<script src="/socket.io/socket.io.js"></script>
+<script>
+var $ = function (id) { return document.getElementById(id); };
+var socket = io('/top10');
+var state = null, picked = null, toastTimer;
+var NAMES = { red: 'الأحمر', blue: 'الأزرق', solo: 'نقاطك' };
+
+function show(v) {
+  document.querySelectorAll('.view').forEach(function (s) { s.classList.toggle('active', s.id === 'v-' + v); });
+}
+function toast(t) {
+  $('toast').textContent = t;
+  $('toast').classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function () { $('toast').classList.remove('show'); }, 2200);
+}
+function el(tag, cls, text) {
+  var e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (text != null) e.textContent = text;
+  return e;
+}
+function btn(text, fn, cls) {
+  var b = el('button', cls, text);
+  b.type = 'button';
+  b.onclick = fn;
+  return b;
+}
+function myName() {
+  var n = $('name').value.trim();
+  try { if (n) localStorage.setItem('playerName', n); } catch (e) {}
+  return n;
+}
+try { $('name').value = localStorage.getItem('playerName') || ''; } catch (e) {}
+
+$('home').onclick = function () { location.href = '/'; };
+$('solo').onclick = function () { socket.emit('solo', myName()); };
+$('group').onclick = function () {
+  if (!myName()) { toast('اكتب اسمك أول'); $('name').focus(); return; }
+  show('code');
+};
+$('back').onclick = function () { show('type'); };
+$('create').onclick = function () { socket.emit('create', myName()); };
+$('join').onclick = function () {
+  var code = $('code').value.trim().toUpperCase();
+  if (code.length !== 4) return toast('الكود 4 حروف');
+  socket.emit('join', { code: code, name: myName() });
+};
+$('start').onclick = function () { socket.emit('start'); };
+document.querySelectorAll('.leave').forEach(function (b) {
+  b.onclick = function () { socket.emit('leave'); state = null; show('type'); };
+});
+$('guess-form').onsubmit = function (e) {
+  e.preventDefault();
+  if ($('guess').value.trim()) socket.emit('guess', $('guess').value);
+  $('guess').value = '';
+};
+
+function seatButton(seat) {
+  var p = state.players.filter(function (x) { return x.seat === seat; })[0];
+  var cls = 'seat' + (p ? '' : ' empty') + (p && p.id === state.me.id ? ' mine' : '') + (p && p.id === picked ? ' picked' : '');
+  return btn(p ? p.name + (p.owner ? ' 👑' : '') : 'مكان فاضي', function () {
+    if (state.me.owner && picked) {                       // صاحب الغرفة: نقل أو تبديل
+      if (!p || p.id !== picked) socket.emit('move', { id: picked, seat: seat });
+      picked = null;
+    } else if (state.me.owner && p) picked = p.id;
+    else if (!p) socket.emit('sit', seat);
+    renderLobby();
+  }, cls);
+}
+
+function renderLobby() {
+  $('room-code').textContent = state.code;
+  $('host-seat').replaceChildren(seatButton('host'));
+  ['red', 'blue'].forEach(function (t) {
+    var list = [];
+    for (var i = 0; i < state.teamSize; i++) list.push(seatButton(t + i));
+    $(t + '-seats').replaceChildren.apply($(t + '-seats'), list);
+  });
+  var canStart = state.me.owner || state.me.seat === 'host';
+  $('start').style.display = canStart ? '' : 'none';
+  $('hint').textContent = state.me.owner ? 'للنقل: اضغط على اللاعب ثم على المكان' : 'اضغط على مكان فاضي عشان تنتقل له';
+}
+
+function renderGame() {
+  var host = state.me.seat === 'host', solo = state.solo;
+  var myTurn = !state.over && state.me.seat.indexOf(state.turn) === 0;
+
+  $('score').replaceChildren.apply($('score'), (solo ? ['solo'] : ['red', 'blue']).map(function (t) {
+    var d = el('div', t + (!solo && !state.over && state.turn === t ? ' turn' : ''));
+    var players = state.players.filter(function (p) { return p.seat.indexOf(t) === 0; }).map(function (p) { return p.name; });
+    d.append(el('span', '', NAMES[t] + (solo || !players.length ? '' : ': ' + players.join('، '))),
+      el('b', '', state.scores[t]), el('div', 'x', '❌'.repeat(state.strikes[t])));
+    if (host && !state.over && state.strikes[t]) d.append(btn('مسح خطأ', function () { socket.emit('unstrike', t); }));
+    return d;
+  }));
+
+  $('info').textContent = 'السؤال ' + state.round + ' • ' + (state.over ? 'انتهت الجولة' :
+    solo ? '3 أخطاء وتنتهي الجولة' : host ? 'أنت المقدم، دور ' + NAMES[state.turn] : myTurn ? 'دور فريقك!' : 'دور ' + NAMES[state.turn]);
+  $('question').textContent = state.question;
+
+  $('board').replaceChildren.apply($('board'), state.answers.map(function (a, i) {
+    var cls = 'row' + (a.by ? ' ' + a.by : state.over ? ' missed' : host ? ' hidden-host' : '');
+    var r = el('div', cls);
+    r.append(el('span', 'n', i + 1), el('span', 't', a.t || '؟؟؟'));
+    if (host && !a.by && !state.over) ['red', 'blue'].forEach(function (t) {
+      r.append(btn(NAMES[t], function () { socket.emit('give', { i: i, team: t }); }, t));
+    });
+    return r;
+  }));
+
+  $('guess-form').style.display = myTurn ? '' : 'none';
+
+  var c = [];
+  var send = function (ev) { return function () { socket.emit(ev); }; };
+  if (state.over && (host || solo)) c.push(btn('السؤال التالي', send('next')));
+  if (!state.over && host) c.push(btn('❌ خطأ', send('strike')), btn('بدّل الدور', send('pass')));
+  if (!state.over && (host || solo)) c.push(btn('اكشف الكل', send('end-round')));
+  if (host) c.push(btn('رجوع للفرق', send('lobby')));
+  $('controls').replaceChildren.apply($('controls'), c);
+}
+
+// الاختيار اللي جاي من الصفحة الرئيسية (Solo / إنشاء / انضمام)
+var params = new URLSearchParams(location.search);
+var action = params.get('action');
+if (params.get('name')) $('name').value = params.get('name').slice(0, 20);
+socket.on('connect', function () {
+  if (action === 'solo') socket.emit('solo', myName());
+  else if (action === 'create') socket.emit('create', { name: myName(), mode: params.get('mode') });
+  else if (action === 'join') socket.emit('join', { code: params.get('code'), name: myName() });
+  if (action) history.replaceState(null, '', location.pathname);
+  action = null;
+});
+
+socket.on('state', function (s) {
+  state = s;
+  if (s.started) { show('game'); renderGame(); }
+  else { show('lobby'); renderLobby(); }
+});
+socket.on('msg', toast);
+socket.on('closed', function () { state = null; show('type'); toast('صاحب الغرفة طلع، انحذفت الغرفة'); });
+socket.on('disconnect', function () { state = null; show('type'); toast('انقطع الاتصال'); });
+</script>
+</body>
+</html>
