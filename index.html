@@ -741,7 +741,7 @@ track.addEventListener('click', function (e) {
   if (!b) return;
   if (b.dataset.mode === 'feud') { closeModes(); showScreen('play'); }
   else if (b.dataset.mode === 'peck') { closeModes(); showScreen('manqara'); }
-  else toast('🔟 توب 10: بنرجع عليها بعدين');
+  else if (b.dataset.mode === 'top10') location.href = '/top10.html';
 });
 
 // ===== منقرة =====
