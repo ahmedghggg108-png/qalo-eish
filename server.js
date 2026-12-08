@@ -12,6 +12,13 @@ const io = new Server(server, { pingInterval: 5000, pingTimeout: 8000 });
 
 // ملف الحسابات ما ينعرض للناس
 app.use((req, res, next) => { if (/accounts\.json/i.test(req.path)) return res.status(404).end(); next(); });
+// ملف أسئلة توب 10 فيه الإجابات، فما ينعرض للاعبين
+app.use((req, res, next) => {
+  let p = req.path;
+  try { p = decodeURIComponent(p); } catch (e) {}
+  if (/top10-questions/i.test(p)) return res.status(404).end();
+  next();
+});
 app.use(express.json({ limit: '20kb' }));
 app.get('/api/account/:id', (req, res) => { const a = accounts.get(req.params.id); a ? res.json({ name: a.name, look: a.look }) : res.status(404).end(); });
 app.post('/api/account/:id', (req, res) => { const a = accounts.save(req.params.id, req.body || {}); a ? res.json({ ok: true }) : res.status(400).end(); });
@@ -24,6 +31,7 @@ app.use(express.static(__dirname));
 const rooms = {};
 require('./chat')(io, rooms);
 require('./manqara-server')(io);   // لعبة منقرة (مسار /manqara)
+require('./top10-server')(io);     // لعبة توب 10 (مسار /top10)
 const TEAM_MAX = 5;        // أقصى عدد بكل فريق
 const MAX_PLAYERS = 50;    // أقصى عدد بالغرفة
 const SEAT_COUNT = 84;     // لازم يطابق عدد المقاعد بالمسرح (SEATS في stage.html)
